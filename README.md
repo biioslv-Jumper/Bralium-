@@ -29,3 +29,7 @@ npm test        # testes de unidade + ponta a ponta
 - Rig com ossos: matemática FK/IK pronta; desenho de personagens recortados por osso ainda não.
 - Lip sync pelo volume da fala (não por fonemas). Durante transições a cena anterior fica congelada no último quadro.
 - O app desktop (Electron) e o instalador do Windows não puderam ser executados no ambiente de desenvolvimento; todos os testes automáticos rodam no modo navegador, que usa a mesma interface e o mesmo serviço local.
+
+## Versão celular (web / Vercel)
+
+O mesmo editor roda no navegador do celular, sem servidor: projetos no aparelho, exportação MP4 com WebCodecs, interface de toque e instalação na tela inicial. Veja [docs/MOBILE.md](docs/MOBILE.md) para publicar na Vercel em poucos cliques.
