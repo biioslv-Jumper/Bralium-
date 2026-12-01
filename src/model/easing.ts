@@ -8,6 +8,7 @@ export const EASINGS: { id: Easing; label: string }[] = [
   { id: 'cubic', label: 'Cubic' },
   { id: 'back', label: 'Back' },
   { id: 'elastic', label: 'Elastic' },
+  { id: 'bounce', label: 'Bounce' },
 ];
 
 const c1 = 1.70158;
@@ -40,6 +41,7 @@ export function ease(kind: Easing, p: number): number {
     case 'cubic': return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     case 'back': return backOut(p);
     case 'elastic': return elasticOut(p);
+    case 'bounce': return bounceOut(p);
     default: return p;
   }
 }

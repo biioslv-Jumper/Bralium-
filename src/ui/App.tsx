@@ -5,6 +5,7 @@ import {
 } from '../store/actions';
 import { getState, setState, toast, useStore } from '../store/store';
 import { totalDuration } from '../model/project';
+import { copySelection, paste } from '../store/motion';
 import { Inspector } from './Inspector';
 import { Modals } from './Modals';
 import { Preview } from './Preview';
@@ -31,13 +32,15 @@ function useShortcuts() {
       if (mod && k === 'z') { e.preventDefault(); doUndo(); return; }
       if (mod && k === 'd') { e.preventDefault(); duplicateSelection(); return; }
       if (mod && k === 'b') { e.preventDefault(); splitAtPlayhead(); return; }
+      if (mod && k === 'c') { e.preventDefault(); copySelection(); return; }
+      if (mod && k === 'v') { e.preventDefault(); paste(); return; }
       if (e.key === ' ') { e.preventDefault(); togglePlay(); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelection(); return; }
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrames(e.shiftKey ? -10 : -1); return; }
       if (e.key === 'ArrowRight') { e.preventDefault(); stepFrames(e.shiftKey ? 10 : 1); return; }
       if (e.key === 'Home') { stop(); seek(0); return; }
       if (e.key === 'End') { stop(); seek(totalDuration(getState().project)); return; }
-      if (e.key === 'Escape') setState({ selection: { ...getState().selection, clipId: null } });
+      if (e.key === 'Escape') setState({ selection: { ...getState().selection, clipId: null, cameraSceneId: null, trackId: null, key: null } });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

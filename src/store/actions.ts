@@ -1,13 +1,14 @@
 // Ações do editor usadas pela interface e pelos atalhos de teclado.
 import { host } from '../host/host';
 import { probeMedia } from '../engine/assets';
+import { deleteSelectedKeys, duplicateSelectedKeys, duplicateTrack } from './motion';
 import { assetKindFromName, createImageClip, createProject, createTextClip, createTrack, FORMAT_PRESETS, TEXT_STYLE_PRESETS, uid } from '../model/defaults';
 import {
   addScene, deleteClip, deleteScene, duplicateClip, duplicateScene, findClip, normalizeProject, round3, sceneAt, sceneStarts,
   splitClip, totalDuration,
 } from '../model/project';
 import type { Asset, Project, TrackKind } from '../model/types';
-import { commit, getState, redo, resetHistory, setState, toast, undo } from './store';
+import { commit, getState, redo, resetHistory, Selection, setState, toast, undo } from './store';
 
 // ---------- Projeto ----------
 
@@ -15,7 +16,7 @@ async function loadIntoEditor(project: Project, path: string | null, assetsDir: 
   stop();
   setState({
     project, projectPath: path, assetsDir, dirty, savedAt: path && !dirty ? Date.now() : null,
-    selection: { clipId: null, sceneId: project.scenes[0]?.id || null, assetId: null }, time: 0, modal: null,
+    selection: { clipId: null, sceneId: project.scenes[0]?.id || null, assetId: null, cameraSceneId: null, trackId: null, key: null }, time: 0, modal: null,
   });
   resetHistory();
   host.setDirty(dirty);
@@ -167,7 +168,7 @@ export async function importFiles(files: File[], folder = '') {
   return added;
 }
 
-function ensureTrack(p: Project, kind: TrackKind): string {
+export function ensureTrack(p: Project, kind: TrackKind): string {
   const t = p.tracks.find((x) => x.kind === kind && !x.locked);
   if (t) return t.id;
   const nt = createTrack(kind, p.tracks.filter((x) => x.kind === kind).length + 1);
@@ -215,9 +216,14 @@ export function addTrack(kind: TrackKind) {
 
 // ---------- Seleção e edição ----------
 
-export function select(sel: Partial<{ clipId: string | null; sceneId: string | null; assetId: string | null }>) {
+export function select(sel: Partial<Selection>) {
   const s = getState();
-  const next = { ...s.selection, ...sel };
+  const next: Selection = { ...s.selection, ...sel };
+  // Selecionar um alvo desmarca os outros tipos de alvo (clipe, câmera, camada).
+  if (sel.clipId) { next.cameraSceneId = null; next.trackId = null; }
+  if (sel.cameraSceneId) { next.clipId = null; next.trackId = null; next.sceneId = sel.cameraSceneId; }
+  if (sel.trackId) { next.clipId = null; next.cameraSceneId = null; }
+  if (sel.clipId !== undefined || sel.cameraSceneId !== undefined) { if (!('key' in sel)) next.key = null; }
   if (sel.clipId) {
     const f = findClip(s.project, sel.clipId);
     if (f) next.sceneId = f.scene.id;
@@ -227,6 +233,7 @@ export function select(sel: Partial<{ clipId: string | null; sceneId: string | n
 
 export function deleteSelection() {
   const s = getState();
+  if (s.selection.key) { deleteSelectedKeys(); return; }
   if (s.selection.clipId) {
     const id = s.selection.clipId;
     commit('Excluir clipe', (p) => { deleteClip(p, id); });
@@ -239,6 +246,8 @@ export function deleteSelection() {
 
 export function duplicateSelection() {
   const s = getState();
+  if (s.selection.key) { duplicateSelectedKeys(); return; }
+  if (s.selection.trackId) { duplicateTrack(s.selection.trackId); return; }
   if (s.selection.clipId) {
     let id: string | null = null;
     commit('Duplicar clipe', (p) => { id = duplicateClip(p, s.selection.clipId!); });

@@ -771,7 +771,7 @@
   var require_react_dom_production = __commonJS({
     "../../../opt/npm-tools/node_modules/react-dom/cjs/react-dom.production.js"(exports) {
       "use strict";
-      var React8 = require_react();
+      var React9 = require_react();
       function formatProdErrorMessage(code) {
         var url = "https://react.dev/errors/" + code;
         if (1 < arguments.length) {
@@ -811,7 +811,7 @@
           implementation
         };
       }
-      var ReactSharedInternals = React8.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+      var ReactSharedInternals = React9.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       function getCrossOriginStringAs(as, input) {
         if ("font" === as) return "";
         if ("string" === typeof input)
@@ -947,7 +947,7 @@
     "../../../opt/npm-tools/node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
       "use strict";
       var Scheduler = require_scheduler();
-      var React8 = require_react();
+      var React9 = require_react();
       var ReactDOM = require_react_dom();
       function formatProdErrorMessage(code) {
         var url = "https://react.dev/errors/" + code;
@@ -1138,7 +1138,7 @@
         return null;
       }
       var isArrayImpl = Array.isArray;
-      var ReactSharedInternals = React8.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+      var ReactSharedInternals = React9.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       var sharedNotPendingObject = {
         pending: false,
@@ -4426,7 +4426,7 @@
         );
         snapshotChanged && (hook.memoizedState = getServerSnapshot, didReceiveUpdate = true);
         hook = hook.queue;
-        updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe2), [
+        updateEffect2(subscribeToStore.bind(null, fiber, hook, subscribe2), [
           subscribe2
         ]);
         if (hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && workInProgressHook.memoizedState.tag & 1) {
@@ -4751,7 +4751,7 @@
       function mountEffect(create, deps) {
         mountEffectImpl(8390656, 8, create, deps);
       }
-      function updateEffect(create, deps) {
+      function updateEffect2(create, deps) {
         updateEffectImpl(2048, 8, create, deps);
       }
       function useEffectEventImpl(payload) {
@@ -5271,7 +5271,7 @@
         use,
         useCallback: updateCallback,
         useContext: readContext,
-        useEffect: updateEffect,
+        useEffect: updateEffect2,
         useImperativeHandle: updateImperativeHandle,
         useInsertionEffect: updateInsertionEffect,
         useLayoutEffect: updateLayoutEffect,
@@ -5316,7 +5316,7 @@
         use,
         useCallback: updateCallback,
         useContext: readContext,
-        useEffect: updateEffect,
+        useEffect: updateEffect2,
         useImperativeHandle: updateImperativeHandle,
         useInsertionEffect: updateInsertionEffect,
         useLayoutEffect: updateLayoutEffect,
@@ -12584,7 +12584,7 @@
           0 === i && attemptExplicitHydrationTarget(target);
         }
       };
-      var isomorphicReactPackageVersion$jscomp$inline_1840 = React8.version;
+      var isomorphicReactPackageVersion$jscomp$inline_1840 = React9.version;
       if ("19.2.8" !== isomorphicReactPackageVersion$jscomp$inline_1840)
         throw Error(
           formatProdErrorMessage(
@@ -12754,8 +12754,263 @@
   // src/main.tsx
   var import_client = __toESM(require_client());
 
+  // src/engine/drawnCache.ts
+  var items = [];
+  function setDrawn(list) {
+    items = list;
+  }
+  function getDrawn(id) {
+    return id ? items.find((i) => i.clipId === id) || null : null;
+  }
+  function allDrawn() {
+    return items;
+  }
+
+  // src/store/store.ts
+  var import_react = __toESM(require_react());
+
+  // src/model/defaults.ts
+  var APP_VERSION = "0.2.0";
+  var FORMAT_PRESETS = [
+    { id: "tiktok", label: "TikTok", width: 1080, height: 1920, ratio: "9:16" },
+    { id: "shorts", label: "YouTube Shorts", width: 1080, height: 1920, ratio: "9:16" },
+    { id: "reels", label: "Instagram Reels", width: 1080, height: 1920, ratio: "9:16" },
+    { id: "youtube", label: "YouTube", width: 1920, height: 1080, ratio: "16:9" },
+    { id: "square", label: "Quadrado", width: 1080, height: 1080, ratio: "1:1" },
+    { id: "youtube4k", label: "YouTube 4K", width: 3840, height: 2160, ratio: "16:9" }
+  ];
+  var FPS_OPTIONS = [24, 30, 60];
+  var FONTS = ["Arial", "Helvetica", "Impact", "Georgia", "Times New Roman", "Courier New", "Verdana", "Trebuchet MS", "Comic Sans MS", "Segoe UI", "Roboto"];
+  function uid(prefix = "") {
+    return prefix + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  }
+  var TRACK_LABEL = { image: "Imagem", text: "Texto", particles: "Part\xEDculas", video: "V\xEDdeo", audio: "\xC1udio", subtitle: "Legendas" };
+  var AUDIO_ROLE_LABEL = { music: "M\xFAsica", voice: "Voz", sfx: "Efeitos", ambient: "Ambiente" };
+  function createTrack(kind, n, role) {
+    const t = { id: uid("trk_"), kind, name: `${role ? AUDIO_ROLE_LABEL[role] : TRACK_LABEL[kind]} ${n}`, hidden: false, locked: false, opacity: 100, blend: "normal" };
+    if (kind === "audio") {
+      t.role = role || "music";
+      t.muted = false;
+      t.volume = 100;
+    }
+    return t;
+  }
+  function defaultCamera() {
+    return { transform: { x: 0, y: 0, zoom: 100, rotation: 0, shake: 0 }, keyframes: {}, shakeSpeed: 10 };
+  }
+  function createScene(n, duration = 4) {
+    return { id: uid("scn_"), name: `Cena ${n}`, duration, background: "#0b0d12", clips: [], camera: defaultCamera(), effects: [], transition: { type: "none", duration: 0.5 } };
+  }
+  function createProject(presetId = "tiktok", fps = 30) {
+    const p = FORMAT_PRESETS.find((f) => f.id === presetId) || FORMAT_PRESETS[0];
+    return {
+      format: "rafa-studio-project",
+      version: 2,
+      id: uid("prj_"),
+      name: "Projeto sem t\xEDtulo",
+      settings: { presetId: p.id, width: p.width, height: p.height, fps },
+      // Ordem das faixas = ordem de camadas: a primeira fica na frente. Faixas de áudio ficam no fim.
+      tracks: [createTrack("text", 1), createTrack("particles", 1), createTrack("image", 1)],
+      scenes: [createScene(1)],
+      assets: [],
+      assetFolders: [],
+      characters: [],
+      aiHistory: [],
+      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      metadata: { app: "Rafa Studio AI", appVersion: APP_VERSION }
+    };
+  }
+  var DEFAULT_TEXT_STYLE = {
+    font: "Arial",
+    size: 96,
+    color: "#ffffff",
+    bold: true,
+    weight: 700,
+    italic: false,
+    align: "center",
+    letterSpacing: 0,
+    strokeColor: "#000000",
+    strokeWidth: 0,
+    shadow: true,
+    shadowColor: "rgba(0,0,0,0.6)",
+    shadowBlur: 18,
+    lineHeight: 1.15,
+    boxColor: null,
+    maxWidth: 88,
+    gradient: { enabled: false, color2: "#7c5cff", angle: 90 }
+  };
+  var TEXT_STYLE_PRESETS = [
+    { id: "titulo", label: "T\xEDtulo", style: { size: 120, bold: true, weight: 800, strokeWidth: 0, shadow: true, boxColor: null, color: "#ffffff", font: "Arial" } },
+    { id: "shorts", label: "Legenda Shorts", style: { size: 84, bold: true, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 10, shadow: false, boxColor: null, font: "Impact" } },
+    { id: "destaque", label: "Destaque amarelo", style: { size: 90, bold: true, weight: 900, color: "#ffe14d", strokeColor: "#111111", strokeWidth: 8, shadow: true, boxColor: null, font: "Impact" } },
+    { id: "caixa", label: "Caixa", style: { size: 64, bold: true, weight: 700, color: "#0b0d12", strokeWidth: 0, shadow: false, boxColor: "#ffffff", font: "Arial" } },
+    { id: "sutil", label: "Sutil", style: { size: 52, bold: false, weight: 400, color: "#d7dbe6", strokeWidth: 0, shadow: true, boxColor: null, font: "Georgia", italic: true } },
+    { id: "neon", label: "Gradiente neon", style: { size: 110, bold: true, weight: 900, color: "#2ee6d6", strokeWidth: 0, shadow: true, shadowColor: "rgba(124,92,255,0.9)", shadowBlur: 40, font: "Arial", gradient: { enabled: true, color2: "#c25cff", angle: 0 } } }
+  ];
+  function baseTransform() {
+    return { x: 0, y: 0, scale: 100, scaleX: 100, scaleY: 100, rotation: 0, opacity: 100, blur: 0 };
+  }
+  var NO_CROP = { left: 0, right: 0, top: 0, bottom: 0 };
+  function createTextClip(trackId, start, duration, text = "Seu texto aqui", style = {}) {
+    return {
+      id: uid("clp_"),
+      type: "text",
+      name: text.slice(0, 24) || "Texto",
+      trackId,
+      start,
+      duration,
+      text,
+      style: { ...DEFAULT_TEXT_STYLE, ...style, gradient: { ...DEFAULT_TEXT_STYLE.gradient, ...style.gradient || {} } },
+      transform: baseTransform(),
+      keyframes: {},
+      anim: { in: "pop", inDuration: 0.5, out: "fade", outDuration: 0.35 },
+      effects: []
+    };
+  }
+  function createImageClip(trackId, asset, start, duration) {
+    return {
+      id: uid("clp_"),
+      type: "image",
+      name: asset.name,
+      trackId,
+      start,
+      duration,
+      assetId: asset.id,
+      fit: "contain",
+      crop: { ...NO_CROP },
+      transform: baseTransform(),
+      keyframes: {},
+      anim: { in: "none", inDuration: 0.4, out: "none", outDuration: 0.4 },
+      effects: []
+    };
+  }
+  function createParticleClip(trackId, start, duration, preset, params) {
+    return {
+      id: uid("clp_"),
+      type: "particles",
+      name: "Part\xEDculas",
+      trackId,
+      start,
+      duration,
+      preset,
+      params,
+      transform: baseTransform(),
+      keyframes: {},
+      anim: { in: "fade", inDuration: 0.4, out: "fade", outDuration: 0.6 },
+      effects: []
+    };
+  }
+  function assetKindFromName(name) {
+    const ext = name.toLowerCase().split(".").pop() || "";
+    const map = {
+      png: ["image", "image/png"],
+      jpg: ["image", "image/jpeg"],
+      jpeg: ["image", "image/jpeg"],
+      webp: ["image", "image/webp"],
+      svg: ["image", "image/svg+xml"],
+      gif: ["image", "image/gif"],
+      mp4: ["video", "video/mp4"],
+      mov: ["video", "video/quicktime"],
+      webm: ["video", "video/webm"],
+      m4v: ["video", "video/mp4"],
+      avi: ["video", "video/x-msvideo", true],
+      mkv: ["video", "video/x-matroska", true],
+      mp3: ["audio", "audio/mpeg"],
+      wav: ["audio", "audio/wav"],
+      ogg: ["audio", "audio/ogg"],
+      aac: ["audio", "audio/aac"],
+      m4a: ["audio", "audio/mp4"],
+      flac: ["audio", "audio/flac"]
+    };
+    const m = map[ext];
+    return m ? { kind: m[0], mime: m[1], needsConversion: m[2] } : null;
+  }
+  var ACCEPTED_EXTENSIONS = ".png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.mov,.webm,.m4v,.avi,.mkv,.mp3,.wav,.ogg,.aac,.m4a,.flac,.srt";
+
+  // src/store/store.ts
+  var HISTORY_LIMIT = 150;
+  var past = [];
+  var future = [];
+  var lastMergeKey = null;
+  var state = {
+    project: createProject(),
+    projectPath: null,
+    assetsDir: "",
+    selection: { clipId: null, sceneId: null, assetId: null, cameraSceneId: null, trackId: null, key: null },
+    previewQuality: "auto",
+    time: 0,
+    playing: false,
+    dirty: false,
+    savedAt: null,
+    lastChangeAt: 0,
+    panel: "scenes",
+    zoom: 60,
+    toasts: [],
+    modal: null,
+    canUndo: false,
+    canRedo: false,
+    ready: false
+  };
+  var listeners = /* @__PURE__ */ new Set();
+  function getState() {
+    return state;
+  }
+  function setState(patch) {
+    state = { ...state, ...patch };
+    listeners.forEach((l) => l());
+  }
+  function subscribe(l) {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  }
+  function useStore(sel) {
+    return (0, import_react.useSyncExternalStore)(subscribe, () => sel(state), () => sel(state));
+  }
+  function commit(label, fn, opts = {}) {
+    const draft = structuredClone(state.project);
+    fn(draft);
+    if (!(opts.merge && opts.merge === lastMergeKey)) {
+      past.push({ project: state.project, label });
+      if (past.length > HISTORY_LIMIT) past.shift();
+    }
+    lastMergeKey = opts.merge || null;
+    future = [];
+    setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false });
+  }
+  function endMerge() {
+    lastMergeKey = null;
+  }
+  function undo() {
+    const prev = past.pop();
+    if (!prev) return null;
+    future.push({ project: state.project, label: prev.label });
+    lastMergeKey = null;
+    setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true });
+    return prev.label;
+  }
+  function redo() {
+    const next = future.pop();
+    if (!next) return null;
+    past.push({ project: state.project, label: next.label });
+    lastMergeKey = null;
+    setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0 });
+    return next.label;
+  }
+  function resetHistory() {
+    past = [];
+    future = [];
+    lastMergeKey = null;
+    setState({ canUndo: false, canRedo: false });
+  }
+  var toastId = 1;
+  function toast(text, kind = "info", ms = 3500) {
+    const t = { id: toastId++, text, kind };
+    setState({ toasts: [...state.toasts, t] });
+    setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
+  }
+
   // src/ui/App.tsx
-  var import_react8 = __toESM(require_react());
+  var import_react9 = __toESM(require_react());
 
   // src/host/host.ts
   function joinPath(dir, file) {
@@ -12835,11 +13090,11 @@
 
   // src/engine/assets.ts
   var cache = /* @__PURE__ */ new Map();
-  var listeners = /* @__PURE__ */ new Set();
+  var listeners2 = /* @__PURE__ */ new Set();
   function onAssetLoaded(l) {
-    listeners.add(l);
+    listeners2.add(l);
     return () => {
-      listeners.delete(l);
+      listeners2.delete(l);
     };
   }
   function load(url) {
@@ -12853,12 +13108,12 @@
       img.onload = () => {
         entry.ready = true;
         resolve();
-        listeners.forEach((l) => l());
+        listeners2.forEach((l) => l());
       };
       img.onerror = () => {
         entry.failed = true;
         resolve();
-        listeners.forEach((l) => l());
+        listeners2.forEach((l) => l());
       };
     });
     img.src = url;
@@ -12906,115 +13161,6 @@
     });
   }
 
-  // src/model/defaults.ts
-  var FORMAT_PRESETS = [
-    { id: "tiktok", label: "TikTok", width: 1080, height: 1920, ratio: "9:16" },
-    { id: "shorts", label: "YouTube Shorts", width: 1080, height: 1920, ratio: "9:16" },
-    { id: "reels", label: "Instagram Reels", width: 1080, height: 1920, ratio: "9:16" },
-    { id: "youtube", label: "YouTube", width: 1920, height: 1080, ratio: "16:9" },
-    { id: "square", label: "Quadrado", width: 1080, height: 1080, ratio: "1:1" }
-  ];
-  var FPS_OPTIONS = [24, 30, 60];
-  var FONTS = ["Arial", "Helvetica", "Impact", "Georgia", "Times New Roman", "Courier New", "Verdana", "Trebuchet MS", "Comic Sans MS"];
-  function uid(prefix = "") {
-    return prefix + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-  }
-  function createTrack(kind, n) {
-    return { id: uid("trk_"), kind, name: `${kind === "text" ? "Texto" : "Imagem"} ${n}`, hidden: false, locked: false };
-  }
-  function createScene(n, duration = 4) {
-    return { id: uid("scn_"), name: `Cena ${n}`, duration, background: "#0b0d12", clips: [] };
-  }
-  function createProject(presetId = "tiktok", fps = 30) {
-    const p = FORMAT_PRESETS.find((f) => f.id === presetId) || FORMAT_PRESETS[0];
-    return {
-      format: "rafa-studio-project",
-      version: 1,
-      id: uid("prj_"),
-      name: "Projeto sem t\xEDtulo",
-      settings: { presetId: p.id, width: p.width, height: p.height, fps },
-      // Ordem das faixas = ordem de camadas: a primeira fica na frente.
-      tracks: [createTrack("text", 1), createTrack("image", 1)],
-      scenes: [createScene(1)],
-      assets: [],
-      assetFolders: [],
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-  }
-  var DEFAULT_TEXT_STYLE = {
-    font: "Arial",
-    size: 96,
-    color: "#ffffff",
-    bold: true,
-    italic: false,
-    align: "center",
-    strokeColor: "#000000",
-    strokeWidth: 0,
-    shadow: true,
-    shadowColor: "rgba(0,0,0,0.6)",
-    shadowBlur: 18,
-    lineHeight: 1.15,
-    boxColor: null,
-    maxWidth: 88
-  };
-  var TEXT_STYLE_PRESETS = [
-    { id: "titulo", label: "T\xEDtulo", style: { size: 120, bold: true, strokeWidth: 0, shadow: true, boxColor: null, color: "#ffffff", font: "Arial" } },
-    { id: "shorts", label: "Legenda Shorts", style: { size: 84, bold: true, color: "#ffffff", strokeColor: "#000000", strokeWidth: 10, shadow: false, boxColor: null, font: "Impact" } },
-    { id: "destaque", label: "Destaque amarelo", style: { size: 90, bold: true, color: "#ffe14d", strokeColor: "#111111", strokeWidth: 8, shadow: true, boxColor: null, font: "Impact" } },
-    { id: "caixa", label: "Caixa", style: { size: 64, bold: true, color: "#0b0d12", strokeWidth: 0, shadow: false, boxColor: "#ffffff", font: "Arial" } },
-    { id: "sutil", label: "Sutil", style: { size: 52, bold: false, color: "#d7dbe6", strokeWidth: 0, shadow: true, boxColor: null, font: "Georgia", italic: true } }
-  ];
-  function createTextClip(trackId, start, duration, text = "Seu texto aqui", style = {}) {
-    return {
-      id: uid("clp_"),
-      type: "text",
-      name: text.slice(0, 24) || "Texto",
-      trackId,
-      start,
-      duration,
-      text,
-      style: { ...DEFAULT_TEXT_STYLE, ...style },
-      transform: { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 },
-      keyframes: {},
-      anim: { in: "pop", inDuration: 0.5, out: "fade", outDuration: 0.35 }
-    };
-  }
-  function createImageClip(trackId, asset, start, duration) {
-    return {
-      id: uid("clp_"),
-      type: "image",
-      name: asset.name,
-      trackId,
-      start,
-      duration,
-      assetId: asset.id,
-      fit: "contain",
-      transform: { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 },
-      keyframes: {},
-      anim: { in: "none", inDuration: 0.4, out: "none", outDuration: 0.4 }
-    };
-  }
-  function assetKindFromName(name) {
-    const ext = name.toLowerCase().split(".").pop() || "";
-    const map = {
-      png: ["image", "image/png"],
-      jpg: ["image", "image/jpeg"],
-      jpeg: ["image", "image/jpeg"],
-      webp: ["image", "image/webp"],
-      svg: ["image", "image/svg+xml"],
-      gif: ["image", "image/gif"],
-      mp4: ["video", "video/mp4"],
-      mov: ["video", "video/quicktime"],
-      webm: ["video", "video/webm"],
-      mp3: ["audio", "audio/mpeg"],
-      wav: ["audio", "audio/wav"],
-      ogg: ["audio", "audio/ogg"]
-    };
-    const m = map[ext];
-    return m ? { kind: m[0], mime: m[1] } : null;
-  }
-  var ACCEPTED_EXTENSIONS = ".png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.mov,.webm,.mp3,.wav,.ogg";
-
   // src/model/easing.ts
   var EASINGS = [
     { id: "linear", label: "Linear" },
@@ -13023,7 +13169,8 @@
     { id: "easeInOut", label: "Ease In Out" },
     { id: "cubic", label: "Cubic" },
     { id: "back", label: "Back" },
-    { id: "elastic", label: "Elastic" }
+    { id: "elastic", label: "Elastic" },
+    { id: "bounce", label: "Bounce" }
   ];
   var c1 = 1.70158;
   var c3 = c1 + 1;
@@ -13058,23 +13205,192 @@
         return backOut(p);
       case "elastic":
         return elasticOut(p);
+      case "bounce":
+        return bounceOut(p);
       default:
         return p;
     }
   }
 
-  // src/model/project.ts
-  var ANIM_PROPS = [
+  // src/animation/props.ts
+  var CLIP_PROPS = [
     { id: "x", label: "Posi\xE7\xE3o X", unit: "px", step: 1 },
     { id: "y", label: "Posi\xE7\xE3o Y", unit: "px", step: 1 },
     { id: "scale", label: "Escala", unit: "%", step: 1, min: 0 },
+    { id: "scaleX", label: "Escala X", unit: "%", step: 1 },
+    { id: "scaleY", label: "Escala Y", unit: "%", step: 1 },
     { id: "rotation", label: "Rota\xE7\xE3o", unit: "\xB0", step: 1 },
-    { id: "opacity", label: "Opacidade", unit: "%", step: 1, min: 0, max: 100 }
+    { id: "opacity", label: "Opacidade", unit: "%", step: 1, min: 0, max: 100 },
+    { id: "blur", label: "Desfoque", unit: "px", step: 0.5, min: 0, max: 200, precision: 1 }
   ];
-  var MIN_CLIP = 0.1;
+  var CAMERA_PROPS = [
+    { id: "x", label: "C\xE2mera X", unit: "px", step: 1 },
+    { id: "y", label: "C\xE2mera Y", unit: "px", step: 1 },
+    { id: "zoom", label: "Zoom", unit: "%", step: 1, min: 5, max: 2e3 },
+    { id: "rotation", label: "Rota\xE7\xE3o", unit: "\xB0", step: 0.5, precision: 1 },
+    { id: "shake", label: "Tremor", unit: "px", step: 1, min: 0, max: 400 }
+  ];
+  var TEXT_PROPS = [
+    { id: "text.size", label: "Tamanho", unit: "px", step: 1, min: 4, max: 800 },
+    { id: "text.letterSpacing", label: "Espa\xE7amento", unit: "px", step: 0.5, min: -50, max: 200, precision: 1 }
+  ];
   function round3(n) {
     return Math.round(n * 1e3) / 1e3;
   }
+  function getBase(obj, path) {
+    if (path.startsWith("fx.")) {
+      const [, id, key] = path.split(".");
+      const fx = obj.effects?.find((e) => e.id === id);
+      const v = fx?.params[key];
+      return typeof v === "number" ? v : 0;
+    }
+    if (path.startsWith("text.")) {
+      const v = obj.style?.[path.slice(5)];
+      return typeof v === "number" ? v : 0;
+    }
+    if (path === "volume") return obj.volume ?? 100;
+    return obj.transform?.[path] ?? 0;
+  }
+  function setBase(obj, path, value) {
+    if (path.startsWith("fx.")) {
+      const [, id, key] = path.split(".");
+      const fx = obj.effects?.find((e) => e.id === id);
+      if (fx) fx.params[key] = value;
+    } else if (path.startsWith("text.")) {
+      if (obj.style) obj.style[path.slice(5)] = value;
+    } else if (path === "volume") obj.volume = value;
+    else if (obj.transform) obj.transform[path] = value;
+  }
+  function sortedKeys(obj, path) {
+    return [...obj.keyframes[path] || []].sort((a, b) => a.t - b.t);
+  }
+  function isAnimated(obj, path) {
+    return !!obj.keyframes[path]?.length;
+  }
+  function valueAt(obj, path, lt) {
+    const keys = obj.keyframes[path];
+    if (!keys || !keys.length) return getBase(obj, path);
+    const ks = keys.length > 1 ? sortedKeys(obj, path) : keys;
+    if (lt <= ks[0].t) return ks[0].value;
+    const last = ks[ks.length - 1];
+    if (lt >= last.t) return last.value;
+    for (let i = 0; i < ks.length - 1; i++) {
+      const a = ks[i], b = ks[i + 1];
+      if (lt >= a.t && lt <= b.t) {
+        const span = b.t - a.t;
+        const p = span <= 0 ? 1 : (lt - a.t) / span;
+        return a.value + (b.value - a.value) * ease(a.easing, p);
+      }
+    }
+    return last.value;
+  }
+  function keyAt(obj, path, lt, fps) {
+    const tol = 0.5 / fps;
+    return (obj.keyframes[path] || []).find((k) => Math.abs(k.t - lt) <= tol);
+  }
+  function clampT(obj, lt) {
+    return Math.min(obj.duration ?? Infinity, Math.max(0, lt));
+  }
+  function setPropAt(obj, path, lt, value, fps) {
+    const keys = obj.keyframes[path];
+    if (keys && keys.length) {
+      const k = keyAt(obj, path, lt, fps);
+      if (k) k.value = value;
+      else keys.push({ id: uid("kf_"), t: round3(clampT(obj, lt)), value, easing: "easeInOut" });
+      keys.sort((a, b) => a.t - b.t);
+    } else setBase(obj, path, value);
+  }
+  function addKeyframe(obj, path, lt, value, easing = "easeInOut") {
+    const v = value ?? valueAt(obj, path, lt);
+    const keys = obj.keyframes[path] || (obj.keyframes[path] = []);
+    const t = round3(clampT(obj, lt));
+    const existing = keys.find((k2) => Math.abs(k2.t - t) < 1e-4);
+    if (existing) {
+      existing.value = v;
+      existing.easing = easing;
+      return existing;
+    }
+    const k = { id: uid("kf_"), t, value: v, easing };
+    keys.push(k);
+    keys.sort((a, b) => a.t - b.t);
+    return k;
+  }
+  function removeKeyframe(obj, path, id) {
+    const keys = obj.keyframes[path] || [];
+    const k = keys.find((x) => x.id === id);
+    const left = keys.filter((x) => x.id !== id);
+    if (left.length) obj.keyframes[path] = left;
+    else {
+      delete obj.keyframes[path];
+      if (k) setBase(obj, path, k.value);
+    }
+  }
+  function toggleKeyframe(obj, path, lt, fps) {
+    const existing = keyAt(obj, path, lt, fps);
+    if (existing) {
+      removeKeyframe(obj, path, existing.id);
+      return "removed";
+    }
+    addKeyframe(obj, path, lt);
+    return "added";
+  }
+  function allKeyTimes(obj) {
+    const set = /* @__PURE__ */ new Set();
+    for (const arr of Object.values(obj.keyframes)) for (const k of arr || []) set.add(round3(k.t));
+    return [...set].sort((a, b) => a - b);
+  }
+  function moveKeyframesAt(obj, from, to, fps) {
+    const tol = 0.5 / fps;
+    const t = round3(clampT(obj, to));
+    for (const [path, arr] of Object.entries(obj.keyframes)) {
+      const moving = arr.filter((k) => Math.abs(k.t - from) <= tol);
+      if (!moving.length) continue;
+      obj.keyframes[path] = arr.filter((k) => moving.includes(k) || Math.abs(k.t - t) > tol);
+      for (const k of moving) k.t = t;
+      obj.keyframes[path].sort((a, b) => a.t - b.t);
+    }
+  }
+  function copyKeysAt(obj, t, fps) {
+    const tol = 0.5 / fps;
+    const out = [];
+    for (const [path, arr] of Object.entries(obj.keyframes)) {
+      for (const k of arr) if (Math.abs(k.t - t) <= tol) out.push({ path, value: k.value, easing: k.easing, dt: 0 });
+    }
+    return out;
+  }
+  function pasteKeys(obj, keys, t) {
+    let n = 0;
+    for (const c of keys) {
+      if (c.path.startsWith("fx.") && !obj.effects?.find((e) => e.id === c.path.split(".")[1])) continue;
+      if (c.path.startsWith("text.") && !obj.style) continue;
+      addKeyframe(obj, c.path, t + c.dt, c.value, c.easing);
+      n++;
+    }
+    return n;
+  }
+  function pruneKeyframes(obj) {
+    for (const path of Object.keys(obj.keyframes)) {
+      if (path.startsWith("fx.") && !obj.effects?.find((e) => e.id === path.split(".")[1])) delete obj.keyframes[path];
+      else if (!obj.keyframes[path]?.length) delete obj.keyframes[path];
+    }
+  }
+  function propLabel(path, effects) {
+    const all = [...CLIP_PROPS, ...TEXT_PROPS];
+    const d = all.find((p) => p.id === path);
+    if (d) return d.label;
+    if (path === "volume") return "Volume";
+    if (path === "zoom") return "Zoom";
+    if (path === "shake") return "Tremor";
+    if (path.startsWith("fx.")) {
+      const [, id, key] = path.split(".");
+      const fx = effects?.find((e) => e.id === id);
+      return `${fx ? fx.type : "efeito"} \xB7 ${key}`;
+    }
+    return path;
+  }
+
+  // src/model/project.ts
+  var MIN_CLIP = 0.1;
   function sceneStarts(p) {
     const out = [];
     let acc = 0;
@@ -13106,69 +13422,28 @@
     }
     return null;
   }
-  function sortedKeys(clip, prop) {
-    return [...clip.keyframes[prop] || []].sort((a, b) => a.t - b.t);
-  }
-  function valueAt(clip, prop, lt) {
-    const keys = sortedKeys(clip, prop);
-    if (!keys.length) return clip.transform[prop];
-    if (lt <= keys[0].t) return keys[0].value;
-    const last = keys[keys.length - 1];
-    if (lt >= last.t) return last.value;
-    for (let i = 0; i < keys.length - 1; i++) {
-      const a = keys[i], b = keys[i + 1];
-      if (lt >= a.t && lt <= b.t) {
-        const span = b.t - a.t;
-        const p = span <= 0 ? 1 : (lt - a.t) / span;
-        return a.value + (b.value - a.value) * ease(a.easing, p);
-      }
-    }
-    return last.value;
-  }
-  function keyAt(clip, prop, lt, fps) {
-    const tol = 0.5 / fps;
-    return (clip.keyframes[prop] || []).find((k) => Math.abs(k.t - lt) <= tol);
-  }
-  function setPropAt(clip, prop, lt, value, fps) {
-    const keys = clip.keyframes[prop];
-    if (keys && keys.length) {
-      const k = keyAt(clip, prop, lt, fps);
-      if (k) k.value = value;
-      else keys.push({ id: uid("kf_"), t: round3(clampLt(clip, lt)), value, easing: "easeInOut" });
-      keys.sort((a, b) => a.t - b.t);
-    } else {
-      clip.transform[prop] = value;
-    }
-  }
-  function clampLt(clip, lt) {
-    return Math.min(clip.duration, Math.max(0, lt));
-  }
-  function toggleKeyframe(clip, prop, lt, fps) {
-    const existing = keyAt(clip, prop, lt, fps);
-    if (existing) {
-      const left = (clip.keyframes[prop] || []).filter((k) => k !== existing);
-      if (left.length) clip.keyframes[prop] = left;
-      else {
-        delete clip.keyframes[prop];
-        clip.transform[prop] = existing.value;
-      }
-      return "removed";
-    }
-    const v = valueAt(clip, prop, lt);
-    const keys = clip.keyframes[prop] || (clip.keyframes[prop] = []);
-    keys.push({ id: uid("kf_"), t: round3(clampLt(clip, lt)), value: v, easing: "easeInOut" });
-    keys.sort((a, b) => a.t - b.t);
-    return "added";
-  }
-  function allKeyTimes(clip) {
-    const set = /* @__PURE__ */ new Set();
-    for (const arr of Object.values(clip.keyframes)) for (const k of arr || []) set.add(round3(k.t));
-    return [...set].sort((a, b) => a - b);
+  function trackAccepts(track, clip) {
+    return track.kind === clip.type;
   }
   function cloneClip(clip) {
     const c = JSON.parse(JSON.stringify(clip));
     c.id = uid("clp_");
-    for (const arr of Object.values(c.keyframes)) for (const k of arr || []) k.id = uid("kf_");
+    const remap = {};
+    for (const fx of c.effects || []) {
+      const n = uid("fx_");
+      remap[fx.id] = n;
+      fx.id = n;
+    }
+    const kf = {};
+    for (const [path, arr] of Object.entries(c.keyframes)) {
+      let np = path;
+      if (path.startsWith("fx.")) {
+        const [, id, key] = path.split(".");
+        np = `fx.${remap[id] || id}.${key}`;
+      }
+      kf[np] = arr.map((k) => ({ ...k, id: uid("kf_") }));
+    }
+    c.keyframes = kf;
     return c;
   }
   function duplicateClip(p, clipId) {
@@ -13194,23 +13469,48 @@
     const lt = round3(globalT - f.sceneStart - clip.start);
     if (lt < MIN_CLIP || clip.duration - lt < MIN_CLIP) return null;
     const b = cloneClip(clip);
-    for (const prop of Object.keys(clip.keyframes)) {
-      const v = valueAt(clip, prop, lt);
-      const keys = clip.keyframes[prop] || [];
+    const fxMap = {};
+    clip.effects.forEach((fx, i) => {
+      fxMap[fx.id] = b.effects[i].id;
+    });
+    b.keyframes = {};
+    for (const path of Object.keys(clip.keyframes)) {
+      const v = valueAt(clip, path, lt);
+      const keys = sortedKeys(clip, path);
+      const easing = (keys.filter((k) => k.t <= lt).pop() || keys[0]).easing;
       const aKeys = keys.filter((k) => k.t < lt - 1e-6);
-      const easing = (sortedKeys(clip, prop).filter((k) => k.t <= lt).pop() || keys[0]).easing;
       aKeys.push({ id: uid("kf_"), t: lt, value: v, easing });
-      clip.keyframes[prop] = aKeys;
-      const bKeys = (b.keyframes[prop] || []).filter((k) => k.t > lt + 1e-6).map((k) => ({ ...k, t: round3(k.t - lt) }));
+      const bKeys = keys.filter((k) => k.t > lt + 1e-6).map((k) => ({ ...k, id: uid("kf_"), t: round3(k.t - lt) }));
       bKeys.unshift({ id: uid("kf_"), t: 0, value: v, easing });
-      b.keyframes[prop] = bKeys;
+      clip.keyframes[path] = aKeys;
+      let bp = path;
+      if (path.startsWith("fx.")) {
+        const [, id, key] = path.split(".");
+        bp = `fx.${fxMap[id] || id}.${key}`;
+      }
+      b.keyframes[bp] = bKeys;
     }
     b.start = round3(clip.start + lt);
     b.duration = round3(clip.duration - lt);
     clip.duration = lt;
     b.anim = { ...b.anim, in: "none" };
     clip.anim = { ...clip.anim, out: "none" };
-    if (b.type === "text" && clip.type === "text") b.anim.in = "none";
+    if ((b.type === "video" || b.type === "audio") && (clip.type === "video" || clip.type === "audio")) {
+      const speed = b.type === "video" ? b.speed : 1;
+      if (b.type === "video" && b.reverse) {
+        clip.trimIn = round3(clip.trimIn + b.duration * speed);
+      } else b.trimIn = round3(clip.trimIn + lt * speed);
+      if (b.type === "audio" && clip.type === "audio") {
+        b.fadeIn = 0;
+        clip.fadeOut = 0;
+      }
+    }
+    if (b.type === "subtitle" && clip.type === "subtitle") {
+      b.words = clip.words.filter((w) => w.start >= lt - 1e-6).map((w) => ({ ...w, start: round3(w.start - lt), end: round3(w.end - lt) }));
+      clip.words = clip.words.filter((w) => w.start < lt - 1e-6).map((w) => ({ ...w, end: Math.min(w.end, lt) }));
+      b.text = b.words.map((w) => w.text).join(" ") || b.text;
+      clip.text = clip.words.map((w) => w.text).join(" ") || clip.text;
+    }
     scene.clips.splice(f.clipIndex + 1, 0, b);
     return b.id;
   }
@@ -13229,7 +13529,7 @@
     clip.start = round3(local);
     if (trackId) {
       const tr = p.tracks.find((t) => t.id === trackId);
-      if (tr && tr.kind === clip.type) clip.trackId = trackId;
+      if (tr && trackAccepts(tr, clip) && !tr.locked) clip.trackId = trackId;
     }
   }
   function trimClip(p, clipId, edge, globalT) {
@@ -13242,9 +13542,18 @@
       c.duration = round3(end - c.start);
     } else {
       const end = c.start + c.duration;
-      const ns = Math.max(0, Math.min(end - MIN_CLIP, lt));
+      let ns = Math.max(0, Math.min(end - MIN_CLIP, lt));
+      if (c.type === "video" || c.type === "audio") {
+        const speed = c.type === "video" ? c.speed : 1;
+        ns = Math.max(ns, c.start - c.trimIn / speed);
+      }
       const delta = ns - c.start;
       for (const arr of Object.values(c.keyframes)) for (const k of arr || []) k.t = round3(k.t - delta);
+      if (c.type === "subtitle") for (const w of c.words) {
+        w.start = round3(w.start - delta);
+        w.end = round3(w.end - delta);
+      }
+      if (c.type === "video" || c.type === "audio") c.trimIn = round3(Math.max(0, c.trimIn + delta * (c.type === "video" ? c.speed : 1)));
       c.start = round3(ns);
       c.duration = round3(end - ns);
     }
@@ -13261,6 +13570,19 @@
     s.id = uid("scn_");
     s.name = p.scenes[i].name + " (c\xF3pia)";
     s.clips = p.scenes[i].clips.map(cloneClip);
+    const remap = {};
+    for (const fx of s.effects) {
+      const n = uid("fx_");
+      remap[fx.id] = n;
+      fx.id = n;
+    }
+    for (const path of Object.keys(s.camera.keyframes)) {
+      if (path.startsWith("fx.")) {
+        const [, id, key] = path.split(".");
+        s.camera.keyframes[`fx.${remap[id]}.${key}`] = s.camera.keyframes[path];
+        delete s.camera.keyframes[path];
+      }
+    }
     p.scenes.splice(i + 1, 0, s);
     return s;
   }
@@ -13269,6 +13591,7 @@
     const i = p.scenes.findIndex((s) => s.id === sceneId);
     if (i < 0) return false;
     p.scenes.splice(i, 1);
+    if (p.scenes[0]) p.scenes[0].transition = { ...p.scenes[0].transition, type: "none" };
     return true;
   }
   function moveScene(p, from, to) {
@@ -13278,112 +13601,1452 @@
   }
   function setSceneDuration(scene, d) {
     scene.duration = round3(Math.max(0.5, Math.min(600, d)));
+    scene.camera.keyframes = Object.fromEntries(Object.entries(scene.camera.keyframes).map(([k, arr]) => [k, arr.filter((x) => x.t <= scene.duration + 1e-6)]).filter(([, arr]) => arr.length));
     for (const c of scene.clips) {
       if (c.start > scene.duration - MIN_CLIP) c.start = round3(Math.max(0, scene.duration - Math.min(c.duration, scene.duration)));
       if (c.start + c.duration > scene.duration) c.duration = round3(Math.max(MIN_CLIP, scene.duration - c.start));
     }
   }
+  function cameraOf(scene) {
+    return { keyframes: scene.camera.keyframes, transform: scene.camera.transform, effects: scene.effects, duration: scene.duration };
+  }
   function normalizeProject(raw) {
     if (!raw || raw.format !== "rafa-studio-project") throw new Error("Arquivo inv\xE1lido: n\xE3o \xE9 um projeto Rafa Studio.");
+    if (raw.version > 2) throw new Error(`Este projeto foi criado por uma vers\xE3o mais nova do Rafa Studio (formato v${raw.version}).`);
     const p = raw;
+    p.version = 2;
     p.tracks ||= [];
     p.assets ||= [];
     p.assetFolders ||= [];
+    p.characters ||= [];
+    p.aiHistory ||= [];
+    p.metadata = { ...p.metadata || {}, app: "Rafa Studio AI", appVersion: APP_VERSION };
+    for (const t of p.tracks) {
+      t.opacity ??= 100;
+      t.blend ||= "normal";
+      if (t.kind === "audio") {
+        t.role ||= "music";
+        t.volume ??= 100;
+        t.muted ??= false;
+      }
+    }
+    if (!p.tracks.some((t) => t.kind === "particles")) {
+      const idx = Math.max(0, p.tracks.findIndex((t) => t.kind === "image"));
+      p.tracks.splice(idx, 0, createTrack("particles", 1));
+    }
     p.scenes = (p.scenes || []).length ? p.scenes : [createScene(1)];
     for (const s of p.scenes) {
       s.clips ||= [];
+      s.camera ||= defaultCamera();
+      s.camera.keyframes ||= {};
+      s.camera.shakeSpeed ??= 10;
+      s.effects ||= [];
+      s.transition ||= { type: "none", duration: 0.5 };
       for (const c of s.clips) {
         c.keyframes ||= {};
+        c.effects ||= [];
         c.anim ||= { in: "none", inDuration: 0.4, out: "none", outDuration: 0.4 };
-        if (!p.tracks.find((t) => t.id === c.trackId)) {
-          const tr = p.tracks.find((t) => t.kind === c.type);
-          if (tr) c.trackId = tr.id;
+        c.transform = { ...baseTransform(), ...c.transform || {} };
+        if (c.type === "image" || c.type === "video") c.crop ||= { ...NO_CROP };
+        if (c.type === "text" || c.type === "subtitle") {
+          c.style = { ...DEFAULT_TEXT_STYLE, ...c.style, gradient: { ...DEFAULT_TEXT_STYLE.gradient, ...c.style?.gradient || {} } };
+          if (c.style.weight == null) c.style.weight = c.style.bold ? 700 : 400;
+        }
+        if (!p.tracks.find((t) => t.id === c.trackId && t.kind === c.type)) {
+          let tr = p.tracks.find((t) => t.kind === c.type);
+          if (!tr) {
+            tr = createTrack(c.type, 1);
+            p.tracks.push(tr);
+          }
+          c.trackId = tr.id;
         }
       }
     }
     return p;
   }
 
-  // src/store/store.ts
-  var import_react = __toESM(require_react());
-  var HISTORY_LIMIT = 150;
-  var past = [];
-  var future = [];
-  var lastMergeKey = null;
-  var state = {
-    project: createProject(),
-    projectPath: null,
-    assetsDir: "",
-    selection: { clipId: null, sceneId: null, assetId: null },
-    time: 0,
-    playing: false,
-    dirty: false,
-    savedAt: null,
-    lastChangeAt: 0,
-    panel: "scenes",
-    zoom: 60,
-    toasts: [],
-    modal: null,
-    canUndo: false,
-    canRedo: false,
-    ready: false
-  };
-  var listeners2 = /* @__PURE__ */ new Set();
-  function getState() {
-    return state;
+  // src/camera/camera.ts
+  function smoothNoise(t, seed) {
+    return Math.sin(t * 1 + seed) * 0.5 + Math.sin(t * 2.3 + seed * 1.7) * 0.3 + Math.sin(t * 5.1 + seed * 0.3) * 0.2;
   }
-  function setState(patch) {
-    state = { ...state, ...patch };
-    listeners2.forEach((l) => l());
+  function resolveCamera(scene, lt) {
+    const cam = cameraOf(scene);
+    const shake = valueAt(cam, "shake", lt);
+    const f = scene.camera.shakeSpeed || 10;
+    return {
+      x: valueAt(cam, "x", lt),
+      y: valueAt(cam, "y", lt),
+      zoom: Math.max(0.05, valueAt(cam, "zoom", lt) / 100),
+      rotation: valueAt(cam, "rotation", lt),
+      shakeX: shake ? smoothNoise(lt * f, 1.3) * shake : 0,
+      shakeY: shake ? smoothNoise(lt * f, 7.9) * shake : 0,
+      shakeRot: shake ? smoothNoise(lt * f, 4.2) * shake * 0.02 : 0
+    };
   }
-  function subscribe(l) {
-    listeners2.add(l);
-    return () => listeners2.delete(l);
+  function applyCamera(ctx, cam, W, H) {
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-(cam.rotation + cam.shakeRot) * Math.PI / 180);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-W / 2 - cam.x - cam.shakeX, -H / 2 - cam.y - cam.shakeY);
   }
-  function useStore(sel) {
-    return (0, import_react.useSyncExternalStore)(subscribe, () => sel(state), () => sel(state));
-  }
-  function commit(label, fn, opts = {}) {
-    const draft = structuredClone(state.project);
-    fn(draft);
-    if (!(opts.merge && opts.merge === lastMergeKey)) {
-      past.push({ project: state.project, label });
-      if (past.length > HISTORY_LIMIT) past.shift();
+  var CAMERA_PRESETS = [
+    { id: "pan", label: "Pan", hint: "Desliza da esquerda para a direita" },
+    { id: "zoomIn", label: "Zoom In", hint: "Aproxima suavemente" },
+    { id: "zoomOut", label: "Zoom Out", hint: "Afasta suavemente" },
+    { id: "dolly", label: "Dolly", hint: "Avan\xE7a com leve subida" },
+    { id: "shake", label: "Shake", hint: "Tremor constante (impacto, terremoto)" },
+    { id: "rotate", label: "Rotate", hint: "Gira levemente com zoom" },
+    { id: "cinematic", label: "Cinematic", hint: "Movimento lento, deriva e zoom" },
+    { id: "reveal", label: "Revelar", hint: "Come\xE7a bem perto do foco e se afasta" }
+  ];
+  function applyCameraPreset(p, scene, preset, focus, intensity = 1) {
+    const cam = cameraOf(scene);
+    const D = scene.duration;
+    const W = p.settings.width;
+    scene.camera.keyframes = {};
+    cam.keyframes = scene.camera.keyframes;
+    Object.assign(scene.camera.transform, { x: 0, y: 0, zoom: 100, rotation: 0, shake: 0 });
+    const k = (path, t, v, e = "easeInOut") => addKeyframe(cam, path, t, v, e);
+    const fx = focus?.x ?? 0, fy = focus?.y ?? 0;
+    switch (preset) {
+      case "pan":
+        k("x", 0, -W * 0.18 * intensity);
+        k("x", D, W * 0.18 * intensity);
+        scene.camera.transform.zoom = 100 + 25 * intensity;
+        break;
+      case "zoomIn":
+        k("zoom", 0, 100);
+        k("zoom", D, 100 + 35 * intensity);
+        if (focus) {
+          k("x", 0, 0);
+          k("x", D, fx);
+          k("y", 0, 0);
+          k("y", D, fy);
+        }
+        break;
+      case "zoomOut":
+        k("zoom", 0, 100 + 45 * intensity);
+        k("zoom", D, 100);
+        if (focus) {
+          k("x", 0, fx);
+          k("x", D, 0);
+          k("y", 0, fy);
+          k("y", D, 0);
+        }
+        break;
+      case "dolly":
+        k("zoom", 0, 100, "cubic");
+        k("zoom", D, 100 + 22 * intensity, "cubic");
+        k("y", 0, 40 * intensity);
+        k("y", D, -40 * intensity);
+        break;
+      case "shake":
+        scene.camera.transform.shake = 18 * intensity;
+        scene.camera.transform.zoom = 106;
+        scene.camera.shakeSpeed = 14;
+        break;
+      case "rotate":
+        k("rotation", 0, -4 * intensity);
+        k("rotation", D, 4 * intensity);
+        scene.camera.transform.zoom = 112;
+        break;
+      case "cinematic":
+        k("zoom", 0, 106, "easeInOut");
+        k("zoom", D, 106 + 14 * intensity, "easeInOut");
+        k("x", 0, -30 * intensity);
+        k("x", D, 30 * intensity);
+        k("rotation", 0, -0.8 * intensity);
+        k("rotation", D, 0.8 * intensity);
+        scene.camera.transform.shake = 2;
+        scene.camera.shakeSpeed = 1.5;
+        break;
+      case "reveal":
+        k("zoom", 0, 100 + 400 * intensity, "easeInOut");
+        k("zoom", D * 0.85, 100, "easeInOut");
+        k("x", 0, fx);
+        k("x", D * 0.85, 0);
+        k("y", 0, fy);
+        k("y", D * 0.85, 0);
+        break;
     }
-    lastMergeKey = opts.merge || null;
-    future = [];
-    setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false });
   }
-  function endMerge() {
-    lastMergeKey = null;
+
+  // src/effects/registry.ts
+  var EFFECTS = [
+    { type: "blur", label: "Desfoque", pipeline: "filter", params: [{ key: "amount", label: "Intensidade", kind: "number", default: 8, min: 0, max: 200, unit: "px" }] },
+    { type: "brightness", label: "Brilho", pipeline: "filter", params: [{ key: "amount", label: "Brilho", kind: "number", default: 120, min: 0, max: 300, unit: "%" }] },
+    { type: "contrast", label: "Contraste", pipeline: "filter", params: [{ key: "amount", label: "Contraste", kind: "number", default: 125, min: 0, max: 300, unit: "%" }] },
+    { type: "saturation", label: "Satura\xE7\xE3o", pipeline: "filter", params: [{ key: "amount", label: "Satura\xE7\xE3o", kind: "number", default: 140, min: 0, max: 400, unit: "%" }] },
+    {
+      type: "shadow",
+      label: "Sombra",
+      pipeline: "filter",
+      params: [
+        { key: "x", label: "Desloc. X", kind: "number", default: 0, min: -200, max: 200, unit: "px" },
+        { key: "y", label: "Desloc. Y", kind: "number", default: 18, min: -200, max: 200, unit: "px" },
+        { key: "blur", label: "Suavidade", kind: "number", default: 30, min: 0, max: 200, unit: "px" },
+        { key: "opacity", label: "Opacidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
+        { key: "color", label: "Cor", kind: "color", default: "#000000" }
+      ]
+    },
+    {
+      type: "glow",
+      label: "Glow / Bloom",
+      pipeline: "layer",
+      params: [
+        { key: "radius", label: "Raio", kind: "number", default: 24, min: 0, max: 200, unit: "px" },
+        { key: "intensity", label: "Intensidade", kind: "number", default: 80, min: 0, max: 300, unit: "%" },
+        { key: "color", label: "Cor", kind: "color", default: "#ffffff" }
+      ]
+    },
+    {
+      type: "rgbSplit",
+      label: "RGB Split",
+      pipeline: "layer",
+      params: [
+        { key: "amount", label: "Dist\xE2ncia", kind: "number", default: 10, min: 0, max: 120, unit: "px" },
+        { key: "angle", label: "\xC2ngulo", kind: "number", default: 0, min: -180, max: 180, unit: "\xB0" }
+      ]
+    },
+    {
+      type: "glitch",
+      label: "Glitch",
+      pipeline: "layer",
+      params: [
+        { key: "intensity", label: "Intensidade", kind: "number", default: 50, min: 0, max: 100, unit: "%" },
+        { key: "speed", label: "Velocidade", kind: "number", default: 12, min: 1, max: 60, unit: "Hz" }
+      ]
+    },
+    {
+      type: "shake",
+      label: "Tremor",
+      pipeline: "filter",
+      params: [
+        { key: "amount", label: "Amplitude", kind: "number", default: 12, min: 0, max: 200, unit: "px" },
+        { key: "speed", label: "Velocidade", kind: "number", default: 14, min: 1, max: 60, unit: "Hz" }
+      ]
+    },
+    {
+      type: "vignette",
+      label: "Vinheta",
+      pipeline: "post",
+      params: [
+        { key: "intensity", label: "Intensidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
+        { key: "size", label: "Tamanho", kind: "number", default: 55, min: 10, max: 100, unit: "%" }
+      ]
+    },
+    {
+      type: "noise",
+      label: "Ru\xEDdo / Gr\xE3o",
+      pipeline: "post",
+      params: [
+        { key: "amount", label: "Quantidade", kind: "number", default: 20, min: 0, max: 100, unit: "%" }
+      ]
+    }
+  ];
+  function effectDef(type) {
+    return EFFECTS.find((e) => e.type === type);
   }
-  function undo() {
-    const prev = past.pop();
-    if (!prev) return null;
-    future.push({ project: state.project, label: prev.label });
-    lastMergeKey = null;
-    setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true });
-    return prev.label;
+  function createEffect(type) {
+    const def = effectDef(type);
+    const params = {};
+    for (const p of def.params) params[p.key] = p.default;
+    return { id: uid("fx_"), type, enabled: true, params };
   }
-  function redo() {
-    const next = future.pop();
-    if (!next) return null;
-    past.push({ project: state.project, label: next.label });
-    lastMergeKey = null;
-    setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0 });
-    return next.label;
+
+  // src/engine/canvas.ts
+  function makeCanvas(w, h) {
+    w = Math.max(1, Math.ceil(w));
+    h = Math.max(1, Math.ceil(h));
+    if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h);
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
   }
-  function resetHistory() {
-    past = [];
-    future = [];
-    lastMergeKey = null;
-    setState({ canUndo: false, canRedo: false });
+  function ctx2d(c) {
+    return c.getContext("2d");
   }
-  var toastId = 1;
-  function toast(text, kind = "info", ms = 3500) {
-    const t = { id: toastId++, text, kind };
-    setState({ toasts: [...state.toasts, t] });
-    setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
+  var LayerPool = class {
+    free = [];
+    w = 0;
+    h = 0;
+    acquire(w, h) {
+      w = Math.ceil(w);
+      h = Math.ceil(h);
+      if (w !== this.w || h !== this.h) {
+        this.free = [];
+        this.w = w;
+        this.h = h;
+      }
+      const c = this.free.pop() || makeCanvas(w, h);
+      const x = ctx2d(c);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.globalAlpha = 1;
+      x.globalCompositeOperation = "source-over";
+      x.filter = "none";
+      x.clearRect(0, 0, w, h);
+      return c;
+    }
+    release(c) {
+      if (c.width === this.w && c.height === this.h && this.free.length < 8) this.free.push(c);
+    }
+  };
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return [255, 255, 255];
+    const n = parseInt(m[1], 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+
+  // src/effects/apply.ts
+  function activeEffects(effects) {
+    return (effects || []).filter((e) => e.enabled && effectDef(e.type));
+  }
+  function needsLayer(effects) {
+    return effects.some((e) => {
+      const p = effectDef(e.type).pipeline;
+      return p === "layer" || p === "post";
+    });
+  }
+  function filterString(effects, val, k, extraBlur = 0) {
+    const parts = [];
+    let blur = extraBlur;
+    for (const fx of effects) {
+      switch (fx.type) {
+        case "blur":
+          blur += val(fx, "amount");
+          break;
+        case "brightness":
+          parts.push(`brightness(${val(fx, "amount")}%)`);
+          break;
+        case "contrast":
+          parts.push(`contrast(${val(fx, "amount")}%)`);
+          break;
+        case "saturation":
+          parts.push(`saturate(${val(fx, "amount")}%)`);
+          break;
+        case "shadow": {
+          const c = String(fx.params.color || "#000000");
+          const a = Math.max(0, Math.min(1, val(fx, "opacity") / 100));
+          const r = parseInt(c.slice(1, 3), 16) || 0, g = parseInt(c.slice(3, 5), 16) || 0, b = parseInt(c.slice(5, 7), 16) || 0;
+          parts.push(`drop-shadow(${val(fx, "x") * k}px ${val(fx, "y") * k}px ${val(fx, "blur") * k}px rgba(${r},${g},${b},${a}))`);
+          break;
+        }
+      }
+    }
+    if (blur > 0.01) parts.unshift(`blur(${blur * k}px)`);
+    return parts.length ? parts.join(" ") : "none";
+  }
+  function shakeOffset(effects, val, t) {
+    let x = 0, y = 0;
+    for (const fx of effects) {
+      if (fx.type !== "shake") continue;
+      const a = val(fx, "amount"), f = val(fx, "speed");
+      x += smoothNoise(t * f, 2.1) * a;
+      y += smoothNoise(t * f, 5.7) * a;
+    }
+    return { x, y };
+  }
+  function rand(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function rgbSplit(pool, src, dst, dx, dy) {
+    const w = src.width, h = src.height;
+    const colors = ["#ff0000", "#00ff00", "#0000ff"];
+    const offs = [[-dx, -dy], [0, 0], [dx, dy]];
+    dst.save();
+    dst.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const ch = pool.acquire(w, h);
+      const c = ctx2d(ch);
+      c.drawImage(src, 0, 0);
+      c.globalCompositeOperation = "multiply";
+      c.fillStyle = colors[i];
+      c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = "destination-in";
+      c.drawImage(src, 0, 0);
+      dst.globalCompositeOperation = "lighter";
+      dst.drawImage(ch, offs[i][0], offs[i][1]);
+      pool.release(ch);
+    }
+    dst.restore();
+  }
+  var noiseTiles = [];
+  function noiseTile(i) {
+    if (!noiseTiles[i]) {
+      const c = makeCanvas(256, 256);
+      const x = ctx2d(c);
+      const img = x.createImageData(256, 256);
+      let s = (i + 1) * 9301;
+      for (let p = 0; p < img.data.length; p += 4) {
+        s = s * 1103515245 + 12345 & 2147483647;
+        const v = s >> 16 & 255;
+        img.data[p] = img.data[p + 1] = img.data[p + 2] = v;
+        img.data[p + 3] = 255;
+      }
+      x.putImageData(img, 0, 0);
+      noiseTiles[i] = c;
+    }
+    return noiseTiles[i];
+  }
+  function applyLayerEffects(pool, layer, effects, val, t, k, clipOnly, frameIndex) {
+    let cur = layer;
+    const w = layer.width, h = layer.height;
+    for (const fx of effects) {
+      const pipe = effectDef(fx.type).pipeline;
+      if (pipe === "filter") continue;
+      if (fx.type === "glow") {
+        const out = pool.acquire(w, h);
+        const o = ctx2d(out);
+        const color = String(fx.params.color || "#ffffff").toLowerCase();
+        let glowSrc = cur;
+        let tinted = null;
+        if (color !== "#ffffff") {
+          tinted = pool.acquire(w, h);
+          const tc = ctx2d(tinted);
+          tc.drawImage(cur, 0, 0);
+          tc.globalCompositeOperation = "source-in";
+          tc.fillStyle = color;
+          tc.fillRect(0, 0, w, h);
+          glowSrc = tinted;
+        }
+        o.drawImage(cur, 0, 0);
+        o.globalCompositeOperation = "lighter";
+        o.filter = `blur(${Math.max(0, val(fx, "radius")) * k}px)`;
+        const inten = Math.max(0, val(fx, "intensity")) / 100;
+        for (let a = inten; a > 0; a -= 1) {
+          o.globalAlpha = Math.min(1, a);
+          o.drawImage(glowSrc, 0, 0);
+        }
+        o.filter = "none";
+        o.globalAlpha = 1;
+        o.globalCompositeOperation = "source-over";
+        if (tinted) pool.release(tinted);
+        if (cur !== layer) pool.release(cur);
+        cur = out;
+      } else if (fx.type === "rgbSplit") {
+        const out = pool.acquire(w, h);
+        const amt = val(fx, "amount") * k, ang = val(fx, "angle") * Math.PI / 180;
+        rgbSplit(pool, cur, ctx2d(out), Math.cos(ang) * amt, Math.sin(ang) * amt);
+        if (cur !== layer) pool.release(cur);
+        cur = out;
+      } else if (fx.type === "glitch") {
+        const inten = Math.max(0, Math.min(100, val(fx, "intensity"))) / 100;
+        const step = Math.floor(t * Math.max(1, val(fx, "speed")));
+        const active = rand(step * 3.1) < 0.35 + inten * 0.6;
+        if (!active || inten <= 0) continue;
+        const sliced = pool.acquire(w, h);
+        const s = ctx2d(sliced);
+        s.drawImage(cur, 0, 0);
+        const n = 3 + Math.floor(inten * 9);
+        for (let i = 0; i < n; i++) {
+          const y = rand(step * 13 + i) * h;
+          const sh = Math.max(2, rand(step * 7 + i * 3) * h * 0.08 * (0.5 + inten));
+          const off = (rand(step * 5 + i * 11) - 0.5) * w * 0.12 * inten;
+          s.clearRect(0, y, w, sh);
+          s.drawImage(cur, 0, y, w, sh, off, y, w, sh);
+        }
+        const out = pool.acquire(w, h);
+        const amt = (4 + rand(step * 17) * 18) * inten * k * 2;
+        rgbSplit(pool, sliced, ctx2d(out), amt, 0);
+        pool.release(sliced);
+        if (cur !== layer) pool.release(cur);
+        cur = out;
+      } else if (fx.type === "vignette" || fx.type === "noise") {
+        if (cur === layer) {
+          const copy = pool.acquire(w, h);
+          ctx2d(copy).drawImage(layer, 0, 0);
+          cur = copy;
+        }
+        postEffect(ctx2d(cur), fx, val, w, h, clipOnly, frameIndex);
+      }
+    }
+    return cur;
+  }
+  function postEffect(c, fx, val, w, h, clipOnly, frameIndex) {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = clipOnly ? "source-atop" : "source-over";
+    if (fx.type === "vignette") {
+      const inten = Math.max(0, Math.min(100, val(fx, "intensity"))) / 100;
+      const size = Math.max(0.1, Math.min(1, val(fx, "size") / 100));
+      const r = Math.hypot(w, h) / 2;
+      const g = c.createRadialGradient(w / 2, h / 2, r * size * 0.6, w / 2, h / 2, r);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, `rgba(0,0,0,${inten})`);
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+    } else if (fx.type === "noise") {
+      const amt = Math.max(0, Math.min(100, val(fx, "amount"))) / 100;
+      const tile = noiseTile(frameIndex % 6);
+      const pat = c.createPattern(tile, "repeat");
+      if (pat) {
+        c.globalAlpha = amt * 0.5;
+        c.globalCompositeOperation = clipOnly ? "source-atop" : "overlay";
+        c.fillStyle = pat;
+        c.fillRect(0, 0, w, h);
+      }
+    }
+    c.restore();
+  }
+
+  // src/particles/particles.ts
+  var PARTICLE_PRESETS = [
+    { id: "smoke", label: "Fuma\xE7a" },
+    { id: "fire", label: "Fogo" },
+    { id: "rain", label: "Chuva" },
+    { id: "snow", label: "Neve" },
+    { id: "dust", label: "Poeira" },
+    { id: "sparks", label: "Fa\xEDscas" },
+    { id: "stars", label: "Estrelas" },
+    { id: "magic", label: "M\xE1gicas" }
+  ];
+  function presetParams(preset, W, H) {
+    const base = {
+      count: 100,
+      speed: 100,
+      size: 10,
+      life: 3,
+      direction: -90,
+      spread: 30,
+      gravity: 0,
+      wind: 0,
+      color1: "#ffffff",
+      color2: "#ffffff",
+      emitterW: 300,
+      emitterH: 40,
+      shape: "soft",
+      additive: false,
+      grow: 0,
+      turbulence: 0,
+      seed: 1
+    };
+    const P2 = {
+      smoke: { count: 60, speed: 90, size: 140, life: 4.5, direction: -90, spread: 30, gravity: -12, wind: 25, color1: "#a7adb8", color2: "#2f343d", emitterW: 320, emitterH: 50, grow: 1.6, turbulence: 50 },
+      fire: { count: 240, speed: 300, size: 46, life: 1, direction: -90, spread: 22, gravity: -160, color1: "#ffb13b", color2: "#c81e00", emitterW: 220, emitterH: 30, additive: true, grow: -0.75, turbulence: 30 },
+      rain: { count: 420, speed: 1900, size: 3, life: 1.2, direction: 100, spread: 2, color1: "#b5cdff", color2: "#7d97d6", emitterW: W * 1.4, emitterH: H * 1.2, shape: "line" },
+      snow: { count: 240, speed: 90, size: 10, life: 12, direction: 90, spread: 24, wind: 25, color1: "#ffffff", color2: "#dde8ff", emitterW: W * 1.3, emitterH: H * 1.2, turbulence: 45 },
+      dust: { count: 170, speed: 14, size: 5, life: 7, direction: 0, spread: 360, color1: "#f1e2b8", color2: "#bfa877", emitterW: W, emitterH: H, additive: true, turbulence: 25 },
+      sparks: { count: 130, speed: 720, size: 3, life: 0.9, direction: -90, spread: 70, gravity: 950, color1: "#fff6c2", color2: "#ff7a00", emitterW: 60, emitterH: 20, shape: "line", additive: true },
+      stars: { count: 120, speed: 2, size: 6, life: 5, direction: 0, spread: 360, color1: "#ffffff", color2: "#bcd4ff", emitterW: W, emitterH: H, shape: "star", additive: true },
+      magic: { count: 160, speed: 130, size: 12, life: 2.6, direction: -90, spread: 360, gravity: -70, color1: "#d07bff", color2: "#2ee6d6", emitterW: 260, emitterH: 260, additive: true, grow: -0.8, turbulence: 90 }
+    };
+    return { ...base, ...P2[preset], seed: Math.floor(Math.random() * 1e3) };
+  }
+  function hash(n, k, seed) {
+    let h = n * 374761393 + k * 668265263 + seed * 2147483647 | 0;
+    h = Math.imul(h ^ h >>> 13, 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  var sprites = /* @__PURE__ */ new Map();
+  function softSprite(r, g, b) {
+    const key = `${r >> 3},${g >> 3},${b >> 3}`;
+    let s = sprites.get(key);
+    if (s) return s;
+    s = makeCanvas(64, 64);
+    const x = ctx2d(s);
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
+    gr.addColorStop(0.4, `rgba(${r},${g},${b},0.55)`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 64, 64);
+    if (sprites.size > 400) sprites.clear();
+    sprites.set(key, s);
+    return s;
+  }
+  function sampleParticles(p, t, preset) {
+    const life = Math.max(0.05, p.life);
+    const count = Math.max(0, Math.min(5e3, Math.round(p.count)));
+    if (!count) return [];
+    const rate = count / life;
+    const out = [];
+    const nMin = Math.max(0, Math.floor(t * rate));
+    const nMax = Math.floor((t + life) * rate);
+    const g = p.gravity;
+    for (let n = nMin; n <= nMax; n++) {
+      const birth = n / rate - life;
+      const L = life * (0.6 + 0.4 * hash(n, 1, p.seed));
+      const a = t - birth;
+      if (a < 0 || a > L) continue;
+      const u = a / L;
+      const ang = (p.direction + (hash(n, 2, p.seed) - 0.5) * p.spread) * Math.PI / 180;
+      const v = p.speed * (0.6 + 0.8 * hash(n, 3, p.seed));
+      const vx = Math.cos(ang) * v + p.wind;
+      const vy = Math.sin(ang) * v + g * a;
+      let x = (hash(n, 4, p.seed) - 0.5) * p.emitterW + Math.cos(ang) * v * a + p.wind * a;
+      let y = (hash(n, 5, p.seed) - 0.5) * p.emitterH + Math.sin(ang) * v * a + 0.5 * g * a * a;
+      if (p.turbulence) {
+        const ph = hash(n, 6, p.seed) * 6.283;
+        x += Math.sin(a * 1.7 + ph) * p.turbulence * Math.min(1, u * 2);
+        y += Math.cos(a * 1.3 + ph * 1.3) * p.turbulence * 0.6 * Math.min(1, u * 2);
+      }
+      const size = Math.max(0, p.size * (0.5 + hash(n, 7, p.seed)) * (1 + p.grow * u));
+      let alpha = Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.3);
+      if (preset === "stars") alpha *= 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + hash(n, 8, p.seed) * 40));
+      out.push({ x, y, size, alpha, t: u, vx, vy, r: hash(n, 9, p.seed) });
+    }
+    return out;
+  }
+  function drawParticles(ctx, clip, t) {
+    const p = clip.params;
+    const parts = sampleParticles(p, t, clip.preset);
+    const c12 = hexToRgb(p.color1), c2 = hexToRgb(p.color2);
+    const prevOp = ctx.globalCompositeOperation;
+    const baseAlpha = ctx.globalAlpha;
+    if (p.additive) ctx.globalCompositeOperation = "lighter";
+    for (const q of parts) {
+      const k = q.t;
+      const r = Math.round(c12[0] + (c2[0] - c12[0]) * k), g = Math.round(c12[1] + (c2[1] - c12[1]) * k), b = Math.round(c12[2] + (c2[2] - c12[2]) * k);
+      ctx.globalAlpha = baseAlpha * q.alpha;
+      const s = q.size;
+      switch (p.shape) {
+        case "soft":
+          ctx.drawImage(softSprite(r, g, b), q.x - s, q.y - s, s * 2, s * 2);
+          break;
+        case "circle":
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, s / 2, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case "square":
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s);
+          break;
+        case "line": {
+          const sp = Math.hypot(q.vx, q.vy) || 1;
+          const len = Math.min(220, sp * 0.03);
+          ctx.strokeStyle = `rgb(${r},${g},${b})`;
+          ctx.lineWidth = Math.max(1, s * 0.6);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x - q.vx / sp * len, q.y - q.vy / sp * len);
+          ctx.stroke();
+          break;
+        }
+        case "star": {
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rad = i % 2 ? s * 0.25 : s;
+            const a = i * Math.PI / 4;
+            ctx.lineTo(q.x + Math.cos(a) * rad, q.y + Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          break;
+        }
+      }
+    }
+    ctx.globalAlpha = baseAlpha;
+    ctx.globalCompositeOperation = prevOp;
+    return { w: p.emitterW, h: p.emitterH };
+  }
+
+  // src/text/text.ts
+  var hasNativeSpacing = typeof CanvasRenderingContext2D !== "undefined" && "letterSpacing" in CanvasRenderingContext2D.prototype;
+  function fontString(s, size = s.size) {
+    const fam = /\s/.test(s.font) ? `"${s.font}"` : s.font;
+    const w = s.weight || (s.bold ? 700 : 400);
+    return `${s.italic ? "italic " : ""}${w} ${size}px ${fam}, Arial, sans-serif`;
+  }
+  function setFont(ctx, s, size, spacing) {
+    ctx.font = fontString(s, size);
+    if (hasNativeSpacing) ctx.letterSpacing = `${spacing}px`;
+  }
+  function measure(ctx, text, spacing) {
+    const w = ctx.measureText(text).width;
+    return hasNativeSpacing ? w : w + spacing * Math.max(0, text.length - 1);
+  }
+  function layoutText(ctx, text, s, W, size = s.size, spacing = s.letterSpacing || 0) {
+    setFont(ctx, s, size, spacing);
+    const maxW = W * s.maxWidth / 100;
+    const spaceW = measure(ctx, " ", 0) + spacing;
+    const lines = [];
+    let idx = 0;
+    for (const para of text.split("\n")) {
+      const words = para.split(/ +/).filter((w, i, a) => w || a.length === 1);
+      let line = [];
+      let lw = 0;
+      for (const w of words) {
+        const ww = measure(ctx, w, spacing);
+        if (line.length && lw + spaceW + ww > maxW) {
+          lines.push(line);
+          line = [];
+          lw = 0;
+        }
+        line.push({ text: w, index: idx++, x: lw + (line.length ? spaceW : 0), y: 0, w: ww, line: lines.length });
+        lw += (line.length > 1 ? spaceW : 0) + ww;
+      }
+      lines.push(line);
+    }
+    const lineH = size * s.lineHeight;
+    let width = 0;
+    for (const l of lines) {
+      const last = l[l.length - 1];
+      width = Math.max(width, last ? last.x + last.w : 0);
+    }
+    const pad = s.boxColor ? size * 0.35 : 0;
+    const innerW = width;
+    const top = -(lines.length * lineH) / 2 + lineH / 2;
+    lines.forEach((l, li) => {
+      const last = l[l.length - 1];
+      const lwid = last ? last.x + last.w : 0;
+      const off = s.align === "left" ? -innerW / 2 : s.align === "right" ? innerW / 2 - lwid : -lwid / 2;
+      for (const b of l) {
+        b.x += off;
+        b.y = top + li * lineH;
+      }
+    });
+    return { lines, width: width + pad * 2 + s.strokeWidth, height: lines.length * lineH + pad * 2, lineH, pad, innerW, spaceW };
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawRun(ctx, text, x, y, spacing, stroke) {
+    if (hasNativeSpacing || !spacing) {
+      stroke ? ctx.strokeText(text, x, y) : ctx.fillText(text, x, y);
+      return;
+    }
+    let cx = x;
+    for (const ch of text) {
+      stroke ? ctx.strokeText(ch, cx, y) : ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + spacing;
+    }
+  }
+  function drawText(ctx, text, s, W, opts = {}) {
+    const size = opts.size ?? s.size;
+    const spacing = opts.spacing ?? s.letterSpacing ?? 0;
+    const lay = layoutText(ctx, text, s, W, size, spacing);
+    if (s.boxColor) {
+      ctx.fillStyle = s.boxColor;
+      roundRect(ctx, -lay.width / 2, -lay.height / 2, lay.width, lay.height, size * 0.2);
+      ctx.fill();
+    }
+    setFont(ctx, s, size, spacing);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    let fill = s.color;
+    if (s.gradient?.enabled) {
+      const a = s.gradient.angle * Math.PI / 180;
+      const rx = Math.cos(a) * lay.width / 2, ry = Math.sin(a) * lay.height / 2;
+      const g = ctx.createLinearGradient(-rx, -ry, rx, ry);
+      g.addColorStop(0, s.color);
+      g.addColorStop(1, s.gradient.color2);
+      fill = g;
+    }
+    const total = lay.lines.reduce((n, l) => n + l.reduce((m, w) => m + w.text.length, 0), 0);
+    let budget = opts.chars == null ? Infinity : Math.floor(total * Math.min(1, Math.max(0, opts.chars)) + 1e-6);
+    const baseAlpha = ctx.globalAlpha;
+    for (const line of lay.lines) {
+      for (const w of line) {
+        if (budget <= 0) break;
+        if (opts.visibleWords != null && w.index >= opts.visibleWords) {
+          budget = 0;
+          break;
+        }
+        const visible = w.text.slice(0, budget);
+        budget -= w.text.length;
+        const ws = opts.wordStyle?.(w.index) || null;
+        ctx.save();
+        const sc = ws?.scale ?? 1;
+        const cx = w.x + w.w / 2, cy = w.y + (ws?.dy || 0);
+        if (sc !== 1) {
+          ctx.translate(cx, cy);
+          ctx.scale(sc, sc);
+          ctx.translate(-cx, -cy);
+        }
+        if (ws?.alpha != null) ctx.globalAlpha = baseAlpha * ws.alpha;
+        if (ws?.box) {
+          ctx.fillStyle = ws.box;
+          roundRect(ctx, w.x - size * 0.12, cy - lay.lineH * 0.46, w.w + size * 0.24, lay.lineH * 0.92, size * 0.14);
+          ctx.fill();
+        }
+        if (s.shadow) {
+          ctx.shadowColor = s.shadowColor;
+          ctx.shadowBlur = s.shadowBlur;
+          ctx.shadowOffsetY = s.shadowBlur / 3;
+        }
+        if (s.strokeWidth > 0) {
+          ctx.strokeStyle = s.strokeColor;
+          ctx.lineWidth = s.strokeWidth;
+          drawRun(ctx, visible, w.x, cy, spacing, true);
+          ctx.shadowColor = "transparent";
+        }
+        ctx.fillStyle = ws?.color || fill;
+        drawRun(ctx, visible, w.x, cy, spacing, false);
+        ctx.restore();
+      }
+    }
+    ctx.shadowColor = "transparent";
+    return lay;
+  }
+
+  // src/engine/captions.ts
+  function distributeWords(text, duration) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const weights = words.map((w) => 0.35 + w.length);
+    const total = weights.reduce((a, b) => a + b, 0);
+    let t = 0;
+    return words.map((w, i) => {
+      const d = weights[i] / total * duration;
+      const out = { text: w, start: Math.round(t * 1e3) / 1e3, end: Math.round((t + d) * 1e3) / 1e3 };
+      t += d;
+      return out;
+    });
+  }
+  function currentWordIndex(words, lt) {
+    for (let i = 0; i < words.length; i++) if (lt >= words[i].start && lt < words[i].end) return i;
+    return lt >= (words[words.length - 1]?.end ?? 0) ? words.length - 1 : -1;
+  }
+  function drawCaption(ctx, clip, lt, W) {
+    const words = clip.words.length ? clip.words : distributeWords(clip.text, clip.duration);
+    const text = words.map((w) => w.text).join(" ");
+    const cur = currentWordIndex(words, lt);
+    const hl = clip.highlightColor;
+    const anim = clip.captionAnim;
+    let visibleWords;
+    let chars;
+    let wordStyle;
+    const prog = (i) => {
+      const w = words[i];
+      return w ? Math.min(1, Math.max(0, (lt - w.start) / Math.max(0.05, Math.min(0.25, w.end - w.start)))) : 0;
+    };
+    switch (anim) {
+      case "wordByWord":
+        visibleWords = cur + 1;
+        break;
+      case "letterByLetter": {
+        const total = words.reduce((n, w) => n + w.text.length, 0) || 1;
+        let shown = 0;
+        for (const w of words) {
+          if (lt >= w.end) shown += w.text.length;
+          else if (lt > w.start) shown += Math.floor((lt - w.start) / (w.end - w.start) * w.text.length);
+        }
+        chars = shown / total;
+        break;
+      }
+      case "highlight":
+        wordStyle = (i) => i === cur ? { color: hl, scale: 1.08 } : null;
+        break;
+      case "karaoke":
+        wordStyle = (i) => i === cur ? { box: hl } : i < cur ? { color: hl } : null;
+        break;
+      case "bounce":
+        visibleWords = cur + 1;
+        wordStyle = (i) => i === cur ? { dy: -Math.sin(prog(i) * Math.PI) * clip.style.size * 0.25, color: hl } : null;
+        break;
+      case "pop":
+        visibleWords = cur + 1;
+        wordStyle = (i) => i === cur ? { scale: Math.max(0.01, backOut(prog(i))), color: hl } : null;
+        break;
+      case "zoom":
+        wordStyle = (i) => i === cur ? { scale: 1 + 0.25 * Math.sin(prog(i) * Math.PI / 2), color: hl } : null;
+        break;
+      case "colorChange":
+        wordStyle = (i) => i <= cur ? { color: hl } : null;
+        break;
+    }
+    const lay = drawText(ctx, text, clip.style, W, { chars, visibleWords, wordStyle });
+    return { w: lay.width, h: lay.height };
+  }
+
+  // src/engine/transitions.ts
+  var TRANSITIONS = [
+    { id: "none", label: "Corte seco" },
+    { id: "fade", label: "Fade (preto)" },
+    { id: "dissolve", label: "Dissolve" },
+    { id: "slideLeft", label: "Slide \u2190" },
+    { id: "slideUp", label: "Slide \u2191" },
+    { id: "zoom", label: "Zoom" },
+    { id: "wipe", label: "Wipe" },
+    { id: "flash", label: "Flash" }
+  ];
+  function compositeTransition(ctx, a, b, type, p, w, h) {
+    p = Math.max(0, Math.min(1, p));
+    const e = ease("easeInOut", p);
+    const A = a, B = b;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    switch (type) {
+      case "fade":
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, w, h);
+        if (p < 0.5) {
+          ctx.globalAlpha = 1 - p * 2;
+          ctx.drawImage(A, 0, 0);
+        } else {
+          ctx.globalAlpha = p * 2 - 1;
+          ctx.drawImage(B, 0, 0);
+        }
+        break;
+      case "dissolve":
+        ctx.drawImage(A, 0, 0);
+        ctx.globalAlpha = e;
+        ctx.drawImage(B, 0, 0);
+        break;
+      case "slideLeft":
+        ctx.drawImage(A, -e * w, 0);
+        ctx.drawImage(B, (1 - e) * w, 0);
+        break;
+      case "slideUp":
+        ctx.drawImage(A, 0, -e * h);
+        ctx.drawImage(B, 0, (1 - e) * h);
+        break;
+      case "zoom": {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, w, h);
+        const sa = 1 + e * 0.6;
+        ctx.globalAlpha = 1 - e;
+        ctx.drawImage(A, (w - w * sa) / 2, (h - h * sa) / 2, w * sa, h * sa);
+        const sb = 0.6 + 0.4 * e;
+        ctx.globalAlpha = e;
+        ctx.drawImage(B, (w - w * sb) / 2, (h - h * sb) / 2, w * sb, h * sb);
+        break;
+      }
+      case "wipe": {
+        ctx.drawImage(A, 0, 0);
+        const x = e * w;
+        ctx.drawImage(B, 0, 0, x, h, 0, 0, x, h);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        if (p > 0 && p < 1) ctx.fillRect(x - Math.max(2, w * 4e-3), 0, Math.max(2, w * 4e-3), h);
+        break;
+      }
+      case "flash":
+        ctx.drawImage(p < 0.5 ? A : B, 0, 0);
+        ctx.globalAlpha = 1 - Math.abs(p * 2 - 1);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, w, h);
+        break;
+      default:
+        ctx.drawImage(B, 0, 0);
+    }
+    ctx.restore();
+  }
+
+  // src/engine/render.ts
+  var defaultPool = new LayerPool();
+  function animEffect(preset, p, W, H, st, lt) {
+    if (preset === "none" || p >= 1) return;
+    p = Math.max(0, p);
+    const e = ease("easeOut", p);
+    switch (preset) {
+      case "fade":
+        st.opacity *= p;
+        break;
+      case "slideUp":
+        st.y += (1 - e) * H * 0.12;
+        st.opacity *= p;
+        break;
+      case "slideDown":
+        st.y -= (1 - e) * H * 0.12;
+        st.opacity *= p;
+        break;
+      case "slideLeft":
+        st.x += (1 - e) * W * 0.4;
+        st.opacity *= p;
+        break;
+      case "slideRight":
+        st.x -= (1 - e) * W * 0.4;
+        st.opacity *= p;
+        break;
+      case "zoom":
+        st.scale *= 0.4 + 0.6 * e;
+        st.opacity *= p;
+        break;
+      case "pop":
+        st.scale *= Math.max(0, backOut(p));
+        st.opacity *= Math.min(1, p * 3);
+        break;
+      case "bounce":
+        st.y -= (1 - bounceOut(p)) * H * 0.25;
+        st.opacity *= Math.min(1, p * 4);
+        break;
+      case "typewriter":
+        st.chars *= p;
+        break;
+      case "shake": {
+        const a = (1 - p) * W * 0.035;
+        st.x += smoothNoise(lt * 30, 1.1) * a;
+        st.y += smoothNoise(lt * 30, 3.3) * a;
+        st.rotation += smoothNoise(lt * 30, 8.8) * (1 - p) * 6;
+        st.opacity *= Math.min(1, p * 4);
+        break;
+      }
+      case "glitch": {
+        const step = Math.floor(lt * 24);
+        const r = Math.sin(step * 91.7) * 43758.5;
+        const rr = r - Math.floor(r);
+        st.x += (rr - 0.5) * W * 0.08 * (1 - p);
+        st.opacity *= rr < 0.25 * (1 - p) ? 0.15 : Math.min(1, 0.4 + p);
+        st.sx *= 1 + (rr - 0.5) * 0.3 * (1 - p);
+        break;
+      }
+    }
+  }
+  function resolveClip(clip, lt, W, H) {
+    const st = {
+      x: valueAt(clip, "x", lt),
+      y: valueAt(clip, "y", lt),
+      scale: valueAt(clip, "scale", lt) / 100,
+      sx: valueAt(clip, "scaleX", lt) / 100,
+      sy: valueAt(clip, "scaleY", lt) / 100,
+      rotation: valueAt(clip, "rotation", lt),
+      opacity: Math.min(1, Math.max(0, valueAt(clip, "opacity", lt) / 100)),
+      blur: Math.max(0, valueAt(clip, "blur", lt)),
+      chars: 1
+    };
+    const a = clip.anim;
+    if (a.in !== "none" && a.inDuration > 0) animEffect(a.in, lt / a.inDuration, W, H, st, lt);
+    if (a.out !== "none" && a.outDuration > 0) animEffect(a.out, (clip.duration - lt) / a.outDuration, W, H, st, lt);
+    return st;
+  }
+  function matrixOf(ctx, k) {
+    const m = ctx.getTransform();
+    return [m.a / k, m.b / k, m.c / k, m.d / k, m.e / k, m.f / k];
+  }
+  function blendOp(track) {
+    return track.blend && track.blend !== "normal" ? track.blend : "source-over";
+  }
+  function drawContent(ctx, project, clip, lt, st, opt) {
+    const { width: W, height: H } = project.settings;
+    if (clip.type === "image" || clip.type === "video") {
+      let img = null;
+      if (clip.type === "image") img = opt.getImage(clip.assetId);
+      else if (opt.getVideoFrame) {
+        const src = clip.reverse ? clip.trimIn + (clip.duration - lt) * clip.speed : clip.trimIn + lt * clip.speed;
+        img = opt.getVideoFrame(clip, Math.max(0, src));
+      }
+      const asset = project.assets.find((a) => a.id === clip.assetId);
+      const iw = img?.width || asset?.width || 400;
+      const ih = img?.height || asset?.height || 400;
+      const fit = clip.fit === "cover" ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
+      const w = iw * fit, h = ih * fit;
+      const cr = clip.crop || { left: 0, right: 0, top: 0, bottom: 0 };
+      const l = cr.left / 100, r = cr.right / 100, t = cr.top / 100, b = cr.bottom / 100;
+      const sw = Math.max(1e-3, 1 - l - r), sh = Math.max(1e-3, 1 - t - b);
+      if (img) ctx.drawImage(img, iw * l, ih * t, iw * sw, ih * sh, -w / 2 + w * l, -h / 2 + h * t, w * sw, h * sh);
+      else if (opt.placeholders) {
+        ctx.fillStyle = "#1d2230";
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      return { w, h };
+    }
+    if (clip.type === "text") {
+      const lay = drawText(ctx, clip.text, clip.style, W, {
+        size: valueAt(clip, "text.size", lt),
+        spacing: valueAt(clip, "text.letterSpacing", lt),
+        chars: st.chars
+      });
+      return { w: lay.width, h: lay.height };
+    }
+    if (clip.type === "subtitle") return drawCaption(ctx, clip, lt, W);
+    if (clip.type === "particles") return drawParticles(ctx, clip, lt);
+    return { w: 0, h: 0 };
+  }
+  function drawClip(target, project, clip, lt, cam, track, opt, frameIndex) {
+    const { width: W, height: H } = project.settings;
+    const k = opt.pixelScale;
+    const st = resolveClip(clip, lt, W, H);
+    const alpha = st.opacity * ((track.opacity ?? 100) / 100);
+    if (alpha <= 1e-3 || st.scale === 0 || st.sx === 0 || st.sy === 0) return null;
+    const fxs = opt.lowQuality ? activeEffects(clip.effects).filter((e) => effectDef(e.type).pipeline === "filter") : activeEffects(clip.effects);
+    const val = (fx, key) => valueAt(clip, `fx.${fx.id}.${key}`, lt);
+    const shake = shakeOffset(fxs, val, lt);
+    const filter = filterString(fxs, val, k, st.blur);
+    const useLayer = needsLayer(fxs);
+    const pool = opt.pool || defaultPool;
+    const cw = Math.round(W * k), ch = Math.round(H * k);
+    let layer = null;
+    const c = useLayer ? ctx2d(layer = pool.acquire(cw, ch)) : target;
+    c.save();
+    c.setTransform(k, 0, 0, k, 0, 0);
+    applyCamera(c, cam, W, H);
+    const pm = matrixOf(c, k);
+    c.translate(W / 2 + st.x + shake.x, H / 2 + st.y + shake.y);
+    c.rotate(st.rotation * Math.PI / 180);
+    c.scale(st.scale * st.sx, st.scale * st.sy);
+    const m = matrixOf(c, k);
+    if (!useLayer) {
+      c.globalAlpha = alpha;
+      c.globalCompositeOperation = blendOp(track);
+      if (filter !== "none") c.filter = filter;
+    }
+    const size = drawContent(c, project, clip, lt, st, opt);
+    c.restore();
+    if (useLayer && layer) {
+      const out = applyLayerEffects(pool, layer, fxs, val, lt, k, true, frameIndex);
+      target.save();
+      target.setTransform(1, 0, 0, 1, 0, 0);
+      target.globalAlpha = alpha;
+      target.globalCompositeOperation = blendOp(track);
+      if (filter !== "none") target.filter = filter;
+      target.drawImage(out, 0, 0);
+      target.restore();
+      if (out !== layer) pool.release(out);
+      pool.release(layer);
+    }
+    return { clipId: clip.id, m, pm, w: size.w, h: size.h, cx: m[4], cy: m[5], rotation: Math.atan2(m[1], m[0]) * 180 / Math.PI };
+  }
+  function renderScene(ctx, project, scene, lt, opt, frameIndex = 0) {
+    const { width: W, height: H } = project.settings;
+    const k = opt.pixelScale;
+    const pool = opt.pool || defaultPool;
+    const cw = Math.round(W * k), ch = Math.round(H * k);
+    const sceneFx = opt.lowQuality ? [] : activeEffects(scene.effects);
+    const camObj = cameraOf(scene);
+    const val = (fx, key) => valueAt(camObj, `fx.${fx.id}.${key}`, lt);
+    let sceneLayer = null;
+    const c = sceneFx.length ? ctx2d(sceneLayer = pool.acquire(cw, ch)) : ctx;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = scene.background || "#000";
+    c.fillRect(0, 0, cw, ch);
+    c.restore();
+    const cam = resolveCamera(scene, lt);
+    const drawn = [];
+    for (let ti = project.tracks.length - 1; ti >= 0; ti--) {
+      const track = project.tracks[ti];
+      if (track.hidden || track.kind === "audio") continue;
+      for (const clip of scene.clips) {
+        if (clip.trackId !== track.id || clip.type === "audio") continue;
+        if (lt < clip.start - 1e-9 || lt >= clip.start + clip.duration - 1e-9) continue;
+        const item = drawClip(c, project, clip, lt - clip.start, cam, track, opt, frameIndex);
+        if (item) drawn.push(item);
+      }
+    }
+    if (sceneLayer) {
+      const out = applyLayerEffects(pool, sceneLayer, sceneFx, val, lt, k, false, frameIndex);
+      const shake = shakeOffset(sceneFx, val, lt);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const filter = filterString(sceneFx, val, k);
+      if (filter !== "none") ctx.filter = filter;
+      ctx.drawImage(out, shake.x * k, shake.y * k);
+      ctx.restore();
+      if (out !== sceneLayer) pool.release(out);
+      pool.release(sceneLayer);
+    }
+    return drawn;
+  }
+  function renderFrame(ctx, project, t, opt) {
+    const { width: W, height: H } = project.settings;
+    const k = opt.pixelScale;
+    const frameIndex = Math.round(t * project.settings.fps);
+    const { scene, index, start } = sceneAt(project, t);
+    const lt = t - start;
+    const tr = scene.transition;
+    if (index > 0 && tr && tr.type !== "none" && tr.duration > 0 && lt < tr.duration) {
+      const pool = opt.pool || defaultPool;
+      const cw = Math.round(W * k), ch = Math.round(H * k);
+      const prev = project.scenes[index - 1];
+      const a = pool.acquire(cw, ch), b = pool.acquire(cw, ch);
+      renderScene(ctx2d(a), project, prev, Math.max(0, prev.duration - 1e-4), opt, frameIndex);
+      const items2 = renderScene(ctx2d(b), project, scene, lt, opt, frameIndex);
+      compositeTransition(ctx, a, b, tr.type, lt / tr.duration, cw, ch);
+      pool.release(a);
+      pool.release(b);
+      return items2;
+    }
+    return renderScene(ctx, project, scene, lt, opt, frameIndex);
+  }
+  function invertPoint(m, px, py) {
+    const [a, b, c, d, e, f] = m;
+    const det = a * d - b * c || 1e-9;
+    const x = px - e, y = py - f;
+    return { x: (d * x - c * y) / det, y: (-b * x + a * y) / det };
+  }
+  function applyMatrix(m, x, y) {
+    return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
+  }
+  function hitTest(items2, px, py) {
+    for (let i = items2.length - 1; i >= 0; i--) {
+      const it = items2[i];
+      let m = it.m;
+      if (!m) {
+        const r = it.rotation * Math.PI / 180;
+        m = [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), it.cx, it.cy];
+      }
+      const p = invertPoint(m, px, py);
+      if (Math.abs(p.x) <= it.w / 2 && Math.abs(p.y) <= it.h / 2) return it.clipId;
+    }
+    return null;
+  }
+
+  // src/store/motion.ts
+  function resolveOwner(p, owner) {
+    if (owner.startsWith("clip:")) {
+      const f = findClip(p, owner.slice(5));
+      return f ? { obj: f.clip, start: f.sceneStart + f.clip.start, duration: f.clip.duration, label: f.clip.name } : null;
+    }
+    if (owner.startsWith("cam:")) {
+      const i = p.scenes.findIndex((s) => s.id === owner.slice(4));
+      if (i < 0) return null;
+      return { obj: cameraOf(p.scenes[i]), start: sceneStarts(p)[i], duration: p.scenes[i].duration, label: `C\xE2mera \xB7 ${p.scenes[i].name}` };
+    }
+    return null;
+  }
+  function currentOwner() {
+    const s = getState().selection;
+    if (s.clipId) return "clip:" + s.clipId;
+    if (s.cameraSceneId) return "cam:" + s.cameraSceneId;
+    return null;
+  }
+  function selectKey(owner, t) {
+    const p = getState().project;
+    const o = resolveOwner(p, owner);
+    if (!o) return;
+    if (owner.startsWith("clip:")) select({ clipId: owner.slice(5), key: { owner, t } });
+    else select({ cameraSceneId: owner.slice(4), key: { owner, t } });
+    seek(o.start + t);
+  }
+  function moveKeys(owner, from, to, mergeKey) {
+    const fps = getState().project.settings.fps;
+    const snapped = Math.round(to * fps) / fps;
+    commit("Mover keyframe", (p) => {
+      const o = resolveOwner(p, owner);
+      if (o) moveKeyframesAt(o.obj, from, snapped, fps);
+    }, { merge: mergeKey });
+    setState({ selection: { ...getState().selection, key: { owner, t: round3(Math.max(0, snapped)) } } });
+  }
+  function deleteSelectedKeys() {
+    const k = getState().selection.key;
+    if (!k) return;
+    const fps = getState().project.settings.fps;
+    commit("Excluir keyframes", (p) => {
+      const o = resolveOwner(p, k.owner);
+      if (!o) return;
+      for (const path of Object.keys(o.obj.keyframes)) {
+        const left = o.obj.keyframes[path].filter((x) => Math.abs(x.t - k.t) > 0.5 / fps);
+        if (left.length) o.obj.keyframes[path] = left;
+        else delete o.obj.keyframes[path];
+      }
+    });
+    setState({ selection: { ...getState().selection, key: null } });
+  }
+  var clipboard = null;
+  function copySelection() {
+    const s = getState();
+    const fps = s.project.settings.fps;
+    if (s.selection.key) {
+      const o = resolveOwner(s.project, s.selection.key.owner);
+      if (!o) return;
+      const keys = copyKeysAt(o.obj, s.selection.key.t, fps);
+      clipboard = { kind: "keys", keys };
+      toast(`${keys.length} keyframe(s) copiado(s)`);
+    } else if (s.selection.clipId) {
+      const f = findClip(s.project, s.selection.clipId);
+      if (f) {
+        clipboard = { kind: "clip", clip: JSON.parse(JSON.stringify(f.clip)) };
+        toast("Clipe copiado");
+      }
+    }
+  }
+  function paste() {
+    const s = getState();
+    if (!clipboard) {
+      toast("Nada copiado.");
+      return;
+    }
+    if (clipboard.kind === "keys") {
+      const owner = currentOwner();
+      if (!owner) {
+        toast("Selecione um clipe ou a c\xE2mera para colar keyframes.");
+        return;
+      }
+      const o = resolveOwner(s.project, owner);
+      const lt = s.time - o.start;
+      if (lt < -1e-6 || lt > o.duration + 1e-6) {
+        toast("Posicione o cursor dentro do clipe para colar.");
+        return;
+      }
+      const keys = clipboard.keys;
+      let n = 0;
+      commit("Colar keyframes", (p) => {
+        const oo = resolveOwner(p, owner);
+        if (oo) n = pasteKeys(oo.obj, keys, lt);
+      });
+      setState({ selection: { ...getState().selection, key: { owner, t: round3(lt) } } });
+      toast(`${n} keyframe(s) colado(s)`);
+    } else {
+      const src = clipboard.clip;
+      let id = "";
+      commit("Colar clipe", (p) => {
+        const { scene, start } = sceneAt(p, s.time);
+        const c = cloneClip(src);
+        c.start = round3(Math.max(0, Math.min(s.time - start, scene.duration - Math.min(c.duration, scene.duration))));
+        c.duration = Math.min(c.duration, scene.duration);
+        if (!p.tracks.find((t) => t.id === c.trackId)) c.trackId = ensureTrack(p, c.type);
+        scene.clips.push(c);
+        id = c.id;
+      });
+      select({ clipId: id });
+    }
+  }
+  function duplicateSelectedKeys() {
+    const s = getState();
+    const k = s.selection.key;
+    if (!k) return;
+    const o = resolveOwner(s.project, k.owner);
+    if (!o) return;
+    const fps = s.project.settings.fps;
+    const lt = s.time - o.start;
+    const target = Math.abs(lt - k.t) < 0.5 / fps ? k.t + 0.5 : lt;
+    if (target > o.duration) {
+      toast("O destino fica fora do clipe.");
+      return;
+    }
+    const keys = copyKeysAt(o.obj, k.t, fps);
+    commit("Duplicar keyframes", (p) => {
+      const oo = resolveOwner(p, k.owner);
+      if (oo) pasteKeys(oo.obj, keys, target);
+    });
+    selectKey(k.owner, round3(target));
+  }
+  function fxHost(p, target) {
+    if ("clipId" in target) {
+      const c = findClip(p, target.clipId)?.clip;
+      return c ? { obj: c, effects: c.effects } : null;
+    }
+    const s = p.scenes.find((x) => x.id === target.sceneId);
+    return s ? { obj: cameraOf(s), effects: s.effects } : null;
+  }
+  function addEffect(target, type) {
+    commit("Adicionar efeito", (p) => {
+      fxHost(p, target)?.effects.push(createEffect(type));
+    });
+  }
+  function removeEffect(target, fxId) {
+    commit("Remover efeito", (p) => {
+      const h = fxHost(p, target);
+      if (!h) return;
+      const i = h.effects.findIndex((e) => e.id === fxId);
+      if (i >= 0) h.effects.splice(i, 1);
+      pruneKeyframes(h.obj);
+    });
+  }
+  function updateEffect(target, fxId, fn, merge) {
+    commit("Editar efeito", (p) => {
+      const fx = fxHost(p, target)?.effects.find((e) => e.id === fxId);
+      if (fx) fn(fx);
+    }, { merge });
+  }
+  function moveEffect(target, fxId, dir) {
+    commit("Ordem dos efeitos", (p) => {
+      const list = fxHost(p, target)?.effects;
+      if (!list) return;
+      const i = list.findIndex((e) => e.id === fxId), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+    });
+  }
+  function setEffectParam(target, fxId, key, value, lt, merge) {
+    commit("Par\xE2metro do efeito", (p) => {
+      const h = fxHost(p, target);
+      if (h) setPropAt(h.obj, `fx.${fxId}.${key}`, lt, value, p.settings.fps);
+    }, { merge });
+  }
+  function addParticles(preset) {
+    const s = getState();
+    let id = "";
+    commit("Adicionar part\xEDculas", (p) => {
+      const { scene, start } = sceneAt(p, s.time);
+      const local = Math.max(0, Math.min(s.time - start, scene.duration - 0.5));
+      const st = local < 0.05 ? 0 : round3(local);
+      const params = presetParams(preset, p.settings.width, p.settings.height);
+      const c = createParticleClip(ensureTrack(p, "particles"), st, round3(scene.duration - st), preset, params);
+      c.name = { smoke: "Fuma\xE7a", fire: "Fogo", rain: "Chuva", snow: "Neve", dust: "Poeira", sparks: "Fa\xEDscas", stars: "Estrelas", magic: "M\xE1gicas" }[preset];
+      if (preset === "fire" || preset === "smoke" || preset === "sparks") c.transform.y = Math.round(p.settings.height * 0.3);
+      scene.clips.push(c);
+      id = c.id;
+    });
+    select({ clipId: id });
+  }
+  function cameraPreset(sceneId, preset, focus, intensity = 1) {
+    commit("C\xE2mera: " + preset, (p) => {
+      const sc = p.scenes.find((x) => x.id === sceneId);
+      if (sc) applyCameraPreset(p, sc, preset, focus, intensity);
+    });
+    select({ cameraSceneId: sceneId });
+  }
+  function resetCamera(sceneId) {
+    commit("Redefinir c\xE2mera", (p) => {
+      const sc = p.scenes.find((x) => x.id === sceneId);
+      if (sc) {
+        for (const k of Object.keys(sc.camera.keyframes)) if (!k.startsWith("fx.")) delete sc.camera.keyframes[k];
+        Object.assign(sc.camera.transform, { x: 0, y: 0, zoom: 100, rotation: 0, shake: 0 });
+      }
+    });
+  }
+  function setTransition(sceneId, type, duration, merge) {
+    commit("Transi\xE7\xE3o", (p) => {
+      const sc = p.scenes.find((x) => x.id === sceneId);
+      if (!sc) return;
+      sc.transition.type = type;
+      if (duration != null) sc.transition.duration = round3(Math.max(0.1, Math.min(sc.duration, duration)));
+    }, { merge });
+  }
+  function duplicateTrack(trackId) {
+    let newId = "";
+    commit("Duplicar camada", (p) => {
+      const i = p.tracks.findIndex((t2) => t2.id === trackId);
+      if (i < 0) return;
+      const t = { ...p.tracks[i], id: uid("trk_"), name: p.tracks[i].name + " (c\xF3pia)" };
+      p.tracks.splice(i, 0, t);
+      newId = t.id;
+      for (const s of p.scenes) {
+        for (const c of s.clips.filter((x) => x.trackId === trackId)) {
+          const n = cloneClip(c);
+          n.trackId = t.id;
+          s.clips.push(n);
+        }
+      }
+    });
+    if (newId) select({ trackId: newId });
+  }
+  function alignSelected(mode) {
+    const s = getState();
+    const id = s.selection.clipId;
+    const it = getDrawn(id);
+    const f = findClip(s.project, id);
+    if (!it || !f) {
+      toast("Selecione um elemento vis\xEDvel na pr\xE9via.");
+      return;
+    }
+    const { width: W, height: H } = s.project.settings;
+    const corners2 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => applyMatrix(it.m, x * it.w / 2, y * it.h / 2));
+    const minX = Math.min(...corners2.map((c) => c.x)), maxX = Math.max(...corners2.map((c) => c.x));
+    const minY = Math.min(...corners2.map((c) => c.y)), maxY = Math.max(...corners2.map((c) => c.y));
+    let dx = 0, dy = 0;
+    if (mode === "left") dx = -minX;
+    if (mode === "right") dx = W - maxX;
+    if (mode === "hcenter") dx = W / 2 - (minX + maxX) / 2;
+    if (mode === "top") dy = -minY;
+    if (mode === "bottom") dy = H - maxY;
+    if (mode === "vcenter") dy = H / 2 - (minY + maxY) / 2;
+    const o = invertPoint(it.pm, it.pm[4] + dx, it.pm[5] + dy);
+    const lt = s.time - f.sceneStart - f.clip.start;
+    commit("Alinhar", (p) => {
+      const c = findClip(p, id).clip;
+      setPropAt(c, "x", lt, Math.round(valueAt(c, "x", lt) + o.x), p.settings.fps);
+      setPropAt(c, "y", lt, Math.round(valueAt(c, "y", lt) + o.y), p.settings.fps);
+    });
   }
 
   // src/store/actions.ts
@@ -13395,7 +15058,7 @@
       assetsDir,
       dirty,
       savedAt: path && !dirty ? Date.now() : null,
-      selection: { clipId: null, sceneId: project.scenes[0]?.id || null, assetId: null },
+      selection: { clipId: null, sceneId: project.scenes[0]?.id || null, assetId: null, cameraSceneId: null, trackId: null, key: null },
       time: 0,
       modal: null
     });
@@ -13610,6 +15273,22 @@
     const s = getState();
     const next = { ...s.selection, ...sel };
     if (sel.clipId) {
+      next.cameraSceneId = null;
+      next.trackId = null;
+    }
+    if (sel.cameraSceneId) {
+      next.clipId = null;
+      next.trackId = null;
+      next.sceneId = sel.cameraSceneId;
+    }
+    if (sel.trackId) {
+      next.clipId = null;
+      next.cameraSceneId = null;
+    }
+    if (sel.clipId !== void 0 || sel.cameraSceneId !== void 0) {
+      if (!("key" in sel)) next.key = null;
+    }
+    if (sel.clipId) {
       const f = findClip(s.project, sel.clipId);
       if (f) next.sceneId = f.scene.id;
     }
@@ -13617,6 +15296,10 @@
   }
   function deleteSelection() {
     const s = getState();
+    if (s.selection.key) {
+      deleteSelectedKeys();
+      return;
+    }
     if (s.selection.clipId) {
       const id = s.selection.clipId;
       commit("Excluir clipe", (p) => {
@@ -13630,6 +15313,14 @@
   }
   function duplicateSelection() {
     const s = getState();
+    if (s.selection.key) {
+      duplicateSelectedKeys();
+      return;
+    }
+    if (s.selection.trackId) {
+      duplicateTrack(s.selection.trackId);
+      return;
+    }
     if (s.selection.clipId) {
       let id = null;
       commit("Duplicar clipe", (p) => {
@@ -13710,6 +15401,9 @@
     const l = redo();
     if (l) toast("Refeito: " + l);
   }
+
+  // src/ui/Inspector.tsx
+  var import_react3 = __toESM(require_react());
 
   // src/ui/controls.tsx
   var import_react2 = __toESM(require_react());
@@ -13831,6 +15525,56 @@
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 13 9 5 9-5" })
     ] }),
     reveal: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" }) }),
+    alignL: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 3v18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "7", y: "6", width: "12", height: "4", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "7", y: "14", width: "7", height: "4", rx: "1" })
+    ] }),
+    alignCH: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3v18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "5", y: "6", width: "14", height: "4", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "8", y: "14", width: "8", height: "4", rx: "1" })
+    ] }),
+    alignR: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M20 3v18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "5", y: "6", width: "12", height: "4", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "10", y: "14", width: "7", height: "4", rx: "1" })
+    ] }),
+    alignT: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 4h18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "6", y: "7", width: "4", height: "12", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "14", y: "7", width: "4", height: "7", rx: "1" })
+    ] }),
+    alignCV: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 12h18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "6", y: "5", width: "4", height: "14", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "14", y: "8", width: "4", height: "8", rx: "1" })
+    ] }),
+    alignB: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20h18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "6", y: "5", width: "4", height: "12", rx: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "14", y: "10", width: "4", height: "7", rx: "1" })
+    ] }),
+    camera: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "12", cy: "12.5", r: "3.5" })
+    ] }),
+    particles: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "6", cy: "7", r: "1.5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "17", cy: "5", r: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "12", cy: "11", r: "2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "5", cy: "16", r: "1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "18", cy: "15", r: "1.5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "11", cy: "19", r: "1" })
+    ] }),
+    effects: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" })
+    ] }),
+    rotate: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M20 12a8 8 0 1 1-2.3-5.6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M20 4v5h-5" })
+    ] }),
     sparkle: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" })
   };
   function Icon({ name, size = 16, className }) {
@@ -13985,18 +15729,202 @@
     { value: "zoom", label: "Zoom" },
     { value: "pop", label: "Pop" },
     { value: "bounce", label: "Bounce" },
-    { value: "typewriter", label: "Typewriter (texto)" }
+    { value: "typewriter", label: "Typewriter (texto)" },
+    { value: "glitch", label: "Glitch" },
+    { value: "shake", label: "Shake" }
+  ];
+  var WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => ({ value: w, label: `${w}${w === 400 ? " (normal)" : w === 700 ? " (negrito)" : ""}` }));
+  var BLENDS = [
+    { value: "normal", label: "Normal" },
+    { value: "screen", label: "Tela (screen)" },
+    { value: "multiply", label: "Multiplicar" },
+    { value: "overlay", label: "Sobrepor" },
+    { value: "lighter", label: "Adicionar (luz)" },
+    { value: "soft-light", label: "Luz suave" }
   ];
   function Inspector() {
     const project = useStore((s) => s.project);
-    const selection = useStore((s) => s.selection);
-    const f = findClip(project, selection.clipId);
+    const sel = useStore((s) => s.selection);
+    const f = findClip(project, sel.clipId);
+    let body;
+    if (f) body = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ClipInspector, { clipId: f.clip.id });
+    else if (sel.cameraSceneId && project.scenes.find((s) => s.id === sel.cameraSceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(CameraInspector, { sceneId: sel.cameraSceneId });
+    else if (sel.trackId && project.tracks.find((t) => t.id === sel.trackId)) body = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(LayerInspector, { trackId: sel.trackId });
+    else if (sel.sceneId && project.scenes.find((s) => s.id === sel.sceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SceneInspector, { sceneId: sel.sceneId });
+    else body = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ProjectInspector, {});
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("aside", { className: "inspector", "data-testid": "inspector", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "panelhead", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "sparkle", size: 14 }),
         " Inspector"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "inspector-body", children: f ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ClipInspector, { clipId: f.clip.id }) : selection.sceneId && project.scenes.find((s) => s.id === selection.sceneId) ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SceneInspector, { sceneId: selection.sceneId }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ProjectInspector, {}) })
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "inspector-body", children: body })
+    ] });
+  }
+  function useOwnerTime(owner) {
+    const project = useStore((s) => s.project);
+    const time = useStore((s) => s.time);
+    const o = resolveOwner(project, owner);
+    if (!o) return null;
+    const raw = time - o.start;
+    return { o, lt: Math.min(o.duration, Math.max(0, raw)), inside: raw >= -1e-6 && raw <= o.duration + 1e-6, fps: project.settings.fps };
+  }
+  function PropRow({ owner, def, testPrefix = "prop-" }) {
+    const ot = useOwnerTime(owner);
+    if (!ot) return null;
+    const { o, lt, inside, fps } = ot;
+    const animated = isAnimated(o.obj, def.id);
+    const onKey = !!keyAt(o.obj, def.id, lt, fps);
+    const mutate = (label, fn, merge) => commit(label, (p) => fn(resolveOwner(p, owner)), { merge });
+    const jump = (dir) => {
+      const keys = sortedKeys(o.obj, def.id);
+      const k = dir > 0 ? keys.find((x) => x.t > lt + 1e-4) : [...keys].reverse().find((x) => x.t < lt - 1e-4);
+      if (k) {
+        stop();
+        selectKey(owner, k.t);
+      }
+    };
+    const tid = def.id.replace("text.", "text-");
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "proprow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "button",
+        {
+          className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
+          "data-tip": onKey ? "Remover keyframe neste tempo" : "Adicionar keyframe neste tempo",
+          "data-testid": "kf-" + tid,
+          disabled: !inside,
+          onClick: () => mutate(onKey ? "Remover keyframe" : "Adicionar keyframe", (x) => {
+            if (x) toggleKeyframe(x.obj, def.id, lt, fps);
+          }),
+          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "proplabel", children: def.label }),
+      animated && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Keyframe anterior", onClick: () => jump(-1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "left", size: 11 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        NumberField,
+        {
+          value: valueAt(o.obj, def.id, lt),
+          step: def.step,
+          min: def.min,
+          max: def.max,
+          unit: def.unit,
+          precision: def.precision || 0,
+          testId: testPrefix + tid,
+          onChange: (v, k) => mutate(def.label, (x) => {
+            if (x) setPropAt(x.obj, def.id, lt, v, fps);
+          }, k)
+        }
+      ),
+      animated && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Pr\xF3ximo keyframe", onClick: () => jump(1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "right", size: 11 }) })
+    ] });
+  }
+  function KeyframeList({ owner }) {
+    const ot = useOwnerTime(owner);
+    const selKey = useStore((s) => s.selection.key);
+    if (!ot) return null;
+    const { o, fps } = ot;
+    const paths = Object.keys(o.obj.keyframes).filter((p) => o.obj.keyframes[p]?.length);
+    if (!paths.length) return null;
+    const mutate = (label, fn, merge) => commit(label, (p) => {
+      const x = resolveOwner(p, owner);
+      if (x) fn(x);
+    }, { merge });
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: "Keyframes", right: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "muted small", children: "Ctrl+C / Ctrl+V copia e cola" }), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "kflist", "data-testid": "kf-list", children: paths.map((path) => sortedKeys(o.obj, path).map((k, i, arr) => {
+      const sel = selKey && selKey.owner === owner && Math.abs(selKey.t - k.t) < 0.5 / fps;
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: `kfitem2 ${sel ? "sel" : ""}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "kfjump", onClick: () => {
+          stop();
+          selectKey(owner, k.t);
+        }, "data-tip": "Selecionar e ir at\xE9 o keyframe", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "diamondFill", size: 10 }),
+          " ",
+          propLabel(path, o.obj.effects)
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: k.t, step: 1 / fps, precision: 2, min: 0, max: o.duration, unit: "s", onChange: (v, m) => mutate("Tempo do keyframe", (x) => {
+          const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
+          if (kk) {
+            kk.t = round3(Math.round(v * fps) / fps);
+            x.obj.keyframes[path].sort((a, b) => a.t - b.t);
+          }
+        }, m) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: k.value, step: 1, precision: path === "rotation" || path.startsWith("fx.") ? 1 : 0, onChange: (v, m) => mutate("Valor do keyframe", (x) => {
+          const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
+          if (kk) kk.value = v;
+        }, m) }),
+        i < arr.length - 1 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: k.easing, options: EASINGS.map((e) => ({ value: e.id, label: e.label })), onChange: (v) => mutate("Easing", (x) => {
+          const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
+          if (kk) kk.easing = v;
+        }), testId: "kf-easing" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "muted small center", children: "fim" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Excluir keyframe", onClick: () => mutate("Excluir keyframe", (x) => removeKeyframe(x.obj, path, k.id)), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "close", size: 11 }) })
+      ] }, k.id);
+    })) }) });
+  }
+  function EffectsSection({ target, owner }) {
+    const ot = useOwnerTime(owner);
+    if (!ot) return null;
+    const { o, lt, inside, fps } = ot;
+    const effects = o.obj.effects || [];
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "clipId" in target ? "Efeitos" : "Efeitos da cena (ajuste)", right: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("select", { className: "select tiny", value: "", "data-testid": "add-effect", onChange: (e) => {
+      if (e.target.value) addEffect(target, e.target.value);
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("option", { value: "", children: "+ Efeito" }),
+      EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("option", { value: d.type, children: d.label }, d.type))
+    ] }), children: [
+      !effects.length && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "muted small", children: "Nenhum efeito. Os par\xE2metros num\xE9ricos aceitam keyframes (\u25C6)." }),
+      effects.map((fx, i) => {
+        const def = effectDef(fx.type);
+        return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: `fxcard ${fx.enabled ? "" : "off"}`, "data-testid": "fx-" + fx.type, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "fxhead", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: fx.enabled, onChange: (e) => updateEffect(target, fx.id, (x) => {
+                x.enabled = e.target.checked;
+              }) }),
+              " ",
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: def.label })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "grow" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", disabled: i === 0, "data-tip": "Subir", onClick: () => moveEffect(target, fx.id, -1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "up", size: 11 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", disabled: i === effects.length - 1, "data-tip": "Descer", onClick: () => moveEffect(target, fx.id, 1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "down", size: 11 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Remover efeito", onClick: () => removeEffect(target, fx.id), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "trash", size: 11 }) })
+          ] }),
+          def.params.map((pd) => {
+            if (pd.kind === "color") return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: pd.label, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: String(fx.params[pd.key]), onChange: (v, k) => updateEffect(target, fx.id, (x) => {
+              x.params[pd.key] = v;
+            }, k) }) }, pd.key);
+            const path = `fx.${fx.id}.${pd.key}`;
+            const animated = isAnimated(o.obj, path);
+            const onKey = !!keyAt(o.obj, path, lt, fps);
+            return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "proprow", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                "button",
+                {
+                  className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
+                  disabled: !inside,
+                  "data-tip": "Keyframe deste par\xE2metro",
+                  onClick: () => commit("Keyframe de efeito", (p) => {
+                    const x = resolveOwner(p, owner);
+                    if (x) toggleKeyframe(x.obj, path, lt, fps);
+                  }),
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "proplabel", children: pd.label }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                NumberField,
+                {
+                  value: valueAt(o.obj, path, lt),
+                  min: pd.min,
+                  max: pd.max,
+                  step: pd.step || 1,
+                  unit: pd.unit,
+                  testId: `fxp-${fx.type}-${pd.key}`,
+                  onChange: (v, k) => setEffectParam(target, fx.id, pd.key, v, lt, k)
+                }
+              )
+            ] }, pd.key);
+          })
+        ] }, fx.id);
+      })
     ] });
   }
   function ProjectInspector() {
@@ -14015,7 +15943,7 @@
           st.height
         ] }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "Selecione um clipe na timeline ou na pr\xE9via para editar posi\xE7\xE3o, escala, keyframes e texto." })
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "Selecione um clipe, a c\xE2mera de uma cena ou uma camada para editar. Clique na pr\xE9via para selecionar e use as al\xE7as para mover, redimensionar e girar." })
     ] });
   }
   function SceneInspector({ sceneId }) {
@@ -14023,22 +15951,159 @@
     const scene = project.scenes.find((s) => s.id === sceneId);
     const idx = project.scenes.indexOf(scene);
     const upd = (label, fn, merge) => commit(label, (p) => fn(p.scenes.find((s) => s.id === sceneId)), { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: `Cena ${idx + 1}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "text", value: scene.name, onChange: (e) => upd("Nome da cena", (s) => {
-        s.name = e.target.value;
-      }, "sname" + sceneId) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: scene.duration, step: 0.1, precision: 2, min: 0.5, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o da cena", (s) => setSceneDuration(s, v), k), testId: "scene-duration" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fundo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: scene.background, onChange: (v, k) => upd("Fundo da cena", (s) => {
-        s.background = v;
-      }, k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted", children: [
-        sceneStarts(project)[idx].toFixed(2),
-        "s"
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: `Cena ${idx + 1}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "text", value: scene.name, onChange: (e) => upd("Nome da cena", (s) => {
+          s.name = e.target.value;
+        }, "sname" + sceneId) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: scene.duration, step: 0.1, precision: 2, min: 0.5, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o da cena", (s) => setSceneDuration(s, v), k), testId: "scene-duration" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fundo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: scene.background, onChange: (v, k) => upd("Fundo da cena", (s) => {
+          s.background = v;
+        }, k) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted", children: [
+          sceneStarts(project)[idx].toFixed(2),
+          "s"
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Elementos", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted", children: [
+          scene.clips.length,
+          " clipe(s)"
+        ] }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: "Transi\xE7\xE3o de entrada", children: idx === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o de entrada." }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: scene.transition.type, options: TRANSITIONS.map((t) => ({ value: t.id, label: t.label })), onChange: (v) => setTransition(sceneId, v), testId: "transition-type" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: scene.transition.duration, step: 0.05, precision: 2, min: 0.1, max: scene.duration, unit: "s", onChange: (v, k) => setTransition(sceneId, scene.transition.type, v, k) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "A cena anterior fica congelada no \xFAltimo quadro enquanto a transi\xE7\xE3o acontece." })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Elementos", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted", children: [
-        scene.clips.length,
-        " clipe(s)"
-      ] }) })
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: "C\xE2mera", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small", "data-testid": "edit-camera", onClick: () => {
+        stop();
+        seek(sceneStarts(project)[idx]);
+        select({ cameraSceneId: sceneId });
+      }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "video", size: 13 }),
+        " Editar c\xE2mera desta cena"
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EffectsSection, { target: { sceneId }, owner: "cam:" + sceneId })
+    ] });
+  }
+  function CameraInspector({ sceneId }) {
+    const project = useStore((s) => s.project);
+    const scene = project.scenes.find((s) => s.id === sceneId);
+    const owner = "cam:" + sceneId;
+    const [focus, setFocus] = import_react3.default.useState("");
+    const [intensity, setIntensity] = import_react3.default.useState(100);
+    const focusable = scene.clips.filter((c) => c.type !== "audio");
+    const applyPreset = (id) => {
+      const c = scene.clips.find((x) => x.id === focus);
+      cameraPreset(sceneId, id, c ? { x: c.transform.x, y: c.transform.y } : void 0, intensity / 100);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: `C\xE2mera \xB7 ${scene.name}`, children: [
+        CAMERA_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PropRow, { owner, def: d, testPrefix: "cam-" }, d.id)),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Freq. tremor", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: scene.camera.shakeSpeed, min: 0.5, max: 60, step: 0.5, precision: 1, unit: "Hz", onChange: (v, k) => commit("Frequ\xEAncia do tremor", (p) => {
+          p.scenes.find((s) => s.id === sceneId).camera.shakeSpeed = v;
+        }, { merge: k }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => resetCamera(sceneId), children: "Redefinir c\xE2mera" }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Movimentos prontos", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Focar em", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: focus, options: [{ value: "", label: "Centro do quadro" }, ...focusable.map((c) => ({ value: c.id, label: c.name }))], onChange: setFocus }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Intensidade", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: intensity, min: 10, max: 300, unit: "%", onChange: (v) => setIntensity(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "presetbtns", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "chip", "data-tip": p.hint, onClick: () => applyPreset(p.id), "data-testid": "campreset-" + p.id, children: p.label }, p.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: 'Os movimentos viram keyframes de c\xE2mera que voc\xEA pode ajustar. "Revelar" come\xE7a bem perto do foco e se afasta mostrando tudo.' })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(KeyframeList, { owner })
+    ] });
+  }
+  function LayerInspector({ trackId }) {
+    const project = useStore((s) => s.project);
+    const tr = project.tracks.find((t) => t.id === trackId);
+    const idx = project.tracks.indexOf(tr);
+    const count = project.scenes.reduce((n, s) => n + s.clips.filter((c) => c.trackId === trackId).length, 0);
+    const upd = (label, fn, merge) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)), { merge });
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Camada", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "text", value: tr.name, onChange: (e) => upd("Renomear camada", (t) => {
+        t.name = e.target.value;
+      }, "tname" + trackId), "data-testid": "layer-name" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted", children: [
+        tr.kind,
+        " \xB7 ",
+        count,
+        " clipe(s) \xB7 posi\xE7\xE3o ",
+        idx + 1,
+        " de ",
+        project.tracks.length
+      ] }) }),
+      tr.kind !== "audio" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Opacidade", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: tr.opacity, min: 0, max: 100, unit: "%", onChange: (v, k) => upd("Opacidade da camada", (t) => {
+          t.opacity = v;
+        }, k), testId: "layer-opacity" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Mesclagem", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: tr.blend, options: BLENDS, onChange: (v) => upd("Mesclagem", (t) => {
+          t.blend = v;
+        }) }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Estado", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: tr.hidden, onChange: (e) => upd("Ocultar camada", (t) => {
+            t.hidden = e.target.checked;
+          }) }),
+          " oculta"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: tr.locked, onChange: (e) => upd("Bloquear camada", (t) => {
+            t.locked = e.target.checked;
+          }) }),
+          " bloqueada"
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btnrow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small", disabled: idx === 0, onClick: () => commit("Ordem das camadas", (p) => {
+          const [t] = p.tracks.splice(idx, 1);
+          p.tracks.splice(idx - 1, 0, t);
+        }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "up", size: 12 }),
+          " Para frente"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small", disabled: idx === project.tracks.length - 1, onClick: () => commit("Ordem das camadas", (p) => {
+          const [t] = p.tracks.splice(idx, 1);
+          p.tracks.splice(idx + 1, 0, t);
+        }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "down", size: 12 }),
+          " Para tr\xE1s"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small", onClick: () => duplicateTrack(trackId), "data-testid": "layer-duplicate", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "copy", size: 12 }),
+          " Duplicar"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small danger", onClick: () => commit("Excluir camada", (p) => {
+          p.tracks = p.tracks.filter((t) => t.id !== trackId);
+          for (const s of p.scenes) s.clips = s.clips.filter((c) => c.trackId !== trackId);
+        }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "trash", size: 12 }),
+          " Excluir",
+          count ? ` (+${count} clipes)` : ""
+        ] })
+      ] })
+    ] });
+  }
+  function SizeRows({ clip, lt }) {
+    const it = getDrawn(clip.id);
+    const fps = useStore((s2) => s2.project.settings.fps);
+    if (!it) return null;
+    const s = valueAt(clip, "scale", lt) / 100;
+    const sx = valueAt(clip, "scaleX", lt) / 100, sy = valueAt(clip, "scaleY", lt) / 100;
+    const W = Math.abs(it.w * s * sx), H = Math.abs(it.h * s * sy);
+    const set = (axis, px, k) => {
+      const base = axis === "scaleX" ? it.w * s : it.h * s;
+      if (!base) return;
+      commit(axis === "scaleX" ? "Largura" : "Altura", (p) => {
+        const c = findClip(p, clip.id).clip;
+        setPropAt(c, axis, lt, Math.round(px / base * 1e3) / 10, fps);
+      }, { merge: k });
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "proprow sizerow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "kfspacer" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "proplabel", children: "Tamanho" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { label: "L", value: W, min: 1, onChange: (v, k) => set("scaleX", v, k), testId: "prop-width" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { label: "A", value: H, min: 1, onChange: (v, k) => set("scaleY", v, k), testId: "prop-height" })
     ] });
   }
   function ClipInspector({ clipId }) {
@@ -14046,21 +16111,15 @@
     const time = useStore((s) => s.time);
     const f = findClip(project, clipId);
     const clip = f.clip;
-    const fps = project.settings.fps;
+    const owner = "clip:" + clipId;
     const rawLt = time - f.sceneStart - clip.start;
     const inside = rawLt >= -1e-6 && rawLt <= clip.duration + 1e-6;
     const lt = Math.min(clip.duration, Math.max(0, rawLt));
     const upd = (label, fn, merge) => commit(label, (p) => fn(findClip(p, clipId).clip), { merge });
-    function jumpKey(prop, dir) {
-      const keys = sortedKeys(clip, prop);
-      const k = dir > 0 ? keys.find((x) => x.t > lt + 1e-4) : [...keys].reverse().find((x) => x.t < lt - 1e-4);
-      if (k) {
-        stop();
-        seek(f.sceneStart + clip.start + k.t);
-      }
-    }
+    const visual = clip.type !== "audio";
+    const typeLabel = { image: "Imagem", text: "Texto", particles: "Part\xEDculas", video: "V\xEDdeo", audio: "\xC1udio", subtitle: "Legenda" }[clip.type];
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: clip.type === "text" ? "Texto" : "Imagem", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: typeLabel, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "text", value: clip.name, onChange: (e) => upd("Renomear", (c) => {
           c.name = e.target.value;
         }, "cname" + clipId) }) }),
@@ -14071,66 +16130,41 @@
           c.duration = round3(v);
         }, k), testId: "clip-duration" }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Transforma\xE7\xE3o", right: !inside ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "warn", children: "Cursor fora do clipe" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted small", children: [
+      visual && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Transforma\xE7\xE3o", right: !inside ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "warn", children: "Cursor fora do clipe" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted small", children: [
         "t = ",
         lt.toFixed(2),
         "s"
       ] }), children: [
-        ANIM_PROPS.map((ap) => {
-          const animated = !!clip.keyframes[ap.id]?.length;
-          const onKey = !!keyAt(clip, ap.id, lt, fps);
-          return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "proprow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-              "button",
-              {
-                className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
-                "data-tip": onKey ? "Remover keyframe neste tempo" : "Adicionar keyframe neste tempo",
-                "data-testid": "kf-" + ap.id,
-                disabled: !inside,
-                onClick: () => upd(onKey ? "Remover keyframe" : "Adicionar keyframe", (c) => {
-                  toggleKeyframe(c, ap.id, lt, fps);
-                }),
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "proplabel", children: ap.label }),
-            animated && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Keyframe anterior", onClick: () => jumpKey(ap.id, -1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "left", size: 11 }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-              NumberField,
-              {
-                value: valueAt(clip, ap.id, lt),
-                step: ap.step,
-                min: ap.min,
-                max: ap.max,
-                unit: ap.unit,
-                testId: "prop-" + ap.id,
-                onChange: (v, k) => upd(ap.label, (c) => setPropAt(c, ap.id, lt, v, fps), k)
-              }
-            ),
-            animated && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Pr\xF3ximo keyframe", onClick: () => jumpKey(ap.id, 1), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "right", size: 11 }) })
-          ] }, ap.id);
-        }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "btnrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => upd("Centralizar", (c) => {
-            setPropAt(c, "x", lt, 0, fps);
-            setPropAt(c, "y", lt, 0, fps);
-          }), children: "Centralizar" }),
+        CLIP_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PropRow, { owner, def: d }, d.id)),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SizeRows, { clip, lt }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "alignrow", "data-testid": "align", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignL", tip: "Alinhar \xE0 esquerda", onClick: () => alignSelected("left") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignCH", tip: "Centralizar na horizontal", onClick: () => alignSelected("hcenter"), testId: "align-hcenter" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignR", tip: "Alinhar \xE0 direita", onClick: () => alignSelected("right") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignT", tip: "Alinhar ao topo", onClick: () => alignSelected("top"), testId: "align-top" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignCV", tip: "Centralizar na vertical", onClick: () => alignSelected("vcenter") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(IconButton, { icon: "alignB", tip: "Alinhar \xE0 base", onClick: () => alignSelected("bottom") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "grow" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => upd("Redefinir", (c) => {
-            c.keyframes = {};
-            c.transform = { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 };
+            c.keyframes = Object.fromEntries(Object.entries(c.keyframes).filter(([k]) => !CLIP_PROPS.some((d) => d.id === k)));
+            c.transform = { x: 0, y: 0, scale: 100, scaleX: 100, scaleY: 100, rotation: 0, opacity: 100, blur: 0 };
           }), children: "Redefinir" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "Clique em \u25C6 para criar um keyframe. Depois, mova o cursor e altere o valor: um novo keyframe \xE9 criado automaticamente." })
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "\u25C6 cria um keyframe. Depois mova o cursor e altere o valor: outro keyframe \xE9 criado automaticamente." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(KeyframeList, { clip, onSeek: (t) => {
-        stop();
-        seek(f.sceneStart + clip.start + t);
-      }, upd }),
-      clip.type === "image" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: "Imagem", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Ajuste", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.fit, options: [{ value: "contain", label: "Caber no quadro" }, { value: "cover", label: "Preencher o quadro" }], onChange: (v) => upd("Ajuste", (c) => {
-        c.fit = v;
-      }) }) }) }),
-      clip.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextSection, { clip, upd }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Anima\xE7\xE3o de entrada / sa\xEDda", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(KeyframeList, { owner }),
+      (clip.type === "image" || clip.type === "video") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: clip.type === "image" ? "Imagem" : "Enquadramento", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Ajuste", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.fit, options: [{ value: "contain", label: "Caber no quadro" }, { value: "cover", label: "Preencher o quadro" }], onChange: (v) => upd("Ajuste", (c) => {
+          c.fit = v;
+        }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Corte (crop)", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "cropgrid", children: ["left", "right", "top", "bottom"].map((side) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { label: { left: "E", right: "D", top: "T", bottom: "B" }[side], value: clip.crop[side], min: 0, max: 95, unit: "%", onChange: (v, k) => upd("Crop", (c) => {
+          c.crop[side] = v;
+        }, k) }, side)) }) })
+      ] }),
+      clip.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextSection, { clipId, owner }),
+      clip.type === "particles" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ParticleSection, { clip, upd }),
+      visual && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EffectsSection, { target: { clipId }, owner }),
+      visual && clip.type !== "subtitle" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Anima\xE7\xE3o de entrada / sa\xEDda", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Entrada", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.anim.in, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de entrada", (c) => {
             c.anim.in = v;
@@ -14142,7 +16176,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Sa\xEDda", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.anim.out, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de sa\xEDda", (c) => {
             c.anim.out = v;
-          }) }),
+          }), testId: "anim-out" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.anim.outDuration, step: 0.05, precision: 2, min: 0.05, max: clip.duration, unit: "s", width: 84, onChange: (v, k) => upd("Dura\xE7\xE3o da sa\xEDda", (c) => {
             c.anim.outDuration = v;
           }, k) })
@@ -14150,41 +16184,13 @@
       ] })
     ] });
   }
-  function KeyframeList({ clip, onSeek, upd }) {
-    const props = ANIM_PROPS.filter((p) => clip.keyframes[p.id]?.length);
-    if (!props.length) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: "Keyframes", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "kflist", "data-testid": "kf-list", children: props.map((ap) => sortedKeys(clip, ap.id).map((k, i, arr) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "kfitem", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "kfjump", onClick: () => onSeek(k.t), "data-tip": "Ir para este keyframe", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "diamondFill", size: 10 }),
-        " ",
-        ap.label
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted small", children: [
-        k.t.toFixed(2),
-        "s"
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "small", children: [
-        Math.round(k.value),
-        ap.unit
-      ] }),
-      i < arr.length - 1 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: k.easing, options: EASINGS.map((e) => ({ value: e.id, label: e.label })), onChange: (v) => upd("Easing", (c) => {
-        const kk = c.keyframes[ap.id].find((x) => x.id === k.id);
-        if (kk) kk.easing = v;
-      }), testId: "kf-easing" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "muted small", children: "fim" }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "mini", "data-tip": "Excluir keyframe", onClick: () => upd("Excluir keyframe", (c) => {
-        const left = c.keyframes[ap.id].filter((x) => x.id !== k.id);
-        if (left.length) c.keyframes[ap.id] = left;
-        else {
-          delete c.keyframes[ap.id];
-          c.transform[ap.id] = k.value;
-        }
-      }), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "close", size: 11 }) })
-    ] }, k.id))) }) });
-  }
-  function TextSection({ clip, upd }) {
+  function TextSection({ clipId, owner }) {
+    const project = useStore((s2) => s2.project);
+    const clip = findClip(project, clipId).clip;
     const s = clip.style;
+    const upd = (label, fn, merge) => commit(label, (p) => fn(findClip(p, clipId).clip), { merge });
     const st = (label, fn, m) => upd(label, (c) => fn(c.style), m);
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Estilo do texto", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Texto", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "textarea",
         {
@@ -14198,20 +16204,16 @@
           }, "text" + clip.id)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "chips", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "chip", onClick: () => st("Estilo " + p.label, (x) => Object.assign(x, p.style)), children: p.label }, p.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "chips", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "chip", onClick: () => st("Estilo " + p.label, (x) => Object.assign(x, p.style, { gradient: { ...x.gradient, ...p.style.gradient || { enabled: false } } })), children: p.label }, p.id)) }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fonte", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: s.font, options: FONTS.map((f) => ({ value: f, label: f })), onChange: (v) => st("Fonte", (x) => {
         x.font = v;
-      }) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Tamanho", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.size, min: 8, max: 600, unit: "px", onChange: (v, k) => st("Tamanho", (x) => {
-        x.size = v;
-      }, k), testId: "text-size" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
-        x.color = v;
-      }, k) }) }),
+      }), testId: "text-font" }) }),
+      TEXT_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PropRow, { owner, def: d }, d.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Peso", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: s.weight, options: WEIGHTS, onChange: (v) => st("Peso", (x) => {
+        x.weight = v;
+        x.bold = v >= 600;
+      }), testId: "text-weight" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "seg", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: s.bold ? "on" : "", onClick: () => st("Negrito", (x) => {
-          x.bold = !x.bold;
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "B" }) }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: s.italic ? "on" : "", onClick: () => st("It\xE1lico", (x) => {
           x.italic = !x.italic;
         }), children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { children: "I" }) }),
@@ -14219,6 +16221,25 @@
           x.align = a;
         }), children: a === "left" ? "Esq" : a === "center" ? "Centro" : "Dir" }, a))
       ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
+        x.color = v;
+      }, k) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Gradiente", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: s.gradient.enabled, onChange: (e) => st("Gradiente", (x) => {
+            x.gradient.enabled = e.target.checked;
+          }), "data-testid": "text-gradient" }),
+          " ativo"
+        ] }),
+        s.gradient.enabled && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.gradient.color2, onChange: (v, k) => st("Cor do gradiente", (x) => {
+            x.gradient.color2 = v;
+          }, k) }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.gradient.angle, min: -180, max: 180, unit: "\xB0", width: 74, onChange: (v, k) => st("\xC2ngulo do gradiente", (x) => {
+            x.gradient.angle = v;
+          }, k) })
+        ] })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Contorno", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.strokeColor, onChange: (v, k) => st("Cor do contorno", (x) => {
           x.strokeColor = v;
@@ -14251,212 +16272,64 @@
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Largura m\xE1x.", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.maxWidth, min: 10, max: 100, unit: "%", onChange: (v, k) => st("Largura", (x) => {
         x.maxWidth = v;
-      }, k) }) }),
+      }, k), testId: "text-maxwidth" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Entrelinha", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.lineHeight, min: 0.6, max: 3, step: 0.05, precision: 2, onChange: (v, k) => st("Entrelinha", (x) => {
         x.lineHeight = v;
       }, k) }) })
     ] });
   }
+  function ParticleSection({ clip, upd }) {
+    const p = clip.params;
+    const W = useStore((s) => s.project.settings.width), H = useStore((s) => s.project.settings.height);
+    const par = (label, fn, m) => upd(label, (c) => fn(c.params), m);
+    const num = (key, label, min, max, unit = "", step = 1) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: p[key], min, max, step, precision: step < 1 ? 2 : 0, unit, testId: "pp-" + key, onChange: (v, k) => par(label, (x) => {
+      x[key] = v;
+    }, k) }) }, key);
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Part\xEDculas", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Preset", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.preset, options: PARTICLE_PRESETS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => upd("Preset de part\xEDculas", (c) => {
+        const pc = c;
+        pc.preset = v;
+        pc.params = { ...presetParams(v, W, H), seed: pc.params.seed };
+      }), testId: "particle-preset" }) }),
+      num("count", "Quantidade", 0, 5e3),
+      num("speed", "Velocidade", 0, 5e3, "px/s"),
+      num("size", "Tamanho", 0.5, 600, "px", 0.5),
+      num("life", "Dura\xE7\xE3o", 0.1, 30, "s", 0.1),
+      num("direction", "Dire\xE7\xE3o", -360, 360, "\xB0"),
+      num("spread", "Dispers\xE3o", 0, 360, "\xB0"),
+      num("gravity", "Gravidade", -3e3, 3e3, "px/s\xB2"),
+      num("wind", "Vento", -2e3, 2e3, "px/s"),
+      num("turbulence", "Turbul\xEAncia", 0, 500, "px"),
+      num("grow", "Crescimento", -1, 5, "", 0.05),
+      num("emitterW", "Emissor L", 0, 8e3, "px"),
+      num("emitterH", "Emissor A", 0, 8e3, "px"),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Cores", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: p.color1, onChange: (v, k) => par("Cor inicial", (x) => {
+          x.color1 = v;
+        }, k) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: p.color2, onChange: (v, k) => par("Cor final", (x) => {
+          x.color2 = v;
+        }, k) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Forma", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: p.shape, options: ["soft", "circle", "line", "square", "star"].map((s) => ({ value: s, label: { soft: "Suave", circle: "C\xEDrculo", line: "Risco", square: "Quadrado", star: "Estrela" }[s] })), onChange: (v) => par("Forma", (x) => {
+          x.shape = v;
+        }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: p.additive, onChange: (e) => par("Brilho aditivo", (x) => {
+            x.additive = e.target.checked;
+          }) }),
+          " brilho"
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => par("Variar part\xEDculas", (x) => {
+        x.seed = Math.floor(Math.random() * 1e5);
+      }), children: "Variar (nova semente)" }) })
+    ] });
+  }
 
   // src/ui/Modals.tsx
-  var import_react3 = __toESM(require_react());
-
-  // src/engine/render.ts
-  function animEffect(preset, p, W, H, st) {
-    if (preset === "none" || p >= 1) return;
-    const e = ease("easeOut", p);
-    switch (preset) {
-      case "fade":
-        st.opacity *= p;
-        break;
-      case "slideUp":
-        st.y += (1 - e) * H * 0.12;
-        st.opacity *= p;
-        break;
-      case "slideDown":
-        st.y -= (1 - e) * H * 0.12;
-        st.opacity *= p;
-        break;
-      case "slideLeft":
-        st.x += (1 - e) * W * 0.4;
-        st.opacity *= p;
-        break;
-      case "slideRight":
-        st.x -= (1 - e) * W * 0.4;
-        st.opacity *= p;
-        break;
-      case "zoom":
-        st.scale *= 0.4 + 0.6 * e;
-        st.opacity *= p;
-        break;
-      case "pop":
-        st.scale *= Math.max(0, backOut(p));
-        st.opacity *= Math.min(1, p * 3);
-        break;
-      case "bounce":
-        st.y -= (1 - bounceOut(p)) * H * 0.25;
-        st.opacity *= Math.min(1, p * 4);
-        break;
-      case "typewriter":
-        st.chars *= p;
-        break;
-    }
-  }
-  function resolveClip(clip, lt, W, H) {
-    const st = {
-      x: valueAt(clip, "x", lt),
-      y: valueAt(clip, "y", lt),
-      scale: valueAt(clip, "scale", lt) / 100,
-      rotation: valueAt(clip, "rotation", lt),
-      opacity: Math.min(1, Math.max(0, valueAt(clip, "opacity", lt) / 100)),
-      chars: 1
-    };
-    const a = clip.anim;
-    if (a.in !== "none" && a.inDuration > 0) animEffect(a.in, lt / a.inDuration, W, H, st);
-    if (a.out !== "none" && a.outDuration > 0) {
-      animEffect(a.out, (clip.duration - lt) / a.outDuration, W, H, st);
-    }
-    return st;
-  }
-  function fontString(c) {
-    const s = c.style;
-    const fam = /\s/.test(s.font) ? `"${s.font}"` : s.font;
-    return `${s.italic ? "italic " : ""}${s.bold ? "700 " : "400 "}${s.size}px ${fam}, Inter, Arial, sans-serif`;
-  }
-  function layoutText(ctx, c, W) {
-    ctx.font = fontString(c);
-    const maxW = W * c.style.maxWidth / 100;
-    const lines = [];
-    for (const para of c.text.split("\n")) {
-      const words = para.split(/ +/);
-      let line = "";
-      for (const w of words) {
-        const test = line ? line + " " + w : w;
-        if (line && ctx.measureText(test).width > maxW) {
-          lines.push(line);
-          line = w;
-        } else line = test;
-      }
-      lines.push(line);
-    }
-    const lineH = c.style.size * c.style.lineHeight;
-    let width = 0;
-    for (const l of lines) width = Math.max(width, ctx.measureText(l).width);
-    const pad = c.style.boxColor ? c.style.size * 0.35 : 0;
-    return { lines, width: width + pad * 2 + c.style.strokeWidth, height: lines.length * lineH + pad * 2, lineH };
-  }
-  function drawText(ctx, c, st, W) {
-    const s = c.style;
-    const lay = layoutText(ctx, c, W);
-    const totalChars = lay.lines.reduce((a, l) => a + l.length, 0);
-    let budget = Math.floor(totalChars * Math.min(1, Math.max(0, st.chars)) + 1e-6);
-    const pad = s.boxColor ? s.size * 0.35 : 0;
-    const innerW = lay.width - pad * 2;
-    if (s.boxColor) {
-      ctx.fillStyle = s.boxColor;
-      roundRect(ctx, -lay.width / 2, -lay.height / 2, lay.width, lay.height, s.size * 0.2);
-      ctx.fill();
-    }
-    ctx.font = fontString(c);
-    ctx.textAlign = s.align;
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    const xAnchor = s.align === "left" ? -innerW / 2 : s.align === "right" ? innerW / 2 : 0;
-    const top = -lay.height / 2 + pad + lay.lineH / 2;
-    lay.lines.forEach((line, i) => {
-      if (budget <= 0) return;
-      const visible = line.slice(0, budget);
-      budget -= line.length;
-      const y = top + i * lay.lineH;
-      if (s.shadow) {
-        ctx.shadowColor = s.shadowColor;
-        ctx.shadowBlur = s.shadowBlur;
-        ctx.shadowOffsetY = s.shadowBlur / 3;
-      }
-      if (s.strokeWidth > 0) {
-        ctx.strokeStyle = s.strokeColor;
-        ctx.lineWidth = s.strokeWidth;
-        ctx.strokeText(visible, xAnchor, y);
-        ctx.shadowColor = "transparent";
-      }
-      ctx.fillStyle = s.color;
-      ctx.fillText(visible, xAnchor, y);
-      ctx.shadowColor = "transparent";
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-    });
-    return lay;
-  }
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function renderFrame(ctx, project, t, opt) {
-    const { width: W, height: H } = project.settings;
-    const k = opt.pixelScale;
-    ctx.save();
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    const { scene, start } = sceneAt(project, t);
-    ctx.fillStyle = scene.background || "#000";
-    ctx.fillRect(0, 0, W, H);
-    const lt0 = t - start;
-    const drawn = [];
-    for (let ti = project.tracks.length - 1; ti >= 0; ti--) {
-      const track = project.tracks[ti];
-      if (track.hidden) continue;
-      for (const clip of scene.clips) {
-        if (clip.trackId !== track.id) continue;
-        if (lt0 < clip.start - 1e-9 || lt0 >= clip.start + clip.duration - 1e-9) continue;
-        const lt = lt0 - clip.start;
-        const st = resolveClip(clip, lt, W, H);
-        if (st.opacity <= 1e-3 || st.scale <= 0) continue;
-        ctx.save();
-        ctx.translate(W / 2 + st.x, H / 2 + st.y);
-        ctx.rotate(st.rotation * Math.PI / 180);
-        ctx.scale(st.scale, st.scale);
-        ctx.globalAlpha = st.opacity;
-        let w = 0, h = 0;
-        if (clip.type === "image") {
-          const img = opt.getImage(clip.assetId);
-          const asset = project.assets.find((a) => a.id === clip.assetId);
-          const iw = img?.width || asset?.width || 400;
-          const ih = img?.height || asset?.height || 400;
-          const fit = clip.fit === "cover" ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
-          w = iw * fit;
-          h = ih * fit;
-          if (img) ctx.drawImage(img, -w / 2, -h / 2, w, h);
-          else if (opt.placeholders) {
-            ctx.fillStyle = "#1d2230";
-            ctx.fillRect(-w / 2, -h / 2, w, h);
-          }
-        } else {
-          const lay = drawText(ctx, clip, st, W);
-          w = lay.width;
-          h = lay.height;
-        }
-        ctx.restore();
-        drawn.push({ clipId: clip.id, cx: W / 2 + st.x, cy: H / 2 + st.y, w: w * st.scale, h: h * st.scale, rotation: st.rotation });
-      }
-    }
-    ctx.restore();
-    return drawn;
-  }
-  function hitTest(items, px, py) {
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      const a = -it.rotation * Math.PI / 180;
-      const dx = px - it.cx, dy = py - it.cy;
-      const lx = dx * Math.cos(a) - dy * Math.sin(a);
-      const ly = dx * Math.sin(a) + dy * Math.cos(a);
-      if (Math.abs(lx) <= it.w / 2 && Math.abs(ly) <= it.h / 2) return it.clipId;
-    }
-    return null;
-  }
+  var import_react4 = __toESM(require_react());
 
   // src/export/exportVideo.ts
   async function exportVideo(project, assetsDir, opts, onProgress, isCancelled) {
@@ -14558,9 +16431,9 @@
     }
   }
   function NewDialog() {
-    const [preset, setPreset] = (0, import_react3.useState)("tiktok");
-    const [fps, setFps] = (0, import_react3.useState)(30);
-    const [name, setName] = (0, import_react3.useState)("Meu v\xEDdeo");
+    const [preset, setPreset] = (0, import_react4.useState)("tiktok");
+    const [fps, setFps] = (0, import_react4.useState)(30);
+    const [name, setName] = (0, import_react4.useState)("Meu v\xEDdeo");
     const dirty = useStore((s) => s.dirty);
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Shell, { title: "Novo projeto", onClose: close, testId: "new-dialog", children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "form", children: [
@@ -14593,16 +16466,16 @@
     ] });
   }
   function OpenDialog() {
-    const [items, setItems] = (0, import_react3.useState)(null);
-    const [manual, setManual] = (0, import_react3.useState)("");
-    (0, import_react3.useEffect)(() => {
+    const [items2, setItems] = (0, import_react4.useState)(null);
+    const [manual, setManual] = (0, import_react4.useState)("");
+    (0, import_react4.useEffect)(() => {
       host.listProjects().then(setItems).catch((e) => toast(e.message, "error"));
     }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Shell, { title: "Abrir projeto", onClose: close, testId: "open-dialog", children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "openlist", children: [
-        items === null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "muted", children: "Carregando\u2026" }),
-        items?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "muted", children: "Nenhum projeto salvo ainda na pasta de projetos." }),
-        items?.map((it) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { className: "openitem", onClick: () => openPath(it.path), "data-testid": "open-item", children: [
+        items2 === null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "muted", children: "Carregando\u2026" }),
+        items2?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "muted", children: "Nenhum projeto salvo ainda na pasta de projetos." }),
+        items2?.map((it) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { className: "openitem", onClick: () => openPath(it.path), "data-testid": "open-item", children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: "scenes", size: 16 }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("b", { children: it.name }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "muted small", children: new Date(it.mtime).toLocaleString() })
@@ -14620,9 +16493,9 @@
   }
   function SaveAsDialog() {
     const project = useStore((s) => s.project);
-    const [name, setName] = (0, import_react3.useState)(project.name);
-    const [dir, setDir] = (0, import_react3.useState)("");
-    (0, import_react3.useEffect)(() => {
+    const [name, setName] = (0, import_react4.useState)(project.name);
+    const [dir, setDir] = (0, import_react4.useState)("");
+    (0, import_react4.useEffect)(() => {
       host.defaultPaths().then((p) => setDir(p.projects));
     }, []);
     const clean = name.replace(/[\\/:*?"<>|]+/g, "").trim();
@@ -14658,15 +16531,15 @@
   function ExportDialog() {
     const project = useStore((s) => s.project);
     const assetsDir = useStore((s) => s.assetsDir);
-    const [quality, setQuality] = (0, import_react3.useState)("alta");
-    const [resolution, setResolution] = (0, import_react3.useState)(1);
-    const [name, setName] = (0, import_react3.useState)(project.name);
-    const [outPath, setOutPath] = (0, import_react3.useState)();
-    const [phase, setPhase] = (0, import_react3.useState)("setup");
-    const [prog, setProg] = (0, import_react3.useState)(null);
-    const [result, setResult] = (0, import_react3.useState)(null);
-    const [error, setError] = (0, import_react3.useState)("");
-    const cancelled = (0, import_react3.useRef)(false);
+    const [quality, setQuality] = (0, import_react4.useState)("alta");
+    const [resolution, setResolution] = (0, import_react4.useState)(1);
+    const [name, setName] = (0, import_react4.useState)(project.name);
+    const [outPath, setOutPath] = (0, import_react4.useState)();
+    const [phase, setPhase] = (0, import_react4.useState)("setup");
+    const [prog, setProg] = (0, import_react4.useState)(null);
+    const [result, setResult] = (0, import_react4.useState)(null);
+    const [error, setError] = (0, import_react4.useState)("");
+    const cancelled = (0, import_react4.useRef)(false);
     const st = project.settings;
     const preset = FORMAT_PRESETS.find((f) => f.id === st.presetId);
     async function start() {
@@ -14824,118 +16697,291 @@
   }
 
   // src/ui/Preview.tsx
-  var import_react4 = __toESM(require_react());
+  var import_react5 = __toESM(require_react());
+
+  // src/engine/media.ts
+  function getVideoFrameGetter(_assets, _assetsDir, _playing) {
+    return void 0;
+  }
+
+  // src/ui/Preview.tsx
   var import_jsx_runtime5 = __toESM(require_jsx_runtime());
+  var QUALITY_SCALE = { high: 1, medium: 0.6, low: 0.35 };
+  function corners(it) {
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => applyMatrix(it.m, x * it.w / 2, y * it.h / 2));
+  }
+  function bbox(it) {
+    const c = corners(it);
+    const xs = c.map((p) => p.x), ys = c.map((p) => p.y);
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  }
+  function handlesOf(it, u) {
+    const pt = (x, y) => applyMatrix(it.m, x * it.w / 2, y * it.h / 2);
+    const hs = [];
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) hs.push({ kind: "scale", ...pt(x, y) });
+    hs.push({ kind: "sx", ...pt(1, 0) }, { kind: "sx", ...pt(-1, 0) }, { kind: "sy", ...pt(0, 1) }, { kind: "sy", ...pt(0, -1) });
+    const top = pt(0, -1), center = pt(0, 0);
+    const d = Math.hypot(top.x - center.x, top.y - center.y) || 1;
+    hs.push({ kind: "rotate", x: top.x + (top.x - center.x) / d * 28 * u, y: top.y + (top.y - center.y) / d * 28 * u });
+    return hs;
+  }
   function Preview() {
     const project = useStore((s) => s.project);
     const time = useStore((s) => s.time);
     const playing = useStore((s) => s.playing);
     const assetsDir = useStore((s) => s.assetsDir);
     const selectedId = useStore((s) => s.selection.clipId);
-    const wrapRef = (0, import_react4.useRef)(null);
-    const canvasRef = (0, import_react4.useRef)(null);
-    const drawnRef = (0, import_react4.useRef)([]);
-    const [box, setBox] = (0, import_react4.useState)({ w: 300, h: 500 });
-    const [tick, setTick] = (0, import_react4.useState)(0);
-    const [guides, setGuides] = (0, import_react4.useState)(true);
+    const cameraSel = useStore((s) => s.selection.cameraSceneId);
+    const quality = useStore((s) => s.previewQuality);
+    const wrapRef = (0, import_react5.useRef)(null);
+    const canvasRef = (0, import_react5.useRef)(null);
+    const overlayRef = (0, import_react5.useRef)(null);
+    const [box, setBox] = (0, import_react5.useState)({ w: 300, h: 500 });
+    const [tick, setTick] = (0, import_react5.useState)(0);
+    const [guides, setGuides] = (0, import_react5.useState)(true);
+    const [snapGuides, setSnapGuides] = (0, import_react5.useState)([]);
+    const snapRef = (0, import_react5.useRef)([]);
+    snapRef.current = snapGuides;
+    const [renderMs, setRenderMs] = (0, import_react5.useState)(0);
     const { width: W, height: H, fps } = project.settings;
-    (0, import_react4.useEffect)(() => onAssetLoaded(() => setTick((t) => t + 1)), []);
-    (0, import_react4.useLayoutEffect)(() => {
+    (0, import_react5.useEffect)(() => onAssetLoaded(() => setTick((t) => t + 1)), []);
+    (0, import_react5.useLayoutEffect)(() => {
       const el = wrapRef.current;
       const ro = new ResizeObserver(() => {
         const r = el.getBoundingClientRect();
-        const scale = Math.min((r.width - 32) / W, (r.height - 32) / H);
+        const scale = Math.min((r.width - 40) / W, (r.height - 40) / H);
         setBox({ w: Math.max(40, Math.floor(W * scale)), h: Math.max(40, Math.floor(H * scale)) });
       });
       ro.observe(el);
       return () => ro.disconnect();
     }, [W, H]);
-    (0, import_react4.useEffect)(() => {
+    (0, import_react5.useEffect)(() => {
       const cv = canvasRef.current;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const pw = Math.round(box.w * dpr), ph = Math.round(box.h * dpr);
+      let q = quality === "auto" ? playing ? 0.75 : 1 : QUALITY_SCALE[quality];
+      q = Math.min(q, 1);
+      const pw = Math.max(16, Math.round(box.w * dpr * q)), ph = Math.max(16, Math.round(box.h * dpr * q));
       if (cv.width !== pw || cv.height !== ph) {
         cv.width = pw;
         cv.height = ph;
       }
       const ctx = cv.getContext("2d");
       const k = pw / W;
-      drawnRef.current = renderFrame(ctx, project, time, { pixelScale: k, getImage: makeGetter(project.assets, assetsDir), placeholders: true });
-      ctx.save();
-      ctx.setTransform(k, 0, 0, k, 0, 0);
+      const t0 = performance.now();
+      const items2 = renderFrame(ctx, project, time, {
+        pixelScale: k,
+        getImage: makeGetter(project.assets, assetsDir),
+        getVideoFrame: getVideoFrameGetter(project.assets, assetsDir, playing),
+        placeholders: true,
+        lowQuality: quality === "low"
+      });
+      setDrawn(items2);
+      setRenderMs(performance.now() - t0);
+      drawOverlay(items2);
+    }, [project, time, assetsDir, box, tick, selectedId, playing, guides, W, snapGuides, quality]);
+    function drawOverlay(items2) {
+      const ov = overlayRef.current, cv = canvasRef.current, stage = wrapRef.current;
+      if (!ov || !cv || !stage) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+      if (ov.width !== Math.round(sr.width * dpr) || ov.height !== Math.round(sr.height * dpr)) {
+        ov.width = Math.round(sr.width * dpr);
+        ov.height = Math.round(sr.height * dpr);
+      }
+      const o = ov.getContext("2d");
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.clearRect(0, 0, ov.width, ov.height);
+      const sc = cr.width / W;
+      o.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (cr.left - sr.left), dpr * (cr.top - sr.top));
+      const u = 1 / sc;
       if (guides) {
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 2 / k;
-        ctx.setLineDash([12 / k, 10 / k]);
-        ctx.strokeRect(W * 0.05, H * 0.05, W * 0.9, H * 0.9);
-        ctx.setLineDash([]);
+        o.strokeStyle = "rgba(255,255,255,0.14)";
+        o.lineWidth = u;
+        o.setLineDash([8 * u, 7 * u]);
+        o.strokeRect(W * 0.05, H * 0.05, W * 0.9, H * 0.9);
+        o.setLineDash([]);
       }
-      const it = drawnRef.current.find((d) => d.clipId === selectedId);
-      if (it && !playing) {
-        ctx.translate(it.cx, it.cy);
-        ctx.rotate(it.rotation * Math.PI / 180);
-        ctx.strokeStyle = "#7c5cff";
-        ctx.lineWidth = 3 / k;
-        ctx.strokeRect(-it.w / 2, -it.h / 2, it.w, it.h);
-        ctx.fillStyle = "#7c5cff";
-        const hs = 10 / k;
-        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) ctx.fillRect(x * it.w / 2 - hs / 2, y * it.h / 2 - hs / 2, hs, hs);
+      for (const g of snapRef.current) {
+        o.strokeStyle = "#ff4fd8";
+        o.lineWidth = 1.2 * u;
+        o.beginPath();
+        if (g.axis === "x") {
+          o.moveTo(g.pos, -20 * u);
+          o.lineTo(g.pos, H + 20 * u);
+        } else {
+          o.moveTo(-20 * u, g.pos);
+          o.lineTo(W + 20 * u, g.pos);
+        }
+        o.stroke();
       }
-      ctx.restore();
-    }, [project, time, assetsDir, box, tick, selectedId, playing, guides, W]);
-    function toProject(e) {
-      const r = canvasRef.current.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+      const it = items2.find((d) => d.clipId === getState().selection.clipId);
+      if (!it || getState().playing) return;
+      const cs = corners(it);
+      o.strokeStyle = "#7c5cff";
+      o.lineWidth = 1.5 * u;
+      o.beginPath();
+      cs.forEach((p, i) => i ? o.lineTo(p.x, p.y) : o.moveTo(p.x, p.y));
+      o.closePath();
+      o.stroke();
+      const hs = handlesOf(it, u);
+      const top = applyMatrix(it.m, 0, -it.h / 2);
+      const rot = hs[hs.length - 1];
+      o.beginPath();
+      o.moveTo(top.x, top.y);
+      o.lineTo(rot.x, rot.y);
+      o.stroke();
+      for (const hh of hs) {
+        o.fillStyle = hh.kind === "rotate" ? "#2ee6d6" : "#fff";
+        o.beginPath();
+        if (hh.kind === "rotate") o.arc(hh.x, hh.y, 5 * u, 0, Math.PI * 2);
+        else o.rect(hh.x - 4.5 * u, hh.y - 4.5 * u, 9 * u, 9 * u);
+        o.fill();
+        o.stroke();
+      }
     }
-    function onPointerDown(e) {
-      if (e.button !== 0) return;
-      stop();
-      const pt = toProject(e);
-      const id = hitTest(drawnRef.current, pt.x, pt.y);
-      select({ clipId: id });
-      if (!id) return;
-      const st = getState();
-      const f = findClip(st.project, id);
-      if (!f) return;
-      const track = st.project.tracks.find((t) => t.id === f.clip.trackId);
-      if (track?.locked) return;
-      const lt = st.time - f.sceneStart - f.clip.start;
-      const v0x = valueAt(f.clip, "x", lt), v0y = valueAt(f.clip, "y", lt);
-      const key = "drag-" + id + Math.random();
+    function toFrame(clientX, clientY) {
+      const r = canvasRef.current.getBoundingClientRect();
+      return { x: (clientX - r.left) / r.width * W, y: (clientY - r.top) / r.height * H };
+    }
+    function drag(e, onMove, onUp) {
       const target = e.currentTarget;
       target.setPointerCapture(e.pointerId);
-      const move = (ev) => {
-        const r = canvasRef.current.getBoundingClientRect();
-        let nx = v0x + (ev.clientX - r.left) / r.width * W - pt.x;
-        let ny = v0y + (ev.clientY - r.top) / r.height * H - pt.y;
-        if (Math.abs(nx) < W * 0.012) nx = 0;
-        if (Math.abs(ny) < H * 8e-3) ny = 0;
-        commit("Mover", (p) => {
-          const c = findClip(p, id).clip;
-          setPropAt(c, "x", lt, Math.round(nx), p.settings.fps);
-          setPropAt(c, "y", lt, Math.round(ny), p.settings.fps);
-        }, { merge: key });
-      };
+      const move = (ev) => onMove(toFrame(ev.clientX, ev.clientY), ev);
       const up = () => {
         target.removeEventListener("pointermove", move);
         target.removeEventListener("pointerup", up);
         endMerge();
+        onUp?.();
       };
       target.addEventListener("pointermove", move);
       target.addEventListener("pointerup", up);
     }
+    function onPointerDown(e) {
+      if (e.button !== 0) return;
+      stop();
+      const pt = toFrame(e.clientX, e.clientY);
+      const u = W / box.w;
+      const st = getState();
+      const drawn = allDrawn();
+      const selItem = drawn.find((d) => d.clipId === st.selection.clipId);
+      if (selItem) {
+        const h = handlesOf(selItem, u).find((hh) => Math.hypot(hh.x - pt.x, hh.y - pt.y) <= 9 * u);
+        if (h) return startTransform(e, selItem, h, pt);
+      }
+      const id = hitTest(drawn, pt.x, pt.y);
+      if (!id && st.selection.cameraSceneId) return startCameraPan(e, pt);
+      select({ clipId: id });
+      if (!id) return;
+      const f = findClip(st.project, id);
+      const track = f && st.project.tracks.find((t) => t.id === f.clip.trackId);
+      if (!f || track?.locked) return;
+      startMove(e, drawn.find((d) => d.clipId === id), pt);
+    }
+    function clipCtx(id) {
+      const st = getState();
+      const f = findClip(st.project, id);
+      return { f, lt: st.time - f.sceneStart - f.clip.start };
+    }
+    function startMove(e, it, p0) {
+      const { f, lt } = clipCtx(it.clipId);
+      const v0x = valueAt(f.clip, "x", lt), v0y = valueAt(f.clip, "y", lt);
+      const b0 = bbox(it);
+      const u = W / box.w;
+      const others = allDrawn().filter((d) => d.clipId !== it.clipId).map(bbox);
+      const xs = [0, W / 2, W, ...others.flatMap((o) => [o.minX, (o.minX + o.maxX) / 2, o.maxX])];
+      const ys = [0, H / 2, H, ...others.flatMap((o) => [o.minY, (o.minY + o.maxY) / 2, o.maxY])];
+      const key = "drag-" + it.clipId + Math.random();
+      drag(e, (p, ev) => {
+        let dx = p.x - p0.x, dy = p.y - p0.y;
+        const g = [];
+        if (!ev.altKey) {
+          const cand = (vals, edges) => {
+            let best = null;
+            for (const e2 of edges) for (const v of vals) {
+              const d = v - e2;
+              if (Math.abs(d) < 7 * u && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, at: v };
+            }
+            return best;
+          };
+          const bx = cand(xs, [b0.minX + dx, (b0.minX + b0.maxX) / 2 + dx, b0.maxX + dx]);
+          const by = cand(ys, [b0.minY + dy, (b0.minY + b0.maxY) / 2 + dy, b0.maxY + dy]);
+          if (bx) {
+            dx += bx.d;
+            g.push({ axis: "x", pos: bx.at });
+          }
+          if (by) {
+            dy += by.d;
+            g.push({ axis: "y", pos: by.at });
+          }
+        }
+        if (ev.shiftKey) {
+          if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+          else dx = 0;
+        }
+        setSnapGuides(g);
+        const w = invertPoint(it.pm, it.pm[4] + dx, it.pm[5] + dy);
+        commit("Mover", (pr) => {
+          const c = findClip(pr, it.clipId).clip;
+          setPropAt(c, "x", lt, Math.round(v0x + w.x), pr.settings.fps);
+          setPropAt(c, "y", lt, Math.round(v0y + w.y), pr.settings.fps);
+        }, { merge: key });
+      }, () => setSnapGuides([]));
+    }
+    function startTransform(e, it, h, p0) {
+      const { f, lt } = clipCtx(it.clipId);
+      const c0 = applyMatrix(it.m, 0, 0);
+      const s0 = valueAt(f.clip, "scale", lt), sx0 = valueAt(f.clip, "scaleX", lt), sy0 = valueAt(f.clip, "scaleY", lt), r0 = valueAt(f.clip, "rotation", lt);
+      const l0 = invertPoint(it.m, p0.x, p0.y);
+      const d0 = Math.hypot(p0.x - c0.x, p0.y - c0.y) || 1;
+      const a0 = Math.atan2(p0.y - c0.y, p0.x - c0.x);
+      const key = "xf-" + it.clipId + Math.random();
+      drag(e, (p, ev) => {
+        commit(h.kind === "rotate" ? "Girar" : "Redimensionar", (pr) => {
+          const c = findClip(pr, it.clipId).clip;
+          const fpsP = pr.settings.fps;
+          if (h.kind === "scale") {
+            let s = s0 * (Math.hypot(p.x - c0.x, p.y - c0.y) / d0);
+            if (ev.shiftKey) s = Math.round(s / 5) * 5;
+            setPropAt(c, "scale", lt, Math.max(1, Math.round(s * 10) / 10), fpsP);
+          } else if (h.kind === "sx" || h.kind === "sy") {
+            const l = invertPoint(it.m, p.x, p.y);
+            const ratio = h.kind === "sx" ? Math.abs(l.x) / (Math.abs(l0.x) || 1) : Math.abs(l.y) / (Math.abs(l0.y) || 1);
+            const base = h.kind === "sx" ? sx0 : sy0;
+            setPropAt(c, h.kind === "sx" ? "scaleX" : "scaleY", lt, Math.max(1, Math.round(base * ratio * 10) / 10), fpsP);
+          } else {
+            let r = r0 + (Math.atan2(p.y - c0.y, p.x - c0.x) - a0) * 180 / Math.PI;
+            if (ev.shiftKey) r = Math.round(r / 15) * 15;
+            setPropAt(c, "rotation", lt, Math.round(r * 10) / 10, fpsP);
+          }
+        }, { merge: key });
+      });
+    }
+    function startCameraPan(e, p0) {
+      const st = getState();
+      const sceneId = st.selection.cameraSceneId;
+      const idx = st.project.scenes.findIndex((s) => s.id === sceneId);
+      const starts = st.project.scenes.slice(0, idx).reduce((a, s) => a + s.duration, 0);
+      const lt = Math.min(st.project.scenes[idx].duration, Math.max(0, st.time - starts));
+      const cam = cameraOf(st.project.scenes[idx]);
+      const x0 = valueAt(cam, "x", lt), y0 = valueAt(cam, "y", lt), z = valueAt(cam, "zoom", lt) / 100;
+      const key = "campan" + Math.random();
+      drag(e, (p) => {
+        commit("Mover c\xE2mera", (pr) => {
+          const sc = pr.scenes.find((s) => s.id === sceneId);
+          const c = cameraOf(sc);
+          setPropAt(c, "x", lt, Math.round(x0 - (p.x - p0.x) / z), pr.settings.fps);
+          setPropAt(c, "y", lt, Math.round(y0 - (p.y - p0.y) / z), pr.settings.fps);
+        }, { merge: key });
+      });
+    }
     const total = totalDuration(project);
     const frame = Math.min(totalFrames(project), Math.round(time * fps));
     return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "preview", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "stage", ref: wrapRef, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "canvas",
-        {
-          ref: canvasRef,
-          "data-testid": "preview-canvas",
-          style: { width: box.w, height: box.h },
-          onPointerDown
-        }
-      ) }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `stage ${cameraSel ? "campan" : ""}`, ref: wrapRef, onPointerDown, "data-testid": "stage", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("canvas", { ref: canvasRef, "data-testid": "preview-canvas", style: { width: box.w, height: box.h } }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("canvas", { ref: overlayRef, className: "overlay" }),
+        cameraSel && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "stagebadge", children: "C\xE2mera selecionada \xB7 arraste para mover a c\xE2mera" })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "transport", children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "tgroup", children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "toStart", tip: "In\xEDcio (Home)", onClick: () => {
@@ -14979,18 +17025,26 @@
             totalFrames(project)
           ] })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "rendertime", "data-tip": "Tempo para desenhar o quadro atual", children: [
+          renderMs.toFixed(0),
+          " ms"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: quality, options: [{ value: "auto", label: "Pr\xE9via: auto" }, { value: "high", label: "Pr\xE9via: alta" }, { value: "medium", label: "Pr\xE9via: m\xE9dia" }, { value: "low", label: "Pr\xE9via: baixa" }], onChange: (v) => setState({ previewQuality: v }) }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "layers", tip: "Guias de \xE1rea segura", active: guides, onClick: () => setGuides(!guides) })
       ] })
     ] });
   }
 
   // src/ui/Sidebar.tsx
-  var import_react5 = __toESM(require_react());
+  var import_react6 = __toESM(require_react());
   var import_jsx_runtime6 = __toESM(require_jsx_runtime());
   var NAV = [
     { id: "scenes", icon: "scenes", label: "Cenas" },
     { id: "assets", icon: "image", label: "Assets" },
     { id: "text", icon: "text", label: "Texto" },
+    { id: "camera", icon: "camera", label: "C\xE2mera" },
+    { id: "effects", icon: "effects", label: "Efeitos" },
+    { id: "particles", icon: "particles", label: "Part\xEDculas" },
     { id: "system", icon: "cpu", label: "Sistema" }
   ];
   function Sidebar() {
@@ -15004,14 +17058,17 @@
         panel === "scenes" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ScenesPanel, {}),
         panel === "assets" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AssetsPanel, {}),
         panel === "text" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(TextPanel, {}),
+        panel === "camera" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CameraPanel, {}),
+        panel === "effects" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(EffectsPanel, {}),
+        panel === "particles" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ParticlesPanel, {}),
         panel === "system" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SystemPanel, {})
       ] })
     ] });
   }
   function SceneThumb({ project, scene, start }) {
-    const ref = (0, import_react5.useRef)(null);
+    const ref = (0, import_react6.useRef)(null);
     const assetsDir = useStore((s) => s.assetsDir);
-    (0, import_react5.useEffect)(() => {
+    (0, import_react6.useEffect)(() => {
       const cv = ref.current;
       const k = 64 / project.settings.height;
       cv.width = Math.round(project.settings.width * k);
@@ -15026,7 +17083,7 @@
     const project = useStore((s) => s.project);
     const sel = useStore((s) => s.selection.sceneId);
     const starts = sceneStarts(project);
-    const [dragIdx, setDragIdx] = (0, import_react5.useState)(null);
+    const [dragIdx, setDragIdx] = (0, import_react6.useState)(null);
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "panelhead", children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "Cenas" }),
@@ -15105,9 +17162,9 @@
     const project = useStore((s) => s.project);
     const selId = useStore((s) => s.selection.assetId);
     const assetsDir = useStore((s) => s.assetsDir);
-    const [folder, setFolder] = (0, import_react5.useState)("*");
-    const [newFolder, setNewFolder] = (0, import_react5.useState)(null);
-    const inputRef = (0, import_react5.useRef)(null);
+    const [folder, setFolder] = (0, import_react6.useState)("*");
+    const [newFolder, setNewFolder] = (0, import_react6.useState)(null);
+    const inputRef = (0, import_react6.useRef)(null);
     const list = project.assets.filter((a) => folder === "*" || a.folder === folder);
     const sel = project.assets.find((a) => a.id === selId);
     const updAsset = (label, fn, merge) => commit(label, (p) => fn(p.assets.find((a) => a.id === selId)), { merge });
@@ -15220,7 +17277,7 @@
     ] });
   }
   function TextPanel() {
-    const [text, setText] = (0, import_react5.useState)("Seu texto aqui");
+    const [text, setText] = (0, import_react6.useState)("Seu texto aqui");
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "Texto" }) }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "pad", children: [
@@ -15253,10 +17310,10 @@
     }
   }
   function SystemPanel() {
-    const [info, setInfo] = (0, import_react5.useState)(null);
-    const [paths, setPaths] = (0, import_react5.useState)(null);
-    const [err, setErr] = (0, import_react5.useState)("");
-    (0, import_react5.useEffect)(() => {
+    const [info, setInfo] = (0, import_react6.useState)(null);
+    const [paths, setPaths] = (0, import_react6.useState)(null);
+    const [err, setErr] = (0, import_react6.useState)("");
+    (0, import_react6.useEffect)(() => {
       host.systemInfo().then(setInfo).catch((e) => setErr(e.message));
       host.defaultPaths().then(setPaths).catch(() => {
       });
@@ -15301,9 +17358,98 @@
       ] })
     ] });
   }
+  function CameraPanel() {
+    const project = useStore((s) => s.project);
+    const time = useStore((s) => s.time);
+    const { scene, index } = sceneAt(project, time);
+    const starts = sceneStarts(project);
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "C\xE2mera virtual" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
+          "Cada cena tem a sua c\xE2mera (posi\xE7\xE3o, zoom, rota\xE7\xE3o e tremor, todos com keyframes). Aplicando \xE0 cena ",
+          index + 1,
+          ": ",
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: scene.name })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "presetgrid2", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: "textpreset", onClick: () => cameraPreset(scene.id, p.id), "data-testid": "panel-cam-" + p.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "camera", size: 20 }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("em", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: p.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("br", {}),
+            p.hint
+          ] })
+        ] }, p.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { className: "subhead", children: "Cenas" }),
+        project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: "openitem", style: { width: "100%", marginBottom: 4 }, onClick: () => {
+          stop();
+          seek(starts[i]);
+          select({ cameraSceneId: s.id });
+        }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "camera", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("b", { children: [
+            i + 1,
+            ". ",
+            s.name
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "muted small", children: Object.keys(s.camera.keyframes).length ? "animada" : "fixa" })
+        ] }, s.id))
+      ] })
+    ] });
+  }
+  function EffectsPanel() {
+    const project = useStore((s) => s.project);
+    const time = useStore((s) => s.time);
+    const clipId = useStore((s) => s.selection.clipId);
+    const clip = findClip(project, clipId)?.clip;
+    const { scene, index } = sceneAt(project, time);
+    const target = clip && clip.type !== "audio" ? { clipId: clip.id } : { sceneId: scene.id };
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "Efeitos" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
+          "Clique para aplicar ",
+          clip ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+            "ao clipe ",
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: clip.name })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+            "\xE0 cena ",
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: scene.name }),
+            " inteira"
+          ] }),
+          ". Ajuste os par\xE2metros no Inspector."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "presetgrid2", children: EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: "fxbtn", onClick: () => {
+          addEffect(target, d.type);
+          if ("sceneId" in target) select({ sceneId: scene.id, clipId: null });
+        }, "data-testid": "panel-fx-" + d.type, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "effects", size: 14 }),
+          " ",
+          d.label
+        ] }, d.type)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("h5", { className: "subhead", children: [
+          "Transi\xE7\xE3o de entrada da cena ",
+          index + 1
+        ] }),
+        index === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o. Posicione o cursor em outra cena." }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "presetgrid2", children: TRANSITIONS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `fxbtn ${scene.transition.type === t.id ? "on" : ""}`, onClick: () => setTransition(scene.id, t.id), "data-testid": "panel-tr-" + t.id, children: t.label }, t.id)) })
+      ] })
+    ] });
+  }
+  function ParticlesPanel() {
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "Part\xEDculas" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "hint", style: { margin: "0 0 10px" }, children: "Adiciona um emissor na cena do cursor. Quantidade, velocidade, tamanho, dura\xE7\xE3o, dire\xE7\xE3o, gravidade e dispers\xE3o ficam no Inspector." }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "presetgrid2", children: PARTICLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: "textpreset", onClick: () => addParticles(p.id), "data-testid": "add-particles-" + p.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "particles", size: 22 }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("em", { children: p.label })
+        ] }, p.id)) })
+      ] })
+    ] });
+  }
 
   // src/ui/Timeline.tsx
-  var import_react6 = __toESM(require_react());
+  var import_react7 = __toESM(require_react());
   var import_jsx_runtime7 = __toESM(require_jsx_runtime());
   var HEADER_W = 168;
   var STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
@@ -15331,8 +17477,8 @@
     const time = useStore((s) => s.time);
     const zoom = useStore((s) => s.zoom);
     const selection = useStore((s) => s.selection);
-    const scrollRef = (0, import_react6.useRef)(null);
-    const [snapOn, setSnapOn] = (0, import_react6.useState)(true);
+    const scrollRef = (0, import_react7.useRef)(null);
+    const [snapOn, setSnapOn] = (0, import_react7.useState)(true);
     const total = totalDuration(project);
     const starts = sceneStarts(project);
     const contentW = Math.max(total * zoom + 240, 400);
@@ -15340,7 +17486,7 @@
     const step = STEPS.find((s) => s * zoom >= 70) || 60;
     const ticks = [];
     for (let t = 0; t <= total + step * 3; t += step) ticks.push(round3(t));
-    (0, import_react6.useEffect)(() => {
+    (0, import_react7.useEffect)(() => {
       const el = scrollRef.current;
       const onWheel = (e) => {
         if (!e.ctrlKey && !e.metaKey) return;
@@ -15351,7 +17497,7 @@
       el.addEventListener("wheel", onWheel, { passive: false });
       return () => el.removeEventListener("wheel", onWheel);
     }, []);
-    (0, import_react6.useEffect)(() => {
+    (0, import_react7.useEffect)(() => {
       const el = scrollRef.current;
       if (!el || !getState().playing) return;
       const x = time * zoom + HEADER_W;
@@ -15434,12 +17580,35 @@
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
     }
+    function onKeyDown(e, owner, t) {
+      e.stopPropagation();
+      if (e.button !== 0) return;
+      stop();
+      selectKey(owner, t);
+      const x0 = e.clientX;
+      const key = "kfmove" + Math.random();
+      let cur = t;
+      const move = (ev) => {
+        if (Math.abs(ev.clientX - x0) < 3) return;
+        const to = Math.max(0, t + (ev.clientX - x0) / zoom);
+        moveKeys(owner, cur, to, key);
+        cur = Math.round(to * fps) / fps;
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        endMerge();
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    }
     const sel = findClip(project, selection.clipId);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "timeline", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "tl-toolbar", children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "tl-title", children: "Timeline" }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "image", label: "Faixa", tip: "Nova faixa de imagem", onClick: () => addTrack("image") }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "text", label: "Faixa", tip: "Nova faixa de texto", onClick: () => addTrack("text") }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "particles", label: "Faixa", tip: "Nova faixa de part\xEDculas", onClick: () => addTrack("particles") }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "sep" }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "scissors", tip: "Cortar no cursor (Ctrl+B)", onClick: splitAtPlayhead, disabled: !sel, testId: "btn-split" }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "copy", tip: "Duplicar (Ctrl+D)", onClick: duplicateSelection, disabled: !sel }),
@@ -15487,6 +17656,45 @@
             s.id
           )) })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "tl-row tl-camera", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "tl-head sticky", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "camera", size: 14 }),
+            " C\xE2mera"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "tl-lane", children: project.scenes.map((s, i) => {
+            const cam = cameraOf(s);
+            const keys = allKeyTimes(cam);
+            const animated = keys.length > 0 || s.camera.transform.zoom !== 100 || s.camera.transform.shake > 0 || s.camera.transform.x !== 0 || s.camera.transform.y !== 0 || s.camera.transform.rotation !== 0;
+            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+              "div",
+              {
+                className: `cam-block ${selection.cameraSceneId === s.id ? "sel" : ""} ${animated ? "active" : ""}`,
+                style: { left: starts[i] * zoom, width: s.duration * zoom },
+                "data-testid": "cam-block",
+                onPointerDown: (e) => {
+                  e.stopPropagation();
+                  stop();
+                  select({ cameraSceneId: s.id });
+                  if (time < starts[i] || time > starts[i] + s.duration) seek(starts[i]);
+                },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "clipname", children: animated ? "C\xE2mera animada" : "C\xE2mera fixa" }),
+                  keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+                    "span",
+                    {
+                      className: `kf ${selection.key?.owner === "cam:" + s.id && Math.abs(selection.key.t - k) < 0.5 / fps ? "sel" : ""}`,
+                      style: { left: k * zoom - 5 },
+                      "data-testid": "cam-kf",
+                      onPointerDown: (e) => onKeyDown(e, "cam:" + s.id, k)
+                    },
+                    k
+                  ))
+                ]
+              },
+              s.id
+            );
+          }) })
+        ] }),
         project.tracks.map((tr, ti) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: `tl-row track ${tr.hidden ? "hidden" : ""}`, children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(TrackHeader, { trackId: tr.id, index: ti }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
@@ -15514,22 +17722,18 @@
                     children: [
                       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "edge left", onPointerDown: (e) => onClipDown(e, c, starts[si], "start") }),
                       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "clipname", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: c.type === "text" ? "text" : "image", size: 12 }),
-                        c.type === "text" ? c.text.split("\n")[0] : c.name
+                        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: c.type === "text" ? "text" : c.type === "particles" ? "particles" : "image", size: 12 }),
+                        c.type === "text" ? c.text.split("\n")[0] : c.name,
+                        c.effects?.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("em", { className: "fxbadge", children: "fx" }) : null
                       ] }),
                       keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
                         "span",
                         {
-                          className: "kf",
+                          className: `kf ${selection.key?.owner === "clip:" + c.id && Math.abs(selection.key.t - k) < 0.5 / fps ? "sel" : ""}`,
                           style: { left: k * zoom - 5 },
                           "data-testid": "kf-diamond",
-                          title: `Keyframe em ${k.toFixed(2)}s`,
-                          onPointerDown: (e) => {
-                            e.stopPropagation();
-                            stop();
-                            select({ clipId: c.id });
-                            seek(starts[si] + c.start + k);
-                          }
+                          title: `Keyframe em ${k.toFixed(2)}s \u2014 arraste para mover`,
+                          onPointerDown: (e) => onKeyDown(e, "clip:" + c.id, k)
                         },
                         k
                       )),
@@ -15549,11 +17753,15 @@
   function TrackHeader({ trackId, index }) {
     const project = useStore((s) => s.project);
     const tr = project.tracks.find((t) => t.id === trackId);
-    const [editing, setEditing] = (0, import_react6.useState)(false);
+    const [editing, setEditing] = (0, import_react7.useState)(false);
     const count = project.scenes.reduce((n, s) => n + s.clips.filter((c) => c.trackId === trackId).length, 0);
     const upd = (label, fn) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)));
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "tl-head sticky trackhead", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: tr.kind === "text" ? "text" : "image", size: 13 }),
+    const selected = useStore((s) => s.selection.trackId === trackId);
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: `tl-head sticky trackhead ${selected ? "sel" : ""}`, onPointerDown: (e) => {
+      if (e.target.closest("button,input")) return;
+      select({ trackId });
+    }, "data-testid": "trackhead-" + tr.kind, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: tr.kind === "text" ? "text" : tr.kind === "particles" ? "particles" : "image", size: 13 }),
       editing ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { autoFocus: true, defaultValue: tr.name, onBlur: (e) => {
         upd("Renomear faixa", (t) => {
           t.name = e.target.value || t.name;
@@ -15575,6 +17783,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": tr.locked ? "Desbloquear" : "Bloquear", onClick: () => upd("Bloqueio", (t) => {
           t.locked = !t.locked;
         }), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: tr.locked ? "lock" : "unlock", size: 12 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": "Duplicar camada", onClick: () => duplicateTrack(trackId), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "copy", size: 12 }) }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": count ? "Esvazie a faixa para exclu\xED-la" : "Excluir faixa", disabled: count > 0, onClick: () => commit("Excluir faixa", (p) => {
           p.tracks = p.tracks.filter((t) => t.id !== trackId);
         }), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "trash", size: 12 }) })
@@ -15583,11 +17792,11 @@
   }
 
   // src/ui/TopBar.tsx
-  var import_react7 = __toESM(require_react());
+  var import_react8 = __toESM(require_react());
   var import_jsx_runtime8 = __toESM(require_jsx_runtime());
   function useNow(ms) {
-    const [now, setNow] = (0, import_react7.useState)(Date.now());
-    (0, import_react7.useEffect)(() => {
+    const [now, setNow] = (0, import_react8.useState)(Date.now());
+    (0, import_react8.useEffect)(() => {
       const id = setInterval(() => setNow(Date.now()), ms);
       return () => clearInterval(id);
     }, [ms]);
@@ -15648,7 +17857,7 @@
     return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
   }
   function useShortcuts() {
-    (0, import_react8.useEffect)(() => {
+    (0, import_react9.useEffect)(() => {
       const onKey = (e) => {
         const mod = e.ctrlKey || e.metaKey;
         const k = e.key.toLowerCase();
@@ -15693,6 +17902,16 @@
           splitAtPlayhead();
           return;
         }
+        if (mod && k === "c") {
+          e.preventDefault();
+          copySelection();
+          return;
+        }
+        if (mod && k === "v") {
+          e.preventDefault();
+          paste();
+          return;
+        }
         if (e.key === " ") {
           e.preventDefault();
           togglePlay();
@@ -15723,7 +17942,7 @@
           seek(totalDuration(getState().project));
           return;
         }
-        if (e.key === "Escape") setState({ selection: { ...getState().selection, clipId: null } });
+        if (e.key === "Escape") setState({ selection: { ...getState().selection, clipId: null, cameraSceneId: null, trackId: null, key: null } });
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
@@ -15732,9 +17951,9 @@
   function App() {
     const ready = useStore((s) => s.ready);
     const toasts = useStore((s) => s.toasts);
-    const [dragOver, setDragOver] = (0, import_react8.useState)(false);
+    const [dragOver, setDragOver] = (0, import_react9.useState)(false);
     useShortcuts();
-    (0, import_react8.useEffect)(() => {
+    (0, import_react9.useEffect)(() => {
       (async () => {
         try {
           const rec = await host.readRecovery();
@@ -15791,6 +18010,7 @@
 
   // src/main.tsx
   var import_jsx_runtime10 = __toESM(require_jsx_runtime());
+  window.rafaDebug = { getState, drawn: allDrawn };
   (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime10.jsx)(App, {}));
 })();
 /*! Bundled license information:

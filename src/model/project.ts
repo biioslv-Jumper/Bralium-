@@ -1,19 +1,14 @@
 // Operações puras sobre o projeto. Todas recebem um "rascunho" (cópia) e o modificam.
-import { ease } from './easing';
-import { createScene, uid } from './defaults';
-import type { AnimProp, Clip, Keyframe, Project, Scene } from './types';
+import {
+  Animatable, addKeyframe, allKeyTimes, CLIP_PROPS, clearKeyframes, keyAt, round3, setPropAt, sortedKeys, toggleKeyframe, valueAt,
+} from '../animation/props';
+import { APP_VERSION, baseTransform, createScene, createTrack, DEFAULT_TEXT_STYLE, defaultCamera, NO_CROP, uid } from './defaults';
+import type { Clip, Project, Scene, Track } from './types';
 
-export const ANIM_PROPS: { id: AnimProp; label: string; unit: string; step: number; min?: number; max?: number }[] = [
-  { id: 'x', label: 'Posição X', unit: 'px', step: 1 },
-  { id: 'y', label: 'Posição Y', unit: 'px', step: 1 },
-  { id: 'scale', label: 'Escala', unit: '%', step: 1, min: 0 },
-  { id: 'rotation', label: 'Rotação', unit: '°', step: 1 },
-  { id: 'opacity', label: 'Opacidade', unit: '%', step: 1, min: 0, max: 100 },
-];
-
+// Reexporta a API de keyframes (usada pela interface desde a Fase 1).
+export { allKeyTimes, clearKeyframes, keyAt, round3, setPropAt, sortedKeys, toggleKeyframe, valueAt };
+export const ANIM_PROPS = CLIP_PROPS;
 export const MIN_CLIP = 0.1;
-
-export function round3(n: number) { return Math.round(n * 1000) / 1000; }
 
 export function sceneStarts(p: Project): number[] {
   const out: number[] = [];
@@ -48,87 +43,26 @@ export function findClip(p: Project, clipId: string | undefined | null) {
   return null;
 }
 
-// ---------- Keyframes ----------
+/** Que tipo de clipe cada faixa aceita. */
+export function trackAccepts(track: Track, clip: Clip) { return track.kind === clip.type; }
 
-export function sortedKeys(clip: Clip, prop: AnimProp): Keyframe[] {
-  return [...(clip.keyframes[prop] || [])].sort((a, b) => a.t - b.t);
-}
-
-/** Valor da propriedade no tempo local (relativo ao clipe). */
-export function valueAt(clip: Clip, prop: AnimProp, lt: number): number {
-  const keys = sortedKeys(clip, prop);
-  if (!keys.length) return clip.transform[prop];
-  if (lt <= keys[0].t) return keys[0].value;
-  const last = keys[keys.length - 1];
-  if (lt >= last.t) return last.value;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i], b = keys[i + 1];
-    if (lt >= a.t && lt <= b.t) {
-      const span = b.t - a.t;
-      const p = span <= 0 ? 1 : (lt - a.t) / span;
-      return a.value + (b.value - a.value) * ease(a.easing, p);
-    }
-  }
-  return last.value;
-}
-
-export function keyAt(clip: Clip, prop: AnimProp, lt: number, fps: number): Keyframe | undefined {
-  const tol = 0.5 / fps;
-  return (clip.keyframes[prop] || []).find((k) => Math.abs(k.t - lt) <= tol);
-}
-
-/**
- * Altera uma propriedade. Se ela já tiver keyframes (cronômetro ligado), cria/atualiza o keyframe
- * no tempo atual; senão altera o valor base.
- */
-export function setPropAt(clip: Clip, prop: AnimProp, lt: number, value: number, fps: number) {
-  const keys = clip.keyframes[prop];
-  if (keys && keys.length) {
-    const k = keyAt(clip, prop, lt, fps);
-    if (k) k.value = value;
-    else keys.push({ id: uid('kf_'), t: round3(clampLt(clip, lt)), value, easing: 'easeInOut' });
-    keys.sort((a, b) => a.t - b.t);
-  } else {
-    clip.transform[prop] = value;
-  }
-}
-
-function clampLt(clip: Clip, lt: number) { return Math.min(clip.duration, Math.max(0, lt)); }
-
-/** Liga/desliga keyframe no tempo atual (botão ◆ do Inspector). */
-export function toggleKeyframe(clip: Clip, prop: AnimProp, lt: number, fps: number): 'added' | 'removed' {
-  const existing = keyAt(clip, prop, lt, fps);
-  if (existing) {
-    const left = (clip.keyframes[prop] || []).filter((k) => k !== existing);
-    if (left.length) clip.keyframes[prop] = left;
-    else { delete clip.keyframes[prop]; clip.transform[prop] = existing.value; }
-    return 'removed';
-  }
-  const v = valueAt(clip, prop, lt);
-  const keys = clip.keyframes[prop] || (clip.keyframes[prop] = []);
-  keys.push({ id: uid('kf_'), t: round3(clampLt(clip, lt)), value: v, easing: 'easeInOut' });
-  keys.sort((a, b) => a.t - b.t);
-  return 'added';
-}
-
-export function clearKeyframes(clip: Clip, prop: AnimProp, lt: number) {
-  const v = valueAt(clip, prop, lt);
-  delete clip.keyframes[prop];
-  clip.transform[prop] = v;
-}
-
-export function allKeyTimes(clip: Clip): number[] {
-  const set = new Set<number>();
-  for (const arr of Object.values(clip.keyframes)) for (const k of arr || []) set.add(round3(k.t));
-  return [...set].sort((a, b) => a - b);
-}
+export function isVisual(c: Clip) { return c.type !== 'audio'; }
 
 // ---------- Clipes ----------
 
+/** Copia um clipe com novos ids (inclusive dos efeitos, reescrevendo os caminhos de keyframes 'fx.<id>.*'). */
 export function cloneClip(clip: Clip): Clip {
   const c = JSON.parse(JSON.stringify(clip)) as Clip;
   c.id = uid('clp_');
-  for (const arr of Object.values(c.keyframes)) for (const k of arr || []) k.id = uid('kf_');
+  const remap: Record<string, string> = {};
+  for (const fx of c.effects || []) { const n = uid('fx_'); remap[fx.id] = n; fx.id = n; }
+  const kf: Clip['keyframes'] = {};
+  for (const [path, arr] of Object.entries(c.keyframes)) {
+    let np = path;
+    if (path.startsWith('fx.')) { const [, id, key] = path.split('.'); np = `fx.${remap[id] || id}.${key}`; }
+    kf[np] = arr.map((k) => ({ ...k, id: uid('kf_') }));
+  }
+  c.keyframes = kf;
   return c;
 }
 
@@ -159,23 +93,41 @@ export function splitClip(p: Project, clipId: string, globalT: number): string |
   const lt = round3(globalT - f.sceneStart - clip.start);
   if (lt < MIN_CLIP || clip.duration - lt < MIN_CLIP) return null;
   const b = cloneClip(clip);
-  for (const prop of Object.keys(clip.keyframes) as AnimProp[]) {
-    const v = valueAt(clip, prop, lt);
-    const keys = clip.keyframes[prop] || [];
+  // Mapa de ids de efeito do original -> cópia (mesma ordem).
+  const fxMap: Record<string, string> = {};
+  clip.effects.forEach((fx, i) => { fxMap[fx.id] = b.effects[i].id; });
+  b.keyframes = {};
+  for (const path of Object.keys(clip.keyframes)) {
+    const v = valueAt(clip, path, lt);
+    const keys = sortedKeys(clip, path);
+    const easing = (keys.filter((k) => k.t <= lt).pop() || keys[0]).easing;
     const aKeys = keys.filter((k) => k.t < lt - 1e-6);
-    const easing = (sortedKeys(clip, prop).filter((k) => k.t <= lt).pop() || keys[0]).easing;
     aKeys.push({ id: uid('kf_'), t: lt, value: v, easing });
-    clip.keyframes[prop] = aKeys;
-    const bKeys = (b.keyframes[prop] || []).filter((k) => k.t > lt + 1e-6).map((k) => ({ ...k, t: round3(k.t - lt) }));
+    const bKeys = keys.filter((k) => k.t > lt + 1e-6).map((k) => ({ ...k, id: uid('kf_'), t: round3(k.t - lt) }));
     bKeys.unshift({ id: uid('kf_'), t: 0, value: v, easing });
-    b.keyframes[prop] = bKeys;
+    clip.keyframes[path] = aKeys;
+    let bp = path;
+    if (path.startsWith('fx.')) { const [, id, key] = path.split('.'); bp = `fx.${fxMap[id] || id}.${key}`; }
+    b.keyframes[bp] = bKeys;
   }
   b.start = round3(clip.start + lt);
   b.duration = round3(clip.duration - lt);
   clip.duration = lt;
   b.anim = { ...b.anim, in: 'none' };
   clip.anim = { ...clip.anim, out: 'none' };
-  if (b.type === 'text' && clip.type === 'text') b.anim.in = 'none';
+  // Mídia: a segunda parte começa mais adiante no arquivo de origem.
+  if ((b.type === 'video' || b.type === 'audio') && (clip.type === 'video' || clip.type === 'audio')) {
+    const speed = b.type === 'video' ? b.speed : 1;
+    if (b.type === 'video' && b.reverse) { /* reverso: a 1ª parte mostra o fim da origem */ (clip as typeof b).trimIn = round3(clip.trimIn + b.duration * speed); }
+    else b.trimIn = round3(clip.trimIn + lt * speed);
+    if (b.type === 'audio' && clip.type === 'audio') { b.fadeIn = 0; clip.fadeOut = 0; }
+  }
+  if (b.type === 'subtitle' && clip.type === 'subtitle') {
+    b.words = clip.words.filter((w) => w.start >= lt - 1e-6).map((w) => ({ ...w, start: round3(w.start - lt), end: round3(w.end - lt) }));
+    clip.words = clip.words.filter((w) => w.start < lt - 1e-6).map((w) => ({ ...w, end: Math.min(w.end, lt) }));
+    b.text = b.words.map((w) => w.text).join(' ') || b.text;
+    clip.text = clip.words.map((w) => w.text).join(' ') || clip.text;
+  }
   scene.clips.splice(f.clipIndex + 1, 0, b);
   return b.id;
 }
@@ -196,7 +148,7 @@ export function moveClip(p: Project, clipId: string, globalStart: number, trackI
   clip.start = round3(local);
   if (trackId) {
     const tr = p.tracks.find((t) => t.id === trackId);
-    if (tr && tr.kind === clip.type) clip.trackId = trackId;
+    if (tr && trackAccepts(tr, clip) && !tr.locked) clip.trackId = trackId;
   }
 }
 
@@ -211,10 +163,16 @@ export function trimClip(p: Project, clipId: string, edge: 'start' | 'end', glob
     c.duration = round3(end - c.start);
   } else {
     const end = c.start + c.duration;
-    const ns = Math.max(0, Math.min(end - MIN_CLIP, lt));
+    let ns = Math.max(0, Math.min(end - MIN_CLIP, lt));
+    // Mídia não pode começar antes do início do arquivo.
+    if ((c.type === 'video' || c.type === 'audio')) {
+      const speed = c.type === 'video' ? c.speed : 1;
+      ns = Math.max(ns, c.start - c.trimIn / speed);
+    }
     const delta = ns - c.start;
-    // Mantém os keyframes no mesmo instante absoluto.
     for (const arr of Object.values(c.keyframes)) for (const k of arr || []) k.t = round3(k.t - delta);
+    if (c.type === 'subtitle') for (const w of c.words) { w.start = round3(w.start - delta); w.end = round3(w.end - delta); }
+    if (c.type === 'video' || c.type === 'audio') c.trimIn = round3(Math.max(0, c.trimIn + delta * (c.type === 'video' ? c.speed : 1)));
     c.start = round3(ns);
     c.duration = round3(end - ns);
   }
@@ -235,6 +193,16 @@ export function duplicateScene(p: Project, sceneId: string): Scene | null {
   s.id = uid('scn_');
   s.name = p.scenes[i].name + ' (cópia)';
   s.clips = p.scenes[i].clips.map(cloneClip);
+  // Efeitos da cena também ganham ids novos.
+  const remap: Record<string, string> = {};
+  for (const fx of s.effects) { const n = uid('fx_'); remap[fx.id] = n; fx.id = n; }
+  for (const path of Object.keys(s.camera.keyframes)) {
+    if (path.startsWith('fx.')) {
+      const [, id, key] = path.split('.');
+      s.camera.keyframes[`fx.${remap[id]}.${key}`] = s.camera.keyframes[path];
+      delete s.camera.keyframes[path];
+    }
+  }
   p.scenes.splice(i + 1, 0, s);
   return s;
 }
@@ -244,6 +212,7 @@ export function deleteScene(p: Project, sceneId: string): boolean {
   const i = p.scenes.findIndex((s) => s.id === sceneId);
   if (i < 0) return false;
   p.scenes.splice(i, 1);
+  if (p.scenes[0]) p.scenes[0].transition = { ...p.scenes[0].transition, type: 'none' };
   return true;
 }
 
@@ -255,28 +224,68 @@ export function moveScene(p: Project, from: number, to: number) {
 
 export function setSceneDuration(scene: Scene, d: number) {
   scene.duration = round3(Math.max(0.5, Math.min(600, d)));
+  scene.camera.keyframes = Object.fromEntries(Object.entries(scene.camera.keyframes).map(([k, arr]) => [k, arr.filter((x) => x.t <= scene.duration + 1e-6)]).filter(([, arr]) => (arr as unknown[]).length));
   for (const c of scene.clips) {
     if (c.start > scene.duration - MIN_CLIP) c.start = round3(Math.max(0, scene.duration - Math.min(c.duration, scene.duration)));
     if (c.start + c.duration > scene.duration) c.duration = round3(Math.max(MIN_CLIP, scene.duration - c.start));
   }
 }
 
-/** Valida e completa um projeto carregado do disco. */
+// ---------- Câmera ----------
+
+/** A câmera usa o mesmo sistema de keyframes; o "dono" é a cena (duração = duração da cena). */
+export function cameraOf(scene: Scene): Animatable {
+  // Objeto-ponte: compartilha keyframes/transform da câmera e os efeitos da cena (mutações vão para a cena).
+  return { keyframes: scene.camera.keyframes, transform: scene.camera.transform, effects: scene.effects, duration: scene.duration };
+}
+
+export { addKeyframe };
+
+// ---------- Migração / validação ----------
+
+/** Valida e completa um projeto carregado do disco, migrando versões antigas do formato. */
 export function normalizeProject(raw: any): Project {
   if (!raw || raw.format !== 'rafa-studio-project') throw new Error('Arquivo inválido: não é um projeto Rafa Studio.');
+  if (raw.version > 2) throw new Error(`Este projeto foi criado por uma versão mais nova do Rafa Studio (formato v${raw.version}).`);
   const p = raw as Project;
+  p.version = 2;
   p.tracks ||= [];
   p.assets ||= [];
   p.assetFolders ||= [];
+  p.characters ||= [];
+  p.aiHistory ||= [];
+  p.metadata = { ...(p.metadata || {}), app: 'Rafa Studio AI', appVersion: APP_VERSION };
+  for (const t of p.tracks) {
+    t.opacity ??= 100;
+    t.blend ||= 'normal';
+    if (t.kind === 'audio') { t.role ||= 'music'; t.volume ??= 100; t.muted ??= false; }
+  }
+  if (!p.tracks.some((t) => t.kind === 'particles')) {
+    const idx = Math.max(0, p.tracks.findIndex((t) => t.kind === 'image'));
+    p.tracks.splice(idx, 0, createTrack('particles', 1));
+  }
   p.scenes = (p.scenes || []).length ? p.scenes : [createScene(1)];
   for (const s of p.scenes) {
     s.clips ||= [];
-    for (const c of s.clips) {
+    s.camera ||= defaultCamera();
+    s.camera.keyframes ||= {};
+    s.camera.shakeSpeed ??= 10;
+    s.effects ||= [];
+    s.transition ||= { type: 'none', duration: 0.5 };
+    for (const c of s.clips as any[]) {
       c.keyframes ||= {};
+      c.effects ||= [];
       c.anim ||= { in: 'none', inDuration: 0.4, out: 'none', outDuration: 0.4 };
-      if (!p.tracks.find((t) => t.id === c.trackId)) {
-        const tr = p.tracks.find((t) => t.kind === c.type);
-        if (tr) c.trackId = tr.id;
+      c.transform = { ...baseTransform(), ...(c.transform || {}) };
+      if (c.type === 'image' || c.type === 'video') c.crop ||= { ...NO_CROP };
+      if (c.type === 'text' || c.type === 'subtitle') {
+        c.style = { ...DEFAULT_TEXT_STYLE, ...c.style, gradient: { ...DEFAULT_TEXT_STYLE.gradient, ...(c.style?.gradient || {}) } };
+        if (c.style.weight == null) c.style.weight = c.style.bold ? 700 : 400;
+      }
+      if (!p.tracks.find((t) => t.id === c.trackId && t.kind === c.type)) {
+        let tr = p.tracks.find((t) => t.kind === c.type);
+        if (!tr) { tr = createTrack(c.type, 1); p.tracks.push(tr); }
+        c.trackId = tr.id;
       }
     }
   }

@@ -3,7 +3,19 @@ import { useSyncExternalStore } from 'react';
 import { createProject } from '../model/defaults';
 import type { Project } from '../model/types';
 
-export type PanelId = 'scenes' | 'assets' | 'text' | 'system';
+export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'system';
+
+export interface Selection {
+  clipId: string | null;
+  sceneId: string | null;
+  assetId: string | null;
+  /** Câmera da cena selecionada. */
+  cameraSceneId: string | null;
+  /** Camada (faixa) selecionada. */
+  trackId: string | null;
+  /** Keyframe(s) selecionados: dono ('clip:<id>' | 'cam:<sceneId>') e tempo local. */
+  key: { owner: string; t: number } | null;
+}
 
 export type Modal =
   | null
@@ -20,7 +32,8 @@ export interface EditorState {
   project: Project;
   projectPath: string | null;
   assetsDir: string;
-  selection: { clipId: string | null; sceneId: string | null; assetId: string | null };
+  selection: Selection;
+  previewQuality: 'auto' | 'high' | 'medium' | 'low';
   time: number;
   playing: boolean;
   dirty: boolean;
@@ -44,7 +57,8 @@ let state: EditorState = {
   project: createProject(),
   projectPath: null,
   assetsDir: '',
-  selection: { clipId: null, sceneId: null, assetId: null },
+  selection: { clipId: null, sceneId: null, assetId: null, cameraSceneId: null, trackId: null, key: null },
+  previewQuality: 'auto',
   time: 0,
   playing: false,
   dirty: false,

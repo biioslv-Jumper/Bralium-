@@ -59,7 +59,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: v
 .timeline [data-tip]:hover::after, .transport [data-tip]:hover::after { top: auto; bottom: calc(100% + 6px); }
 
 /* ---------- Workspace ---------- */
-.workspace { display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; min-height: 0; }
+.workspace { display: grid; grid-template-columns: 330px minmax(0, 1fr) 330px; min-height: 0; }
 .sidebar { display: grid; grid-template-columns: 62px 1fr; border-right: 1px solid var(--line); background: var(--bg1); min-height: 0; }
 .rail { display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); background: var(--bg0); }
 .railbtn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border: 0; border-radius: 8px; background: none; color: var(--tx3); cursor: pointer; font-size: 10px; transition: all .12s; }
@@ -246,3 +246,38 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: v
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 5px; border: 2px solid var(--bg1); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Fase 2 ---------- */
+.select.tiny { height: 24px; width: auto; font-size: 11px; padding: 0 4px; }
+.kfitem2 { display: grid; grid-template-columns: 1fr 74px 64px 86px 20px; gap: 4px; align-items: center; font-size: 11px; padding: 2px; border-radius: 5px; }
+.kfitem2.sel { background: rgba(255,210,63,.1); box-shadow: inset 0 0 0 1px rgba(255,210,63,.4); }
+.kfitem2 .select { height: 24px; font-size: 11px; }
+.kfitem2 .numfield { height: 24px; }
+.center { text-align: center; }
+.fxcard { border: 1px solid var(--line2); border-radius: 7px; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 4px; background: var(--bg2); }
+.fxcard.off { opacity: .55; }
+.fxhead { display: flex; align-items: center; gap: 2px; }
+.presetgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.presetgrid2 .textpreset em { text-align: center; line-height: 1.35; }
+.fxbtn { display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg2); cursor: pointer; font-size: 12px; text-align: left; }
+.fxbtn:hover, .fxbtn.on { border-color: var(--acc); background: var(--accbg); }
+.presetbtns { display: flex; flex-wrap: wrap; gap: 5px; }
+.alignrow { display: flex; align-items: center; gap: 1px; margin-top: 4px; }
+.cropgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+.sizerow .numfield { flex: 1; }
+.kfspacer { width: 22px; flex: none; }
+.tl-camera { height: 30px; }
+.cam-block { position: absolute; top: 4px; bottom: 4px; border-radius: 5px; border: 1px dashed var(--line2); display: flex; align-items: center; font-size: 10.5px; color: var(--tx3); cursor: pointer; }
+.cam-block.active { border-style: solid; background: linear-gradient(180deg, #275c58, #1b3f3c); color: #d9fffb; }
+.cam-block.sel { box-shadow: 0 0 0 2px var(--acc2); }
+.kf.sel { background: #fff; box-shadow: 0 0 0 2px var(--acc2); }
+.clip.particles { background: linear-gradient(180deg, #8d4bd6, #5d2b98); }
+.fxbadge { font-style: normal; font-size: 9px; background: rgba(0,0,0,.35); border-radius: 3px; padding: 0 3px; margin-left: 4px; }
+.trackhead { cursor: pointer; }
+.trackhead.sel { background: var(--accbg); box-shadow: inset 2px 0 0 var(--acc); }
+.stage { position: relative; }
+.stagebadge { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(46,230,214,.15); border: 1px solid var(--acc2); color: var(--acc2); font-size: 11px; padding: 3px 10px; border-radius: 12px; pointer-events: none; }
+.stage.campan { cursor: move; }
+.stage canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; box-shadow: none; background: transparent; border-radius: 0; }
+.rendertime { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: var(--tx3); min-width: 42px; text-align: right; }
+.transport .select { width: auto; height: 26px; font-size: 11px; }

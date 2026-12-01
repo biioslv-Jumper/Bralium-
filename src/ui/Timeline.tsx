@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { allKeyTimes, findClip, moveClip, round3, sceneStarts, setSceneDuration, totalDuration, trimClip } from '../model/project';
+import { allKeyTimes, cameraOf, findClip, moveClip, round3, sceneStarts, setSceneDuration, totalDuration, trimClip } from '../model/project';
+import { duplicateTrack, moveKeys, selectKey } from '../store/motion';
 import type { Clip, Project } from '../model/types';
 import { addTrack, deleteSelection, duplicateSelection, seek, select, splitAtPlayhead, stop } from '../store/actions';
 import { commit, endMerge, getState, setState, toast, useStore } from '../store/store';
@@ -125,6 +126,25 @@ export function Timeline() {
     window.addEventListener('pointerup', up);
   }
 
+  function onKeyDown(e: React.PointerEvent, owner: string, t: number) {
+    e.stopPropagation();
+    if (e.button !== 0) return;
+    stop();
+    selectKey(owner, t);
+    const x0 = e.clientX;
+    const key = 'kfmove' + Math.random();
+    let cur = t;
+    const move = (ev: PointerEvent) => {
+      if (Math.abs(ev.clientX - x0) < 3) return;
+      const to = Math.max(0, t + (ev.clientX - x0) / zoom);
+      moveKeys(owner, cur, to, key);
+      cur = Math.round(to * fps) / fps;
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); endMerge(); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
   const sel = findClip(project, selection.clipId);
 
   return (
@@ -133,6 +153,7 @@ export function Timeline() {
         <span className="tl-title">Timeline</span>
         <IconButton icon="image" label="Faixa" tip="Nova faixa de imagem" onClick={() => addTrack('image')} />
         <IconButton icon="text" label="Faixa" tip="Nova faixa de texto" onClick={() => addTrack('text')} />
+        <IconButton icon="particles" label="Faixa" tip="Nova faixa de partículas" onClick={() => addTrack('particles')} />
         <span className="sep" />
         <IconButton icon="scissors" tip="Cortar no cursor (Ctrl+B)" onClick={splitAtPlayhead} disabled={!sel} testId="btn-split" />
         <IconButton icon="copy" tip="Duplicar (Ctrl+D)" onClick={duplicateSelection} disabled={!sel} />
@@ -169,6 +190,27 @@ export function Timeline() {
               ))}
             </div>
           </div>
+          <div className="tl-row tl-camera">
+            <div className="tl-head sticky"><Icon name="camera" size={14} /> Câmera</div>
+            <div className="tl-lane">
+              {project.scenes.map((s, i) => {
+                const cam = cameraOf(s);
+                const keys = allKeyTimes(cam);
+                const animated = keys.length > 0 || s.camera.transform.zoom !== 100 || s.camera.transform.shake > 0 || s.camera.transform.x !== 0 || s.camera.transform.y !== 0 || s.camera.transform.rotation !== 0;
+                return (
+                  <div key={s.id} className={`cam-block ${selection.cameraSceneId === s.id ? 'sel' : ''} ${animated ? 'active' : ''}`}
+                    style={{ left: starts[i] * zoom, width: s.duration * zoom }} data-testid="cam-block"
+                    onPointerDown={(e) => { e.stopPropagation(); stop(); select({ cameraSceneId: s.id }); if (time < starts[i] || time > starts[i] + s.duration) seek(starts[i]); }}>
+                    <span className="clipname">{animated ? 'Câmera animada' : 'Câmera fixa'}</span>
+                    {keys.map((k) => (
+                      <span key={k} className={`kf ${selection.key?.owner === 'cam:' + s.id && Math.abs(selection.key.t - k) < 0.5 / fps ? 'sel' : ''}`} style={{ left: k * zoom - 5 }} data-testid="cam-kf"
+                        onPointerDown={(e) => onKeyDown(e, 'cam:' + s.id, k)} />
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
           {project.tracks.map((tr, ti) => (
             <div className={`tl-row track ${tr.hidden ? 'hidden' : ''}`} key={tr.id}>
               <TrackHeader trackId={tr.id} index={ti} />
@@ -191,15 +233,15 @@ export function Timeline() {
                       title={`${c.name} — ${c.duration.toFixed(2)}s`}
                     >
                       <div className="edge left" onPointerDown={(e) => onClipDown(e, c, starts[si], 'start')} />
-                      <span className="clipname"><Icon name={c.type === 'text' ? 'text' : 'image'} size={12} />{c.type === 'text' ? c.text.split('\n')[0] : c.name}</span>
+                      <span className="clipname"><Icon name={c.type === 'text' ? 'text' : c.type === 'particles' ? 'particles' : 'image'} size={12} />{c.type === 'text' ? c.text.split('\n')[0] : c.name}{c.effects?.length ? <em className="fxbadge">fx</em> : null}</span>
                       {keys.map((k) => (
                         <span
                           key={k}
-                          className="kf"
+                          className={`kf ${selection.key?.owner === 'clip:' + c.id && Math.abs(selection.key.t - k) < 0.5 / fps ? 'sel' : ''}`}
                           style={{ left: k * zoom - 5 }}
                           data-testid="kf-diamond"
-                          title={`Keyframe em ${k.toFixed(2)}s`}
-                          onPointerDown={(e) => { e.stopPropagation(); stop(); select({ clipId: c.id }); seek(starts[si] + c.start + k); }}
+                          title={`Keyframe em ${k.toFixed(2)}s — arraste para mover`}
+                          onPointerDown={(e) => onKeyDown(e, 'clip:' + c.id, k)}
                         />
                       ))}
                       <div className="edge right" onPointerDown={(e) => onClipDown(e, c, starts[si], 'end')} />
@@ -222,9 +264,10 @@ function TrackHeader({ trackId, index }: { trackId: string; index: number }) {
   const [editing, setEditing] = useState(false);
   const count = project.scenes.reduce((n, s) => n + s.clips.filter((c) => c.trackId === trackId).length, 0);
   const upd = (label: string, fn: (t: typeof tr) => void) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)!));
+  const selected = useStore((s) => s.selection.trackId === trackId);
   return (
-    <div className="tl-head sticky trackhead">
-      <Icon name={tr.kind === 'text' ? 'text' : 'image'} size={13} />
+    <div className={`tl-head sticky trackhead ${selected ? 'sel' : ''}`} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,input')) return; select({ trackId }); }} data-testid={'trackhead-' + tr.kind}>
+      <Icon name={tr.kind === 'text' ? 'text' : tr.kind === 'particles' ? 'particles' : 'image'} size={13} />
       {editing
         ? <input autoFocus defaultValue={tr.name} onBlur={(e) => { upd('Renomear faixa', (t) => { t.name = e.target.value || t.name; }); setEditing(false); }} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
         : <span className="tname" onDoubleClick={() => setEditing(true)} title="Clique duplo para renomear">{tr.name}</span>}
@@ -233,6 +276,7 @@ function TrackHeader({ trackId, index }: { trackId: string; index: number }) {
         <button className="mini" data-tip="Descer camada" disabled={index === project.tracks.length - 1} onClick={() => commit('Ordem das faixas', (p) => { const [t] = p.tracks.splice(index, 1); p.tracks.splice(index + 1, 0, t); })}><Icon name="down" size={12} /></button>
         <button className="mini" data-tip={tr.hidden ? 'Mostrar' : 'Ocultar'} onClick={() => upd('Visibilidade', (t) => { t.hidden = !t.hidden; })}><Icon name={tr.hidden ? 'eyeOff' : 'eye'} size={12} /></button>
         <button className="mini" data-tip={tr.locked ? 'Desbloquear' : 'Bloquear'} onClick={() => upd('Bloqueio', (t) => { t.locked = !t.locked; })}><Icon name={tr.locked ? 'lock' : 'unlock'} size={12} /></button>
+        <button className="mini" data-tip="Duplicar camada" onClick={() => duplicateTrack(trackId)}><Icon name="copy" size={12} /></button>
         <button className="mini" data-tip={count ? 'Esvazie a faixa para excluí-la' : 'Excluir faixa'} disabled={count > 0} onClick={() => commit('Excluir faixa', (p) => { p.tracks = p.tracks.filter((t) => t.id !== trackId); })}><Icon name="trash" size={12} /></button>
       </div>
     </div>

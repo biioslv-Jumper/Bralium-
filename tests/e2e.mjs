@@ -101,7 +101,7 @@ try {
   await page.getByTestId('new-text').fill('DRAGÃO VERMELHO');
   await page.getByTestId('add-text-shorts').click();
   ok(await page.locator('[data-testid=clip].text').count() === 1, 'clipe de texto criado');
-  await setField('text-size', 110);
+  await setField('prop-text-size', 110);
   await page.getByTestId('anim-in').selectOption('slideUp');
   await page.getByTestId('kf-rotation').click();
   await seekTo(2.5);

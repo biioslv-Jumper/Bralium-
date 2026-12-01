@@ -9,6 +9,12 @@ import {
   addImageToTimeline, addSceneAfterSelected, addText, duplicateSelection, importFiles, requestDeleteAsset, requestDeleteScene, seek, select, stop,
 } from '../store/actions';
 import { commit, PanelId, setState, useStore } from '../store/store';
+import { CAMERA_PRESETS } from '../camera/camera';
+import { EFFECTS } from '../effects/registry';
+import { PARTICLE_PRESETS } from '../particles/particles';
+import { TRANSITIONS } from '../engine/transitions';
+import { addEffect, addParticles, cameraPreset, setTransition } from '../store/motion';
+import { findClip, sceneAt } from '../model/project';
 import { formatBytes, IconButton, Select } from './controls';
 import { Icon } from './icons';
 
@@ -16,6 +22,9 @@ const NAV: { id: PanelId; icon: string; label: string }[] = [
   { id: 'scenes', icon: 'scenes', label: 'Cenas' },
   { id: 'assets', icon: 'image', label: 'Assets' },
   { id: 'text', icon: 'text', label: 'Texto' },
+  { id: 'camera', icon: 'camera', label: 'Câmera' },
+  { id: 'effects', icon: 'effects', label: 'Efeitos' },
+  { id: 'particles', icon: 'particles', label: 'Partículas' },
   { id: 'system', icon: 'cpu', label: 'Sistema' },
 ];
 
@@ -35,6 +44,9 @@ export function Sidebar() {
         {panel === 'scenes' && <ScenesPanel />}
         {panel === 'assets' && <AssetsPanel />}
         {panel === 'text' && <TextPanel />}
+        {panel === 'camera' && <CameraPanel />}
+        {panel === 'effects' && <EffectsPanel />}
+        {panel === 'particles' && <ParticlesPanel />}
         {panel === 'system' && <SystemPanel />}
       </div>
     </div>
@@ -268,3 +280,88 @@ function SystemPanel() {
     </>
   );
 }
+
+// ---------------- Câmera ----------------
+
+function CameraPanel() {
+  const project = useStore((s) => s.project);
+  const time = useStore((s) => s.time);
+  const { scene, index } = sceneAt(project, time);
+  const starts = sceneStarts(project);
+  return (
+    <>
+      <div className="panelhead"><span>Câmera virtual</span></div>
+      <div className="pad">
+        <p className="hint" style={{ margin: '0 0 10px' }}>Cada cena tem a sua câmera (posição, zoom, rotação e tremor, todos com keyframes). Aplicando à cena {index + 1}: <b>{scene.name}</b></p>
+        <div className="presetgrid2">
+          {CAMERA_PRESETS.map((p) => (
+            <button key={p.id} className="textpreset" onClick={() => cameraPreset(scene.id, p.id)} data-testid={'panel-cam-' + p.id}>
+              <Icon name="camera" size={20} /><em><b>{p.label}</b><br />{p.hint}</em>
+            </button>
+          ))}
+        </div>
+        <h5 className="subhead">Cenas</h5>
+        {project.scenes.map((s, i) => (
+          <button key={s.id} className="openitem" style={{ width: '100%', marginBottom: 4 }} onClick={() => { stop(); seek(starts[i]); select({ cameraSceneId: s.id }); }}>
+            <Icon name="camera" size={14} /><b>{i + 1}. {s.name}</b><span className="muted small">{Object.keys(s.camera.keyframes).length ? 'animada' : 'fixa'}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ---------------- Efeitos e transições ----------------
+
+function EffectsPanel() {
+  const project = useStore((s) => s.project);
+  const time = useStore((s) => s.time);
+  const clipId = useStore((s) => s.selection.clipId);
+  const clip = findClip(project, clipId)?.clip;
+  const { scene, index } = sceneAt(project, time);
+  const target = clip && clip.type !== 'audio' ? { clipId: clip.id } : { sceneId: scene.id };
+  return (
+    <>
+      <div className="panelhead"><span>Efeitos</span></div>
+      <div className="pad">
+        <p className="hint" style={{ margin: '0 0 10px' }}>Clique para aplicar {clip ? <>ao clipe <b>{clip.name}</b></> : <>à cena <b>{scene.name}</b> inteira</>}. Ajuste os parâmetros no Inspector.</p>
+        <div className="presetgrid2">
+          {EFFECTS.map((d) => (
+            <button key={d.type} className="fxbtn" onClick={() => { addEffect(target, d.type); if ('sceneId' in target) select({ sceneId: scene.id, clipId: null }); }} data-testid={'panel-fx-' + d.type}>
+              <Icon name="effects" size={14} /> {d.label}
+            </button>
+          ))}
+        </div>
+        <h5 className="subhead">Transição de entrada da cena {index + 1}</h5>
+        {index === 0 ? <p className="muted small">A primeira cena não tem transição. Posicione o cursor em outra cena.</p> : (
+          <div className="presetgrid2">
+            {TRANSITIONS.map((t) => (
+              <button key={t.id} className={`fxbtn ${scene.transition.type === t.id ? 'on' : ''}`} onClick={() => setTransition(scene.id, t.id)} data-testid={'panel-tr-' + t.id}>{t.label}</button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ---------------- Partículas ----------------
+
+function ParticlesPanel() {
+  return (
+    <>
+      <div className="panelhead"><span>Partículas</span></div>
+      <div className="pad">
+        <p className="hint" style={{ margin: '0 0 10px' }}>Adiciona um emissor na cena do cursor. Quantidade, velocidade, tamanho, duração, direção, gravidade e dispersão ficam no Inspector.</p>
+        <div className="presetgrid2">
+          {PARTICLE_PRESETS.map((p) => (
+            <button key={p.id} className="textpreset" onClick={() => addParticles(p.id)} data-testid={'add-particles-' + p.id}>
+              <Icon name="particles" size={22} /><em>{p.label}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
