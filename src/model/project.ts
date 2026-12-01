@@ -43,6 +43,16 @@ export function findClip(p: Project, clipId: string | undefined | null) {
   return null;
 }
 
+/**
+ * Até onde um clipe pode ir, em tempo local da cena. Áudio pode atravessar as cenas seguintes
+ * (uma música cobre o vídeo inteiro); os demais clipes ficam dentro da própria cena.
+ */
+export function clipLimit(p: Project, sceneIndex: number, clip: Clip): number {
+  const scene = p.scenes[sceneIndex];
+  if (clip.type !== 'audio') return scene.duration;
+  return totalDuration(p) - sceneStarts(p)[sceneIndex];
+}
+
 /** Que tipo de clipe cada faixa aceita. */
 export function trackAccepts(track: Track, clip: Clip) { return track.kind === clip.type; }
 
@@ -72,7 +82,7 @@ export function duplicateClip(p: Project, clipId: string): string | null {
   if (!f) return null;
   const c = cloneClip(f.clip);
   const after = f.clip.start + f.clip.duration;
-  c.start = round3(Math.max(0, Math.min(after, f.scene.duration - c.duration)));
+  c.start = round3(Math.max(0, Math.min(after, clipLimit(p, f.sceneIndex, f.clip) - c.duration)));
   c.name = f.clip.name + ' (cópia)';
   f.scene.clips.splice(f.clipIndex + 1, 0, c);
   return c.id;
@@ -143,8 +153,9 @@ export function moveClip(p: Project, clipId: string, globalStart: number, trackI
     f.scene.clips.splice(f.clipIndex, 1);
     target.scene.clips.push(clip);
   }
-  if (clip.duration > target.scene.duration) clip.duration = round3(target.scene.duration);
-  local = Math.min(Math.max(0, local), target.scene.duration - clip.duration);
+  const limit = clipLimit(p, target.index, clip);
+  if (clip.duration > limit) clip.duration = round3(limit);
+  local = Math.min(Math.max(0, local), limit - clip.duration);
   clip.start = round3(local);
   if (trackId) {
     const tr = p.tracks.find((t) => t.id === trackId);
@@ -159,7 +170,11 @@ export function trimClip(p: Project, clipId: string, edge: 'start' | 'end', glob
   const c = f.clip;
   const lt = globalT - f.sceneStart;
   if (edge === 'end') {
-    const end = Math.min(f.scene.duration, Math.max(c.start + MIN_CLIP, lt));
+    let end = Math.min(clipLimit(p, f.sceneIndex, c), Math.max(c.start + MIN_CLIP, lt));
+    // Mídia não pode passar do fim do arquivo de origem.
+    const srcDur = (c.type === 'video' || c.type === 'audio') ? p.assets.find((a) => a.id === c.assetId)?.duration : undefined;
+    if (srcDur && c.type === 'audio') end = Math.min(end, c.start + Math.max(MIN_CLIP, srcDur - c.trimIn));
+    if (srcDur && c.type === 'video' && !c.reverse) end = Math.min(end, c.start + Math.max(MIN_CLIP, (srcDur - c.trimIn) / c.speed));
     c.duration = round3(end - c.start);
   } else {
     const end = c.start + c.duration;
@@ -226,6 +241,7 @@ export function setSceneDuration(scene: Scene, d: number) {
   scene.duration = round3(Math.max(0.5, Math.min(600, d)));
   scene.camera.keyframes = Object.fromEntries(Object.entries(scene.camera.keyframes).map(([k, arr]) => [k, arr.filter((x) => x.t <= scene.duration + 1e-6)]).filter(([, arr]) => (arr as unknown[]).length));
   for (const c of scene.clips) {
+    if (c.type === 'audio') continue; // áudio pode atravessar cenas
     if (c.start > scene.duration - MIN_CLIP) c.start = round3(Math.max(0, scene.duration - Math.min(c.duration, scene.duration)));
     if (c.start + c.duration > scene.duration) c.duration = round3(Math.max(MIN_CLIP, scene.duration - c.start));
   }

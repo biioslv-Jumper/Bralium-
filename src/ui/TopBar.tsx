@@ -3,6 +3,8 @@ import { FORMAT_PRESETS } from '../model/defaults';
 import { doRedo, doUndo, openProjectDialog, save, saveAs, setProjectSettings, stop } from '../store/actions';
 import { setState, useStore } from '../store/store';
 import { IconButton, Select } from './controls';
+import { Icon } from './icons';
+import { useQueue } from '../export/queue';
 
 function useNow(ms: number) {
   const [now, setNow] = useState(Date.now());
@@ -25,6 +27,18 @@ function SaveStatus() {
   return <span className={`savestatus ${dirty ? 'dirty' : ''}`} data-testid="save-status" title={path || ''}>{text}</span>;
 }
 
+function QueueButton() {
+  const { jobs } = useQueue();
+  const active = jobs.filter((j) => j.status === 'queued' || j.status === 'running');
+  const running = jobs.find((j) => j.status === 'running');
+  return (
+    <button className="queuebtn" onClick={() => setState({ modal: { kind: 'queue' } })} data-tip="Fila e histórico de exportação" data-testid="btn-queue">
+      <Icon name="queue" size={16} />
+      {active.length > 0 && <span className="qbadge">{running?.progress ? running.progress.percent + '%' : active.length}</span>}
+    </button>
+  );
+}
+
 export function TopBar() {
   const name = useStore((s) => s.project.name);
   const presetId = useStore((s) => s.project.settings.presetId);
@@ -45,6 +59,7 @@ export function TopBar() {
       <div className="projname" data-testid="project-name">{name}<SaveStatus /></div>
       <div className="tbgroup right">
         <Select value={presetId} options={FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} · ${f.ratio}` }))} onChange={(v) => setProjectSettings(v)} testId="format-select" />
+        <QueueButton />
         <button className="btn primary" onClick={() => { stop(); setState({ modal: { kind: 'export' } }); }} data-testid="btn-export" data-tip="Exportar (Ctrl+E)">EXPORTAR</button>
       </div>
     </header>

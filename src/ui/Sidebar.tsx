@@ -15,6 +15,8 @@ import { PARTICLE_PRESETS } from '../particles/particles';
 import { TRANSITIONS } from '../engine/transitions';
 import { addEffect, addParticles, cameraPreset, setTransition } from '../store/motion';
 import { findClip, sceneAt } from '../model/project';
+import { AudioPanel, CaptionsPanel } from './MediaPanels';
+import { addMediaToTimeline } from '../store/media';
 import { formatBytes, IconButton, Select } from './controls';
 import { Icon } from './icons';
 
@@ -25,6 +27,8 @@ const NAV: { id: PanelId; icon: string; label: string }[] = [
   { id: 'camera', icon: 'camera', label: 'Câmera' },
   { id: 'effects', icon: 'effects', label: 'Efeitos' },
   { id: 'particles', icon: 'particles', label: 'Partículas' },
+  { id: 'audio', icon: 'audio', label: 'Áudio' },
+  { id: 'captions', icon: 'captions', label: 'Legendas' },
   { id: 'system', icon: 'cpu', label: 'Sistema' },
 ];
 
@@ -47,6 +51,8 @@ export function Sidebar() {
         {panel === 'camera' && <CameraPanel />}
         {panel === 'effects' && <EffectsPanel />}
         {panel === 'particles' && <ParticlesPanel />}
+        {panel === 'audio' && <AudioPanel />}
+        {panel === 'captions' && <CaptionsPanel />}
         {panel === 'system' && <SystemPanel />}
       </div>
     </div>
@@ -119,6 +125,7 @@ function ScenesPanel() {
 function AssetThumb({ asset }: { asset: Asset }) {
   const assetsDir = useStore((s) => s.assetsDir);
   if (asset.kind === 'image') return <img className="athumb" src={host.assetUrl(assetsDir, asset.file)} alt="" draggable={false} />;
+  if (asset.kind === 'video') return <div className="athumb vthumb"><video src={host.assetUrl(assetsDir, asset.file) + '#t=0.3'} muted preload="metadata" />{asset.duration ? <em>{asset.duration.toFixed(1)}s</em> : null}</div>;
   return <div className="athumb icon"><Icon name={asset.kind} size={22} />{asset.duration ? <em>{asset.duration.toFixed(1)}s</em> : null}</div>;
 }
 
@@ -165,13 +172,13 @@ function AssetsPanel() {
           <Icon name="upload" size={26} />
           <b>Arraste arquivos para cá</b>
           <span>ou clique para importar</span>
-          <span className="muted small">PNG JPG WEBP SVG GIF · MP4 MOV WEBM · MP3 WAV OGG</span>
+          <span className="muted small">PNG JPG WEBP SVG GIF · MP4 MOV WEBM AVI MKV · MP3 WAV OGG AAC M4A · SRT</span>
         </div>
       ) : (
         <div className="assetgrid" data-testid="asset-grid">
           {list.map((a) => (
             <div key={a.id} className={`asset ${selId === a.id ? 'sel' : ''}`} onClick={() => select({ assetId: a.id })}
-              onDoubleClick={() => a.kind === 'image' && addImageToTimeline(a.id)} data-testid="asset" title={a.kind === 'image' ? 'Clique duplo para colocar na timeline' : a.name}>
+              onDoubleClick={() => (a.kind === 'image' ? addImageToTimeline(a.id) : addMediaToTimeline(a.id))} data-testid="asset" title="Clique duplo para colocar na timeline">
               <AssetThumb asset={a} />
               <span className="aname">{a.name}</span>
             </div>
@@ -188,9 +195,14 @@ function AssetsPanel() {
           </div>
           <Select value={sel.folder} options={[{ value: '', label: 'Sem pasta' }, ...project.assetFolders.map((f) => ({ value: f, label: f }))]} onChange={(v) => updAsset('Mover para pasta', (a) => { a.folder = v; })} />
           <div className="btnrow">
-            {sel.kind === 'image'
-              ? <button className="btn primary small" onClick={() => addImageToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>
-              : <span className="muted small">Vídeo e áudio na timeline chegam na Fase 3 (o arquivo já fica guardado no projeto).</span>}
+            {sel.kind === 'image' && <button className="btn primary small" onClick={() => addImageToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>}
+            {sel.kind === 'video' && <button className="btn primary small" onClick={() => addMediaToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>}
+            {sel.kind === 'audio' && <>
+              <button className="btn primary small" onClick={() => addMediaToTimeline(sel.id, 'music')} data-testid="btn-add-music"><Icon name="audio" size={13} /> Como música</button>
+              <button className="btn small" onClick={() => addMediaToTimeline(sel.id, 'voice')} data-testid="btn-add-voice">Voz</button>
+              <button className="btn small" onClick={() => addMediaToTimeline(sel.id, 'sfx')} data-testid="btn-add-sfx">Efeito</button>
+              <button className="btn small" onClick={() => addMediaToTimeline(sel.id, 'ambient')}>Ambiente</button>
+            </>}
             <button className="btn small danger" onClick={() => requestDeleteAsset(sel.id)}><Icon name="trash" size={13} /> Excluir</button>
           </div>
         </div>

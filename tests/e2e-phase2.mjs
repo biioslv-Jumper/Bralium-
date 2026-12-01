@@ -38,6 +38,7 @@ try {
   const diamonds = page.locator('[data-clip] [data-testid=kf-diamond]');
   ok(await diamonds.count() === 2, '2 losangos no clipe');
   const second = diamonds.nth(1);
+  await second.scrollIntoViewIfNeeded();
   const b = await second.boundingBox();
   await page.mouse.move(b.x + 5, b.y + 5);
   await page.mouse.down();

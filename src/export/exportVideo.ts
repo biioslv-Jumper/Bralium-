@@ -1,8 +1,13 @@
 // Exportação: renderiza cada quadro com o mesmo motor da prévia e envia ao FFmpeg (via host).
+// O áudio é mixado offline (mesma mixagem da prévia) e enviado como WAV para o FFmpeg codificar em AAC.
 import { host } from '../host/host';
+import { encodeWav } from '../audio/wav';
+import { renderMixdown } from '../audio/engine';
 import { makeGetter, preloadAll } from '../engine/assets';
+import { LayerPool } from '../engine/canvas';
+import { createExportVideoSource } from '../engine/media';
 import { renderFrame } from '../engine/render';
-import { totalFrames } from '../model/project';
+import { totalDuration, totalFrames } from '../model/project';
 import type { Project } from '../model/types';
 
 export interface ExportOptions {
@@ -13,13 +18,15 @@ export interface ExportOptions {
   resolution: number;
 }
 
-export interface ExportProgress { frame: number; total: number; percent: number; elapsed: number; eta: number }
+export interface ExportProgress { frame: number; total: number; percent: number; elapsed: number; eta: number; stage?: string }
+
+export interface ExportResult { outPath: string; size: number; frames: number; encoder: string; seconds: number; width: number; height: number; audio: boolean }
 
 export async function exportVideo(
   project: Project, assetsDir: string, opts: ExportOptions,
   onProgress: (p: ExportProgress) => void, isCancelled: () => boolean,
-) {
-  const failed = await preloadAll(project.assets, assetsDir);
+): Promise<ExportResult | null> {
+  const failed = await preloadAll(project.assets.filter((a) => project.scenes.some((s) => s.clips.some((c) => 'assetId' in c && c.assetId === a.id))), assetsDir);
   if (failed.length) throw new Error('Não foi possível carregar: ' + failed.join(', '));
   if (document.fonts?.ready) await document.fonts.ready;
 
@@ -28,28 +35,40 @@ export async function exportVideo(
   const H = Math.round((project.settings.height * k) / 2) * 2;
   const fps = project.settings.fps;
   const total = totalFrames(project);
+  const duration = total / fps;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d', { alpha: false })!;
   const getImage = makeGetter(project.assets, assetsDir);
+  const videos = await createExportVideoSource(project, assetsDir);
+  if (videos.failed.length) { videos.dispose(); throw new Error('Vídeos que não puderam ser abertos: ' + videos.failed.join(', ')); }
+  const pool = new LayerPool();
 
-  const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality });
   const t0 = performance.now();
+  onProgress({ frame: 0, total, percent: 0, elapsed: 0, eta: 0, stage: 'Mixando áudio…' });
+  const mix = await renderMixdown(project, assetsDir, Math.max(duration, totalDuration(project)));
+  const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality });
   try {
+    if (mix) await host.exportAudio(job.jobId, encodeWav(mix));
     for (let f = 0; f < total; f++) {
       if (isCancelled()) { await host.exportCancel(job.jobId); return null; }
-      renderFrame(ctx, project, f / fps, { pixelScale: W / project.settings.width, getImage });
+      const t = f / fps;
+      await videos.prepare(t);
+      renderFrame(ctx, project, t, { pixelScale: W / project.settings.width, getImage, getVideoFrame: videos.getter, pool });
       const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Falha ao codificar quadro'))), 'image/jpeg', 0.95));
       await host.exportFrame(job.jobId, await blob.arrayBuffer());
       const elapsed = (performance.now() - t0) / 1000;
       const done = f + 1;
-      onProgress({ frame: done, total, percent: Math.round((done / total) * 100), elapsed, eta: (elapsed / done) * (total - done) });
+      onProgress({ frame: done, total, percent: Math.round((done / total) * 100), elapsed, eta: (elapsed / done) * (total - done), stage: 'Renderizando' });
     }
-    const r = await host.exportEnd(job.jobId);
-    return { ...r, encoder: job.encoder, seconds: (performance.now() - t0) / 1000, width: W, height: H };
+    onProgress({ frame: total, total, percent: 100, elapsed: (performance.now() - t0) / 1000, eta: 0, stage: 'Finalizando MP4…' });
+    const r = await host.exportEnd(job.jobId) as { outPath: string; size: number; frames: number; audio?: boolean };
+    return { ...r, audio: !!r.audio, encoder: job.encoder, seconds: (performance.now() - t0) / 1000, width: W, height: H };
   } catch (e) {
     try { await host.exportCancel(job.jobId); } catch { /* já encerrado */ }
     throw e;
+  } finally {
+    videos.dispose();
   }
 }

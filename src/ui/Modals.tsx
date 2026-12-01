@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { host } from '../host/host';
-import { exportVideo, ExportProgress } from '../export/exportVideo';
+import { cancelJob, clearFinished, enqueue, loadHistory, useQueue } from '../export/queue';
 import { FORMAT_PRESETS, FPS_OPTIONS } from '../model/defaults';
 import { totalDuration, totalFrames } from '../model/project';
 import { newProject, openPath, restoreRecovery, saveTo, setProjectSettings, stop } from '../store/actions';
@@ -26,6 +26,7 @@ export function Modals() {
   if (!modal) return null;
   switch (modal.kind) {
     case 'export': return <ExportDialog />;
+    case 'queue': return <QueueDialog />;
     case 'open': return <OpenDialog />;
     case 'saveAs': return <SaveAsDialog />;
     case 'new': return <NewDialog />;
@@ -130,29 +131,23 @@ function ExportDialog() {
   const [resolution, setResolution] = useState(1);
   const [name, setName] = useState(project.name);
   const [outPath, setOutPath] = useState<string | undefined>();
-  const [phase, setPhase] = useState<'setup' | 'running' | 'done' | 'error'>('setup');
-  const [prog, setProg] = useState<ExportProgress | null>(null);
-  const [result, setResult] = useState<any>(null);
-  const [error, setError] = useState('');
-  const cancelled = useRef(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [ffmpeg, setFfmpeg] = useState<{ found: boolean; help?: string } | null>(null);
+  const { jobs } = useQueue();
+  const job = jobs.find((j) => j.id === jobId);
   const st = project.settings;
   const preset = FORMAT_PRESETS.find((f) => f.id === st.presetId);
+  useEffect(() => { host.systemInfo().then((i) => setFfmpeg(i.ffmpeg)).catch(() => setFfmpeg(null)); }, []);
+  const phase = !job ? 'setup' : job.status === 'queued' || job.status === 'running' ? 'running' : job.status === 'done' ? 'done' : job.status === 'error' ? 'error' : 'setup';
+  const prog = job?.progress;
+  const result = job?.result;
+  const big = st.width * st.height * resolution * resolution > 3840 * 2160 * 0.99;
 
-  async function start() {
+  function start(background: boolean) {
     stop();
-    cancelled.current = false;
-    setPhase('running');
-    setProg({ frame: 0, total: totalFrames(project), percent: 0, elapsed: 0, eta: 0 });
-    try {
-      const r = await exportVideo(project, assetsDir, { name: name || 'video', outPath, quality, resolution }, setProg, () => cancelled.current);
-      if (!r) { setPhase('setup'); toast('Exportação cancelada.'); return; }
-      setResult(r);
-      setPhase('done');
-      toast('Vídeo exportado: ' + r.outPath, 'success', 6000);
-    } catch (e: any) {
-      setError(e.message || String(e));
-      setPhase('error');
-    }
+    const j = enqueue(project, assetsDir, { name: name || 'video', outPath, quality, resolution });
+    if (background) { toast('Adicionado à fila de exportação.'); close(); return; }
+    setJobId(j.id);
   }
 
   return (
@@ -160,10 +155,11 @@ function ExportDialog() {
       {phase === 'setup' && (
         <>
           <div className="form">
+            {ffmpeg && !ffmpeg.found && <div className="errbox">FFmpeg não encontrado — a exportação não vai funcionar. {ffmpeg.help}</div>}
             <label>Formato do projeto</label>
-            <div className="presetgrid">
+            <div className="presetgrid six">
               {FORMAT_PRESETS.map((f) => (
-                <button key={f.id} className={`presetcard ${st.presetId === f.id ? 'on' : ''}`} onClick={() => setProjectSettings(f.id)}>
+                <button key={f.id} className={`presetcard ${st.presetId === f.id ? 'on' : ''}`} onClick={() => setProjectSettings(f.id)} data-testid={'export-preset-' + f.id}>
                   <span className="ratio" style={{ aspectRatio: `${f.width}/${f.height}` }} />
                   <b>{f.label}</b><em>{f.width}×{f.height}</em>
                 </button>
@@ -175,10 +171,11 @@ function ExportDialog() {
             </div>
             <div className="formrow">
               <label>Qualidade<Select value={quality} options={[{ value: 'alta', label: 'Alta (CRF 18)' }, { value: 'media', label: 'Média (CRF 21)' }, { value: 'rapida', label: 'Rápida (CRF 24)' }]} onChange={setQuality} /></label>
-              <label>Resolução<Select value={resolution} options={[{ value: 1, label: `${st.width}×${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}×${st.height / 2} (rascunho)` }]} onChange={setResolution} /></label>
+              <label>Resolução<Select value={resolution} options={[{ value: 1, label: `${st.width}×${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}×${st.height / 2} (rascunho)` }]} onChange={setResolution} testId="export-resolution" /></label>
             </div>
+            {big && <p className="muted small">4K usa bastante memória e leva mais tempo; o editor continua utilizável enquanto exporta.</p>}
             <p className="muted small">
-              MP4 · H.264 · yuv420p · AAC · faststart — compatível com {preset?.label || 'redes sociais'}. Duração: {totalDuration(project).toFixed(2)}s · {totalFrames(project)} quadros.
+              MP4 · H.264 · yuv420p · AAC 48 kHz · faststart — compatível com {preset?.label || 'redes sociais'}. Duração: {totalDuration(project).toFixed(2)}s · {totalFrames(project)} quadros.
             </p>
             {host.nativeDialogs
               ? <div className="formrow"><button className="btn small" onClick={async () => { const p = await host.pickExportPath(name); if (p) setOutPath(p); }}><Icon name="folder" size={13} /> Escolher local…</button><code className="small">{outPath || 'Pasta padrão: RafaStudio/Exportacoes'}</code></div>
@@ -186,26 +183,27 @@ function ExportDialog() {
           </div>
           <footer>
             <button className="btn" onClick={close}>Cancelar</button>
-            <button className="btn primary" onClick={start} data-testid="export-start"><Icon name="export" size={14} /> Exportar MP4</button>
+            <button className="btn" onClick={() => start(true)} data-testid="export-enqueue"><Icon name="queue" size={14} /> Adicionar à fila</button>
+            <button className="btn primary" onClick={() => start(false)} data-testid="export-start"><Icon name="export" size={14} /> Exportar MP4</button>
           </footer>
         </>
       )}
-      {phase === 'running' && prog && (
+      {phase === 'running' && (
         <div className="exporting">
-          <div className="bigpct" data-testid="export-percent">{prog.percent}%</div>
-          <div className="bar"><div style={{ width: prog.percent + '%' }} /></div>
-          <div className="muted small">Quadro {prog.frame} de {prog.total} · {prog.elapsed.toFixed(1)}s decorridos · ~{Math.ceil(prog.eta)}s restantes</div>
-          <div className="milestones">{[0, 25, 50, 75, 100].map((m) => <span key={m} className={prog.percent >= m ? 'on' : ''}>{m}%</span>)}</div>
-          <footer><button className="btn" onClick={() => { cancelled.current = true; }}>Cancelar exportação</button></footer>
+          <div className="bigpct" data-testid="export-percent">{prog?.percent ?? 0}%</div>
+          <div className="bar"><div style={{ width: (prog?.percent ?? 0) + '%' }} /></div>
+          <div className="muted small">{job?.status === 'queued' ? 'Aguardando na fila…' : prog ? `${prog.stage || ''} · quadro ${prog.frame} de ${prog.total} · ${prog.elapsed.toFixed(1)}s decorridos · ~${Math.ceil(prog.eta)}s restantes` : 'Preparando…'}</div>
+          <div className="milestones">{[0, 25, 50, 75, 100].map((m) => <span key={m} className={(prog?.percent ?? 0) >= m ? 'on' : ''}>{m}%</span>)}</div>
+          <footer><button className="btn" onClick={() => job && cancelJob(job.id)}>Cancelar exportação</button><button className="btn" onClick={close}>Continuar editando</button></footer>
         </div>
       )}
       {phase === 'done' && result && (
         <div className="exportdone" data-testid="export-done">
           <div className="ok"><Icon name="check" size={18} /> Exportação concluída</div>
-          <video className="resultvideo" src={host.assetUrl(result.outPath.replace(/[\\/][^\\/]+$/, ''), result.outPath.split(/[\\/]/).pop())} controls />
+          <video className="resultvideo" src={host.assetUrl(result.outPath.replace(/[\\/][^\\/]+$/, ''), result.outPath.split(/[\\/]/).pop()!)} controls />
           <p>Arquivo salvo em:</p>
           <code className="outpath" data-testid="export-path">{result.outPath}</code>
-          <p className="muted small">{result.width}×{result.height} · {formatBytes(result.size)} · {result.frames} quadros · {result.encoder} · {result.seconds.toFixed(1)}s</p>
+          <p className="muted small">{result.width}×{result.height} · {formatBytes(result.size)} · {result.frames} quadros · {result.encoder} · áudio {result.audio ? 'mixado' : 'silencioso'} · {result.seconds.toFixed(1)}s</p>
           <footer>
             <button className="btn" onClick={async () => { const ok = await host.revealFile(result.outPath); if (!ok) toast('Abra manualmente: ' + result.outPath); }}><Icon name="reveal" size={13} /> Mostrar na pasta</button>
             <button className="btn primary" onClick={close}>Fechar</button>
@@ -215,10 +213,55 @@ function ExportDialog() {
       {phase === 'error' && (
         <div>
           <p className="warn">Falha na exportação:</p>
-          <pre className="errbox">{error}</pre>
-          <footer><button className="btn" onClick={close}>Fechar</button><button className="btn primary" onClick={() => setPhase('setup')}>Tentar de novo</button></footer>
+          <pre className="errbox">{job?.error}</pre>
+          <footer><button className="btn" onClick={close}>Fechar</button><button className="btn primary" onClick={() => setJobId(null)}>Tentar de novo</button></footer>
         </div>
       )}
+    </Shell>
+  );
+}
+
+function QueueDialog() {
+  const { jobs, history } = useQueue();
+  useEffect(() => { loadHistory(); }, []);
+  const statusLabel = { queued: 'Na fila', running: 'Exportando', done: 'Concluído', error: 'Erro', cancelled: 'Cancelado' } as const;
+  return (
+    <Shell title="Fila de exportação" onClose={close} wide testId="queue-dialog">
+      {!jobs.length && <p className="muted">Nenhuma exportação nesta sessão.</p>}
+      <div className="queuelist">
+        {jobs.map((j) => (
+          <div className={`qitem ${j.status}`} key={j.id} data-testid="queue-item">
+            <div className="qhead"><b>{j.name}</b><span className={`qstatus ${j.status}`}>{statusLabel[j.status]}</span></div>
+            {j.status === 'running' && j.progress && <>
+              <div className="bar"><div style={{ width: j.progress.percent + '%' }} /></div>
+              <span className="muted small">{j.progress.percent}% · quadro {j.progress.frame}/{j.progress.total} · ~{Math.ceil(j.progress.eta)}s restantes</span>
+            </>}
+            {j.status === 'error' && <span className="warn">{j.error}</span>}
+            {j.result && <code className="small">{j.result.outPath}</code>}
+            <div className="btnrow">
+              {(j.status === 'queued' || j.status === 'running') && <button className="btn small" onClick={() => cancelJob(j.id)} data-testid="queue-cancel">Cancelar</button>}
+              {j.result && <button className="btn small" onClick={() => host.revealFile(j.result!.outPath)}><Icon name="reveal" size={12} /> Abrir pasta</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <h5 className="subhead">Histórico</h5>
+      <div className="queuelist history" data-testid="export-history">
+        {!history.length && <p className="muted small">Vazio.</p>}
+        {history.slice(0, 30).map((h) => (
+          <div className="hitem" key={h.id + h.finishedAt}>
+            <span className={`qstatus ${h.status}`}>{statusLabel[h.status]}</span>
+            <b>{h.name}</b>
+            <span className="muted small">{h.width}×{h.height} · {h.duration.toFixed(1)}s{h.size ? ' · ' + formatBytes(h.size) : ''} · {new Date(h.finishedAt).toLocaleString()}</span>
+            {h.outPath && h.status === 'done' && <button className="mini" data-tip="Mostrar na pasta" onClick={() => host.revealFile(h.outPath!).catch(() => toast('Arquivo não encontrado.'))}><Icon name="reveal" size={12} /></button>}
+          </div>
+        ))}
+      </div>
+      <footer>
+        <button className="btn" onClick={() => { clearFinished(); }}>Limpar concluídos</button>
+        <button className="btn" onClick={async () => { await host.clearExportHistory(); loadHistory(); }}>Limpar histórico</button>
+        <button className="btn primary" onClick={close}>Fechar</button>
+      </footer>
     </Shell>
   );
 }

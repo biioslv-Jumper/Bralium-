@@ -44,19 +44,15 @@ function begin({ outPath, width, height, fps, totalFrames, quality = 'alta' }) {
   const args = [
     '-hide_banner', '-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', 'pipe:0',
-    // Faixa de áudio silenciosa: algumas redes sociais rejeitam vídeos sem áudio.
-    '-f', 'lavfi', '-t', duration.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo',
-    '-map', '0:v', '-map', '1:a',
+    '-an',
     '-vf', `scale=${w}:${h}:flags=lanczos,format=yuv420p`,
     ...video,
     '-r', String(fps),
-    '-c:a', 'aac', '-b:a', '128k',
-    '-movflags', '+faststart',
     '-f', 'mp4', tmpPath,
   ];
   const proc = spawn(ff.path, args, { stdio: ['pipe', 'ignore', 'pipe'] });
   const id = String(nextId++);
-  const job = { id, proc, outPath, tmpPath, frames: 0, totalFrames, stderr: '', error: null, done: null };
+  const job = { id, proc, outPath, tmpPath, frames: 0, totalFrames, duration, audioPath: null, stderr: '', error: null, done: null, ffPath: ff.path };
   proc.stderr.on('data', (d) => { job.stderr = (job.stderr + d.toString()).slice(-4000); });
   proc.stdin.on('error', (e) => { job.error = job.error || e; });
   job.done = new Promise((resolve) => proc.on('close', (code) => resolve(code)));
@@ -80,6 +76,30 @@ async function frame(id, bytes) {
   return { frames: job.frames };
 }
 
+/** Recebe a mixagem de áudio (WAV) renderizada pela interface. */
+function audio(id, bytes) {
+  const job = getJob(id);
+  const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+  job.audioPath = job.tmpPath + '.wav';
+  fs.writeFileSync(job.audioPath, buf);
+  return { bytes: buf.length };
+}
+
+/** Junta o vídeo com a mixagem (ou com silêncio, pois algumas redes rejeitam vídeo sem áudio). */
+function mux(job) {
+  return new Promise((resolve, reject) => {
+    const finalTmp = job.outPath + '.mux.mp4';
+    const audioIn = job.audioPath ? ['-i', job.audioPath] : ['-f', 'lavfi', '-t', job.duration.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo'];
+    const args = ['-hide_banner', '-y', '-loglevel', 'error', '-i', job.tmpPath, ...audioIn,
+      '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', job.duration.toFixed(3),
+      '-movflags', '+faststart', '-f', 'mp4', finalTmp];
+    const p = spawn(job.ffPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    p.stderr.on('data', (d) => { err += d; });
+    p.on('close', (code) => code === 0 ? resolve(finalTmp) : reject(new Error('Falha ao juntar áudio: ' + err.trim())));
+  });
+}
+
 async function end(id) {
   const job = getJob(id);
   job.proc.stdin.end();
@@ -89,9 +109,15 @@ async function end(id) {
     try { fs.unlinkSync(job.tmpPath); } catch (_) {}
     throw new Error(`FFmpeg terminou com código ${code}: ${job.stderr.trim()}`);
   }
-  fs.renameSync(job.tmpPath, job.outPath);
+  try {
+    const muxed = await mux(job);
+    fs.renameSync(muxed, job.outPath);
+  } finally {
+    try { fs.unlinkSync(job.tmpPath); } catch (_) {}
+    if (job.audioPath) try { fs.unlinkSync(job.audioPath); } catch (_) {}
+  }
   const size = fs.statSync(job.outPath).size;
-  return { outPath: job.outPath, size, frames: job.frames };
+  return { outPath: job.outPath, size, frames: job.frames, audio: !!job.audioPath };
 }
 
 async function cancel(id) {
@@ -102,7 +128,8 @@ async function cancel(id) {
   await job.done;
   jobs.delete(job.id);
   try { fs.unlinkSync(job.tmpPath); } catch (_) {}
+  if (job.audioPath) try { fs.unlinkSync(job.audioPath); } catch (_) {}
   return { cancelled: true };
 }
 
-module.exports = { begin, frame, end, cancel };
+module.exports = { begin, frame, audio, end, cancel };

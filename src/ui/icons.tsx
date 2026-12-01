@@ -50,6 +50,10 @@ const P: Record<string, React.ReactNode> = {
   particles: <><circle cx="6" cy="7" r="1.5" /><circle cx="17" cy="5" r="1" /><circle cx="12" cy="11" r="2" /><circle cx="5" cy="16" r="1" /><circle cx="18" cy="15" r="1.5" /><circle cx="11" cy="19" r="1" /></>,
   effects: <><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" /><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" /></>,
   rotate: <><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>,
+  captions: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 15h4M13 15h4M7 11h10" /></>,
+  mute: <><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m22 9-6 6M16 9l6 6" /></>,
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
+  queue: <><path d="M4 6h16M4 12h10M4 18h7" /><path d="m16 15 3 3 3-3M19 18V10" /></>,
   sparkle: <path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" />,
 };
 

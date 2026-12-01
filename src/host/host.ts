@@ -5,8 +5,16 @@ import type { Project } from '../model/types';
 export interface SystemInfo {
   platform: string; cpu: string; cores: number; ramTotalMB: number; ramFreeMB: number;
   gpu: string | null; vramMB: number | null; gpuSource: string | null;
-  ffmpeg: { found: boolean; path: string | null; version: string | null; hasX264: boolean };
+  ffmpeg: { found: boolean; path: string | null; version: string | null; hasX264: boolean; help?: string };
+  disk?: { freeMB: number; totalMB: number } | null;
   electronGpu?: string | null;
+}
+
+export interface SpeechInfo { duration: number; speech: { start: number; end: number }[]; silences: { start: number; end: number }[] }
+
+export interface ExportHistoryEntry {
+  id: string; name: string; outPath?: string; status: 'done' | 'error' | 'cancelled'; error?: string;
+  width: number; height: number; fps: number; duration: number; size?: number; startedAt: string; finishedAt: string; seconds?: number;
 }
 
 export interface RecoveryData { json: Project; path: string | null; assetsDir: string; writtenAt?: number }
@@ -31,6 +39,15 @@ export interface Host {
   exportFrame(jobId: string, bytes: ArrayBuffer): Promise<unknown>;
   exportEnd(jobId: string): Promise<{ outPath: string; size: number; frames: number }>;
   exportCancel(jobId: string): Promise<unknown>;
+  exportAudio(jobId: string, wav: ArrayBuffer): Promise<unknown>;
+  exportHistory(): Promise<ExportHistoryEntry[]>;
+  addExportHistory(e: ExportHistoryEntry): Promise<ExportHistoryEntry[]>;
+  clearExportHistory(): Promise<unknown>;
+  convertAsset(assetsDir: string, file: string, kind: 'video' | 'audio'): Promise<{ file: string; size: number }>;
+  detectSpeech(assetsDir: string, file: string, opts?: { noiseDb?: number; minSilence?: number }): Promise<SpeechInfo>;
+  audioEnergy(assetsDir: string, file: string, windowSec?: number): Promise<{ windowSec: number; values: number[] }>;
+  ttsVoices(): Promise<{ engine: string | null; voices: { id: string; name: string; lang: string }[]; help?: string }>;
+  ttsSynthesize(o: { assetsDir: string; text: string; voice?: string; rate: number; pitch: number; volume: number }): Promise<{ file: string; size: number; engine: string }>;
   revealFile(path: string): Promise<boolean>;
   systemInfo(): Promise<SystemInfo>;
   setDirty(dirty: boolean): void;
@@ -70,6 +87,15 @@ function electronHost(): Host {
     exportFrame: (jobId, bytes) => n.invoke('export:frame', jobId, new Uint8Array(bytes)),
     exportEnd: (jobId) => svc('exportEnd', jobId),
     exportCancel: (jobId) => svc('exportCancel', jobId),
+    exportAudio: (jobId, wav) => n.invoke('export:audio', jobId, new Uint8Array(wav)),
+    exportHistory: () => svc('exportHistory'),
+    addExportHistory: (e) => svc('addExportHistory', e),
+    clearExportHistory: () => svc('clearExportHistory'),
+    convertAsset: (assetsDir, file, kind) => svc('convertAsset', { assetsDir, file, kind }),
+    detectSpeech: (assetsDir, file, o) => svc('detectSpeech', { assetsDir, file, ...(o || {}) }),
+    audioEnergy: (assetsDir, file, windowSec) => svc('audioEnergy', { assetsDir, file, windowSec }),
+    ttsVoices: () => svc('ttsVoices'),
+    ttsSynthesize: (o) => svc('ttsSynthesize', o),
     revealFile: (p) => n.invoke('shell:reveal', p),
     systemInfo: () => n.invoke('system:info'),
     setDirty: (d) => { n.invoke('app:setDirty', d); },
@@ -109,6 +135,15 @@ function webHost(): Host {
     exportFrame: (jobId, bytes) => raw('exportFrame', { jobId }, bytes),
     exportEnd: (jobId) => call('exportEnd', jobId),
     exportCancel: (jobId) => call('exportCancel', jobId),
+    exportAudio: (jobId, wav) => raw('exportAudio', { jobId }, wav),
+    exportHistory: () => call('exportHistory'),
+    addExportHistory: (e) => call('addExportHistory', e),
+    clearExportHistory: () => call('clearExportHistory'),
+    convertAsset: (assetsDir, file, kind) => call('convertAsset', { assetsDir, file, kind }),
+    detectSpeech: (assetsDir, file, o) => call('detectSpeech', { assetsDir, file, ...(o || {}) }),
+    audioEnergy: (assetsDir, file, windowSec) => call('audioEnergy', { assetsDir, file, windowSec }),
+    ttsVoices: () => call('ttsVoices'),
+    ttsSynthesize: (o) => call('ttsSynthesize', o),
     revealFile: (p) => call('revealFile', p),
     systemInfo: () => call('systemInfo'),
     setDirty: () => {},

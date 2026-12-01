@@ -43,6 +43,20 @@ function detectMacGpu() {
   return null;
 }
 
+function ffmpegHelp() {
+  if (process.platform === 'win32') return 'Rode "npm install" na pasta do Rafa Studio (instala o ffmpeg-static). Alternativa: winget install Gyan.FFmpeg e reinicie o app, ou defina RAFA_FFMPEG com o caminho do ffmpeg.exe.';
+  if (process.platform === 'darwin') return 'Rode "npm install" (ffmpeg-static) ou instale com: brew install ffmpeg.';
+  return 'Rode "npm install" (ffmpeg-static) ou instale com: sudo apt install ffmpeg.';
+}
+
+function diskInfo() {
+  try {
+    const { dirs } = require('./paths');
+    const st = require('fs').statfsSync(dirs().base);
+    return { freeMB: Math.round((st.bavail * st.bsize) / 1048576), totalMB: Math.round((st.blocks * st.bsize) / 1048576) };
+  } catch (_) { return null; }
+}
+
 function systemInfo() {
   const cpus = os.cpus() || [];
   const gpu = detectNvidia() || detectWindowsGpu() || detectMacGpu();
@@ -55,7 +69,8 @@ function systemInfo() {
     gpu: gpu ? gpu.name : null,
     vramMB: gpu ? gpu.vramMB : null,
     gpuSource: gpu ? gpu.source : null,
-    ffmpeg: findFfmpeg(),
+    ffmpeg: { ...findFfmpeg(), help: ffmpegHelp() },
+    disk: diskInfo(),
   };
 }
 

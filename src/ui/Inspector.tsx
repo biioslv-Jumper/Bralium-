@@ -13,6 +13,7 @@ import { seek, select, setProjectSettings, stop } from '../store/actions';
 import { addEffect, alignSelected, cameraPreset, duplicateTrack, FxTarget, moveEffect, removeEffect, resetCamera, resolveOwner, selectKey, setEffectParam, setTransition, updateEffect } from '../store/motion';
 import { commit, useStore } from '../store/store';
 import { ColorField, IconButton, NumberField, Row, Section, Select } from './controls';
+import { AudioSection, SubtitleSection, VideoSection } from './MediaInspector';
 import { Icon } from './icons';
 
 const ANIMS: { value: AnimPreset; label: string }[] = [
@@ -368,6 +369,9 @@ function ClipInspector({ clipId }: { clipId: string }) {
       )}
 
       {clip.type === 'text' && <TextSection clipId={clipId} owner={owner} />}
+      {clip.type === 'video' && <VideoSection clip={clip} upd={upd} lt={lt} inside={inside} />}
+      {clip.type === 'audio' && <AudioSection clip={clip} upd={upd} lt={lt} inside={inside} />}
+      {clip.type === 'subtitle' && <SubtitleSection clip={clip} upd={upd} />}
       {clip.type === 'particles' && <ParticleSection clip={clip} upd={upd} />}
 
       {visual && <EffectsSection target={{ clipId }} owner={owner} />}

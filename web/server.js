@@ -11,10 +11,11 @@ const PORT = Number(process.env.RAFA_PORT || 5177);
 const DIST = path.join(__dirname, '..', 'dist');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif',
-  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.weba': 'audio/webm', '.opus': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.m4v': 'video/mp4' };
 
 const JSON_FNS = new Set(['newWorkspace', 'saveProject', 'openProject', 'listProjects', 'defaultPaths', 'writeRecovery', 'readRecovery',
-  'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'systemInfo']);
+  'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'systemInfo', 'convertAsset', 'detectSpeech', 'audioEnergy', 'ttsVoices', 'ttsSynthesize',
+  'exportHistory', 'addExportHistory', 'clearExportHistory']);
 
 function readBody(req, limit = 2 * 1024 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
@@ -66,6 +67,10 @@ const server = http.createServer(async (req, res) => {
       if (fn === 'importAsset') {
         const bytes = await readBody(req);
         return send(res, 200, { result: service.importAsset({ assetsDir: url.searchParams.get('assetsDir'), name: url.searchParams.get('name'), bytes }) });
+      }
+      if (fn === 'exportAudio') {
+        const bytes = await readBody(req, 2 * 1024 * 1024 * 1024);
+        return send(res, 200, { result: service.exportAudio(url.searchParams.get('jobId'), bytes) });
       }
       if (fn === 'exportFrame') {
         const bytes = await readBody(req, 200 * 1024 * 1024);

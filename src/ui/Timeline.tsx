@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { allKeyTimes, cameraOf, findClip, moveClip, round3, sceneStarts, setSceneDuration, totalDuration, trimClip } from '../model/project';
 import { duplicateTrack, moveKeys, selectKey } from '../store/motion';
+import { Waveform } from './Waveform';
 import type { Clip, Project } from '../model/types';
 import { addTrack, deleteSelection, duplicateSelection, seek, select, splitAtPlayhead, stop } from '../store/actions';
 import { commit, endMerge, getState, setState, toast, useStore } from '../store/store';
@@ -8,6 +9,7 @@ import { IconButton } from './controls';
 import { Icon } from './icons';
 
 const HEADER_W = 168;
+const ICON: Record<string, string> = { text: 'text', particles: 'particles', image: 'image', video: 'video', audio: 'audio', subtitle: 'captions' };
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
 
 function snapTargets(p: Project, excludeId: string, time: number): number[] {
@@ -154,6 +156,9 @@ export function Timeline() {
         <IconButton icon="image" label="Faixa" tip="Nova faixa de imagem" onClick={() => addTrack('image')} />
         <IconButton icon="text" label="Faixa" tip="Nova faixa de texto" onClick={() => addTrack('text')} />
         <IconButton icon="particles" label="Faixa" tip="Nova faixa de partículas" onClick={() => addTrack('particles')} />
+        <IconButton icon="video" label="Faixa" tip="Nova faixa de vídeo" onClick={() => addTrack('video')} />
+        <IconButton icon="captions" label="Faixa" tip="Nova faixa de legendas" onClick={() => addTrack('subtitle')} />
+        <IconButton icon="audio" label="Faixa" tip="Nova faixa de áudio" onClick={() => addTrack('audio')} />
         <span className="sep" />
         <IconButton icon="scissors" tip="Cortar no cursor (Ctrl+B)" onClick={splitAtPlayhead} disabled={!sel} testId="btn-split" />
         <IconButton icon="copy" tip="Duplicar (Ctrl+D)" onClick={duplicateSelection} disabled={!sel} />
@@ -212,7 +217,7 @@ export function Timeline() {
             </div>
           </div>
           {project.tracks.map((tr, ti) => (
-            <div className={`tl-row track ${tr.hidden ? 'hidden' : ''}`} key={tr.id}>
+            <div className={`tl-row track ${tr.hidden || tr.muted ? 'hidden' : ''} ${tr.kind === 'audio' ? 'audiorow' : ''}`} key={tr.id}>
               <TrackHeader trackId={tr.id} index={ti} />
               <div
                 className="tl-lane"
@@ -233,7 +238,8 @@ export function Timeline() {
                       title={`${c.name} — ${c.duration.toFixed(2)}s`}
                     >
                       <div className="edge left" onPointerDown={(e) => onClipDown(e, c, starts[si], 'start')} />
-                      <span className="clipname"><Icon name={c.type === 'text' ? 'text' : c.type === 'particles' ? 'particles' : 'image'} size={12} />{c.type === 'text' ? c.text.split('\n')[0] : c.name}{c.effects?.length ? <em className="fxbadge">fx</em> : null}</span>
+                      {c.type === 'audio' && <Waveform clip={c} width={Math.max(6, c.duration * zoom)} />}
+                      <span className="clipname"><Icon name={ICON[c.type]} size={12} />{c.type === 'text' || c.type === 'subtitle' ? c.text.split('\n')[0] : c.name}{c.effects?.length ? <em className="fxbadge">fx</em> : null}{(c.type === 'audio' || c.type === 'video') && c.muted ? <em className="fxbadge">mudo</em> : null}{c.type === 'video' && c.speed !== 1 ? <em className="fxbadge">{c.speed}×</em> : null}</span>
                       {keys.map((k) => (
                         <span
                           key={k}
@@ -267,14 +273,16 @@ function TrackHeader({ trackId, index }: { trackId: string; index: number }) {
   const selected = useStore((s) => s.selection.trackId === trackId);
   return (
     <div className={`tl-head sticky trackhead ${selected ? 'sel' : ''}`} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,input')) return; select({ trackId }); }} data-testid={'trackhead-' + tr.kind}>
-      <Icon name={tr.kind === 'text' ? 'text' : tr.kind === 'particles' ? 'particles' : 'image'} size={13} />
+      <Icon name={ICON[tr.kind]} size={13} />
       {editing
         ? <input autoFocus defaultValue={tr.name} onBlur={(e) => { upd('Renomear faixa', (t) => { t.name = e.target.value || t.name; }); setEditing(false); }} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
         : <span className="tname" onDoubleClick={() => setEditing(true)} title="Clique duplo para renomear">{tr.name}</span>}
       <div className="tbtns">
         <button className="mini" data-tip="Subir camada" disabled={index === 0} onClick={() => commit('Ordem das faixas', (p) => { const [t] = p.tracks.splice(index, 1); p.tracks.splice(index - 1, 0, t); })}><Icon name="up" size={12} /></button>
         <button className="mini" data-tip="Descer camada" disabled={index === project.tracks.length - 1} onClick={() => commit('Ordem das faixas', (p) => { const [t] = p.tracks.splice(index, 1); p.tracks.splice(index + 1, 0, t); })}><Icon name="down" size={12} /></button>
-        <button className="mini" data-tip={tr.hidden ? 'Mostrar' : 'Ocultar'} onClick={() => upd('Visibilidade', (t) => { t.hidden = !t.hidden; })}><Icon name={tr.hidden ? 'eyeOff' : 'eye'} size={12} /></button>
+        {tr.kind === 'audio'
+          ? <button className="mini" data-tip={tr.muted ? 'Ativar som' : 'Silenciar faixa'} onClick={() => upd('Silenciar faixa', (t) => { t.muted = !t.muted; })} data-testid="track-mute"><Icon name={tr.muted ? 'mute' : 'audio'} size={12} /></button>
+          : <button className="mini" data-tip={tr.hidden ? 'Mostrar' : 'Ocultar'} onClick={() => upd('Visibilidade', (t) => { t.hidden = !t.hidden; })}><Icon name={tr.hidden ? 'eyeOff' : 'eye'} size={12} /></button>}
         <button className="mini" data-tip={tr.locked ? 'Desbloquear' : 'Bloquear'} onClick={() => upd('Bloqueio', (t) => { t.locked = !t.locked; })}><Icon name={tr.locked ? 'lock' : 'unlock'} size={12} /></button>
         <button className="mini" data-tip="Duplicar camada" onClick={() => duplicateTrack(trackId)}><Icon name="copy" size={12} /></button>
         <button className="mini" data-tip={count ? 'Esvazie a faixa para excluí-la' : 'Excluir faixa'} disabled={count > 0} onClick={() => commit('Excluir faixa', (p) => { p.tracks = p.tracks.filter((t) => t.id !== trackId); })}><Icon name="trash" size={12} /></button>

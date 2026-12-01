@@ -51,6 +51,8 @@ export function App() {
   const ready = useStore((s) => s.ready);
   const toasts = useStore((s) => s.toasts);
   const [dragOver, setDragOver] = useState(false);
+  const [timelineH, setTimelineH] = useState(() => { try { return Number(localStorage.getItem('rafa.timelineH')) || 300; } catch { return 300; } });
+  useEffect(() => { try { localStorage.setItem('rafa.timelineH', String(timelineH)); } catch { /* sem armazenamento */ } }, [timelineH]);
   useShortcuts();
 
   useEffect(() => {
@@ -73,6 +75,7 @@ export function App() {
   return (
     <div
       className="app"
+      style={{ gridTemplateRows: `48px minmax(0, 1fr) 5px ${timelineH}px` }}
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragOver(true); } }}
       onDragLeave={(e) => { if (e.currentTarget === e.target || !e.relatedTarget) setDragOver(false); }}
       onDrop={(e) => {
@@ -88,6 +91,14 @@ export function App() {
         <Preview />
         <Inspector />
       </main>
+      <div className="splitter" data-tip="Arraste para redimensionar a timeline" onPointerDown={(e) => {
+        const y0 = e.clientY;
+        const h0 = timelineH;
+        const move = (ev: PointerEvent) => setTimelineH(Math.max(150, Math.min(window.innerHeight - 260, h0 - (ev.clientY - y0))));
+        const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      }} />
       <Timeline />
       <Modals />
       {!ready && <div className="loading">Iniciando Rafa Studio AI…</div>}

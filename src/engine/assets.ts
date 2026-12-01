@@ -8,6 +8,7 @@ const cache = new Map<string, Entry>();
 const listeners = new Set<() => void>();
 
 export function onAssetLoaded(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; }
+export function notifyAssetChange() { listeners.forEach((l) => l()); }
 
 function load(url: string): Entry {
   let e = cache.get(url);

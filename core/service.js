@@ -7,6 +7,8 @@ const crypto = require('crypto');
 const { dirs } = require('./paths');
 const exporter = require('./exporter');
 const { systemInfo } = require('./system');
+const media = require('./media');
+const tts = require('./tts');
 
 const PROJECT_EXT = '.rafa';
 const allowedRoots = new Set();
@@ -166,6 +168,49 @@ function exportBegin(opts) {
   return r;
 }
 
+// ---------- Mídia (Fase 3) ----------
+
+async function convertAsset({ assetsDir, file, kind }) {
+  const src = resolveAsset(assetsDir, file);
+  const out = await media.convert(src, kind);
+  return { file: path.basename(out), size: fs.statSync(out).size };
+}
+
+function detectSpeech({ assetsDir, file, noiseDb, minSilence }) {
+  return media.detectSpeech(resolveAsset(assetsDir, file), { noiseDb, minSilence });
+}
+
+function audioEnergy({ assetsDir, file, windowSec }) {
+  return media.energy(resolveAsset(assetsDir, file), windowSec);
+}
+
+function ttsVoices() { return tts.voices(); }
+
+async function ttsSynthesize({ assetsDir, text, voice, rate, pitch, volume }) {
+  D();
+  if (!isAllowed(assetsDir)) throw new Error('Pasta de assets não autorizada.');
+  const file = crypto.randomBytes(4).toString('hex') + '-narracao.wav';
+  const r = await tts.synthesize({ text, voice, rate, pitch, volume, outPath: path.join(assetsDir, file) });
+  return { file, size: r.size, engine: r.engine };
+}
+
+// ---------- Histórico de exportações ----------
+
+function historyFile() { const d = path.join(D().base, '.history'); fs.mkdirSync(d, { recursive: true }); return path.join(d, 'exports.json'); }
+
+function exportHistory() {
+  try { return JSON.parse(fs.readFileSync(historyFile(), 'utf8')); } catch (_) { return []; }
+}
+
+function addExportHistory(entry) {
+  const list = [entry, ...exportHistory()].slice(0, 200);
+  writeAtomic(historyFile(), JSON.stringify(list, null, 2));
+  if (entry.outPath && fs.existsSync(entry.outPath)) allow(entry.outPath);
+  return list;
+}
+
+function clearExportHistory() { writeAtomic(historyFile(), '[]'); return []; }
+
 /** Caminho de um arquivo qualquer já autorizado (ex.: MP4 exportado) para pré-visualização. */
 function revealTarget(p) {
   if (!isAllowed(p)) throw new Error('Caminho não autorizado.');
@@ -176,6 +221,7 @@ module.exports = {
   newWorkspace, importAsset, resolveAsset, isAllowed, allow,
   saveProject, openProject, listProjects, defaultPaths, assetsDirFor,
   writeRecovery, readRecovery, clearRecovery,
-  exportBegin, exportFrame: exporter.frame, exportEnd: exporter.end, exportCancel: exporter.cancel,
+  exportBegin, exportFrame: exporter.frame, exportAudio: exporter.audio, exportEnd: exporter.end, exportCancel: exporter.cancel,
+  convertAsset, detectSpeech, audioEnergy, ttsVoices, ttsSynthesize, exportHistory, addExportHistory, clearExportHistory,
   systemInfo, revealTarget,
 };

@@ -2,7 +2,7 @@ import type {
   Asset, AudioClip, AudioRole, Camera, Crop, ImageClip, ParticleClip, Project, Scene, SubtitleClip, TextClip, TextStyle, Track, TrackKind, Transform, VideoClip,
 } from './types';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 export const FORMAT_PRESETS = [
   { id: 'tiktok', label: 'TikTok', width: 1080, height: 1920, ratio: '9:16' },
@@ -47,7 +47,8 @@ export function createProject(presetId = 'tiktok', fps = 30): Project {
     name: 'Projeto sem título',
     settings: { presetId: p.id, width: p.width, height: p.height, fps },
     // Ordem das faixas = ordem de camadas: a primeira fica na frente. Faixas de áudio ficam no fim.
-    tracks: [createTrack('text', 1), createTrack('particles', 1), createTrack('image', 1)],
+    tracks: [createTrack('subtitle', 1), createTrack('text', 1), createTrack('particles', 1), createTrack('image', 1), createTrack('video', 1),
+      createTrack('audio', 1, 'voice'), createTrack('audio', 1, 'music'), createTrack('audio', 1, 'sfx'), createTrack('audio', 1, 'ambient')],
     scenes: [createScene(1)],
     assets: [],
     assetFolders: [],
@@ -166,10 +167,10 @@ export function assetKindFromName(name: string): { kind: 'image' | 'video' | 'au
     svg: ['image', 'image/svg+xml'], gif: ['image', 'image/gif'],
     mp4: ['video', 'video/mp4'], mov: ['video', 'video/quicktime'], webm: ['video', 'video/webm'], m4v: ['video', 'video/mp4'],
     avi: ['video', 'video/x-msvideo', true], mkv: ['video', 'video/x-matroska', true],
-    mp3: ['audio', 'audio/mpeg'], wav: ['audio', 'audio/wav'], ogg: ['audio', 'audio/ogg'], aac: ['audio', 'audio/aac'], m4a: ['audio', 'audio/mp4'], flac: ['audio', 'audio/flac'],
+    mp3: ['audio', 'audio/mpeg'], wav: ['audio', 'audio/wav'], ogg: ['audio', 'audio/ogg'], aac: ['audio', 'audio/aac'], m4a: ['audio', 'audio/mp4'], flac: ['audio', 'audio/flac'], weba: ['audio', 'audio/webm'], opus: ['audio', 'audio/ogg'],
   };
   const m = map[ext];
   return m ? { kind: m[0], mime: m[1], needsConversion: m[2] } : null;
 }
 
-export const ACCEPTED_EXTENSIONS = '.png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.mov,.webm,.m4v,.avi,.mkv,.mp3,.wav,.ogg,.aac,.m4a,.flac,.srt';
+export const ACCEPTED_EXTENSIONS = '.png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.mov,.webm,.m4v,.avi,.mkv,.mp3,.wav,.ogg,.aac,.m4a,.flac,.weba,.opus,.srt';

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { createProject } from '../model/defaults';
 import type { Project } from '../model/types';
 
-export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'system';
+export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'audio' | 'captions' | 'system';
 
 export interface Selection {
   clipId: string | null;
@@ -20,6 +20,7 @@ export interface Selection {
 export type Modal =
   | null
   | { kind: 'export' }
+  | { kind: 'queue' }
   | { kind: 'open' }
   | { kind: 'saveAs' }
   | { kind: 'new' }

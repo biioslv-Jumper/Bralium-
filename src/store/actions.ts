@@ -2,6 +2,9 @@
 import { host } from '../host/host';
 import { probeMedia } from '../engine/assets';
 import { deleteSelectedKeys, duplicateSelectedKeys, duplicateTrack } from './motion';
+import { importSrt } from './media';
+import { preloadProjectAudio, startPlayback, stopPlayback } from '../audio/engine';
+import { pauseIdleVideos } from '../engine/media';
 import { assetKindFromName, createImageClip, createProject, createTextClip, createTrack, FORMAT_PRESETS, TEXT_STYLE_PRESETS, uid } from '../model/defaults';
 import {
   addScene, deleteClip, deleteScene, duplicateClip, duplicateScene, findClip, normalizeProject, round3, sceneAt, sceneStarts,
@@ -20,6 +23,7 @@ async function loadIntoEditor(project: Project, path: string | null, assetsDir: 
   });
   resetHistory();
   host.setDirty(dirty);
+  preloadProjectAudio(project, assetsDir).catch(() => {});
 }
 
 export async function newProject(presetId = 'tiktok', fps = 30, name = 'Projeto sem título') {
@@ -117,19 +121,27 @@ export function play() {
   const total = totalDuration(s.project);
   const from = s.time >= total - 1e-3 ? 0 : s.time;
   const t0 = performance.now();
+  let clock: (() => number) | null = null;
   setState({ playing: true, time: from });
+  // O áudio é o relógio mestre quando existe (mantém som e imagem sincronizados).
+  startPlayback(s.project, s.assetsDir, from).then((c) => { if (getState().playing) clock = c.now; }).catch(() => {});
   const step = () => {
     const st = getState();
     if (!st.playing) return;
-    const t = from + (performance.now() - t0) / 1000;
+    const t = clock ? clock() : from + (performance.now() - t0) / 1000;
     const tot = totalDuration(st.project);
-    if (t >= tot) { setState({ time: tot, playing: false }); return; }
+    if (t >= tot) { stop(); setState({ time: tot }); return; }
     setState({ time: t });
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
 }
-export function stop() { cancelAnimationFrame(raf); if (getState().playing) setState({ playing: false }); }
+export function stop() {
+  cancelAnimationFrame(raf);
+  stopPlayback();
+  pauseIdleVideos(true);
+  if (getState().playing) setState({ playing: false });
+}
 export function togglePlay() { getState().playing ? stop() : play(); }
 export function seek(t: number) {
   const s = getState();
@@ -147,16 +159,26 @@ export async function importFiles(files: File[], folder = '') {
   let ok = 0;
   const added: Asset[] = [];
   for (const f of files) {
+    if (/\.srt$/i.test(f.name)) { importSrt(await f.text()); continue; }
     const k = assetKindFromName(f.name);
     if (!k) { toast(`Formato não suportado: ${f.name}`, 'error'); continue; }
     try {
+      const dir = getState().assetsDir;
       const bytes = await f.arrayBuffer();
-      const r = await host.importAsset(getState().assetsDir, f.name, bytes);
-      const meta = await probeMedia(host.assetUrl(getState().assetsDir, r.file), k.kind);
-      added.push({ id: uid('ast_'), name: f.name, file: r.file, kind: k.kind, mime: k.mime, size: r.size, folder, ...meta });
+      let r = await host.importAsset(dir, f.name, bytes);
+      let meta = k.needsConversion ? {} : await probeMedia(host.assetUrl(dir, r.file), k.kind);
+      // Formatos/codecs que o editor não reproduz (AVI, MKV, HEVC…) são convertidos com o FFmpeg.
+      const unreadable = k.kind !== 'image' && !(meta as { duration?: number }).duration;
+      if (k.needsConversion || unreadable) {
+        toast(`Convertendo ${f.name} com FFmpeg…`);
+        r = await host.convertAsset(dir, r.file, k.kind === 'video' ? 'video' : 'audio');
+        meta = await probeMedia(host.assetUrl(dir, r.file), k.kind);
+        if (!(meta as { duration?: number }).duration) throw new Error('arquivo não pôde ser lido mesmo após conversão');
+      }
+      added.push({ id: uid('ast_'), name: f.name, file: r.file, kind: k.kind, mime: k.needsConversion || unreadable ? (k.kind === 'video' ? 'video/mp4' : 'audio/wav') : k.mime, size: r.size, folder, source: 'import', ...meta });
       ok++;
     } catch (e: any) {
-      toast(`Falha ao importar ${f.name}: ${e.message}`, 'error', 6000);
+      toast(`Falha ao importar ${f.name}: ${e.message}`, 'error', 7000);
     }
   }
   if (added.length) {
@@ -211,7 +233,10 @@ export function addText(presetId = 'titulo', text = 'Seu texto aqui') {
 }
 
 export function addTrack(kind: TrackKind) {
-  commit('Nova faixa', (p) => { p.tracks.unshift(createTrack(kind, p.tracks.filter((x) => x.kind === kind).length + 1)); });
+  commit('Nova faixa', (p) => {
+    const t = createTrack(kind, p.tracks.filter((x) => x.kind === kind).length + 1);
+    if (kind === 'audio') p.tracks.push(t); else p.tracks.unshift(t);
+  });
 }
 
 // ---------- Seleção e edição ----------

@@ -9,10 +9,11 @@ const service = require('../core/service');
 const DIST = path.join(__dirname, '..', 'dist');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif',
-  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.weba': 'audio/webm', '.opus': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.m4v': 'video/mp4' };
 
 const SERVICE_FNS = new Set(['newWorkspace', 'importAsset', 'saveProject', 'openProject', 'listProjects', 'defaultPaths', 'writeRecovery',
-  'readRecovery', 'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel']);
+  'readRecovery', 'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'convertAsset', 'detectSpeech', 'audioEnergy', 'ttsVoices', 'ttsSynthesize',
+  'exportHistory', 'addExportHistory', 'clearExportHistory']);
 
 // Necessário antes de app.ready: a interface e os assets ficam na mesma origem (canvas não fica "contaminado").
 protocol.registerSchemesAsPrivileged([{ scheme: 'rafa', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -79,6 +80,7 @@ function registerIpc() {
     return service[fn](arg);
   });
   ipcMain.handle('export:frame', (_e, jobId, bytes) => service.exportFrame(jobId, Buffer.from(bytes)));
+  ipcMain.handle('export:audio', (_e, jobId, bytes) => service.exportAudio(jobId, Buffer.from(bytes)));
   ipcMain.handle('dialog:saveProject', async (_e, name) => {
     const d = service.defaultPaths();
     const r = await dialog.showSaveDialog(win, { title: 'Salvar projeto', defaultPath: path.join(d.projects, (name || 'Projeto') + '.rafa'), filters: [{ name: 'Projeto Rafa Studio', extensions: ['rafa'] }] });
