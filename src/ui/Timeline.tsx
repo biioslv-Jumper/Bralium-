@@ -9,7 +9,14 @@ import { commit, endMerge, getState, setState, toast, useStore } from '../store/
 import { IconButton } from './controls';
 import { Icon } from './icons';
 
-const HEADER_W = 168;
+const HEADER_DESKTOP = 168;
+const HEADER_MOBILE = 92;
+export function useCompact() {
+  const q = '(max-width: 820px), (pointer: coarse) and (max-height: 520px)';
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => { const mq = window.matchMedia(q); const on = () => setM(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
+  return m;
+}
 const ICON: Record<string, string> = { text: 'text', particles: 'particles', image: 'image', video: 'video', audio: 'audio', subtitle: 'captions' };
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
 
@@ -29,6 +36,8 @@ function snap(v: number, targets: number[], pxPerSec: number) {
 }
 
 export function Timeline() {
+  const compact = useCompact();
+  const HEADER_W = compact ? HEADER_MOBILE : HEADER_DESKTOP;
   const project = useStore((s) => s.project);
   const time = useStore((s) => s.time);
   const zoom = useStore((s) => s.zoom);
@@ -43,6 +52,20 @@ export function Timeline() {
   const step = STEPS.find((s) => s * zoom >= 70) || 60;
   const ticks: number[] = [];
   for (let t = 0; t <= total + step * 3; t += step) ticks.push(round3(t));
+
+  // Pinça com dois dedos = zoom (celular/tablet).
+  useEffect(() => {
+    const el = scrollRef.current!;
+    let d0 = 0, z0 = 0;
+    const dist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const start = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e); z0 = getState().zoom; } };
+    const move = (e: TouchEvent) => { if (e.touches.length === 2 && d0) { e.preventDefault(); setState({ zoom: Math.min(400, Math.max(10, z0 * (dist(e) / d0))) }); } };
+    const end = () => { d0 = 0; };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); };
+  }, []);
 
   // Ctrl + roda do mouse = zoom.
   useEffect(() => {
@@ -173,7 +196,7 @@ export function Timeline() {
       <div className="tl-scroll" ref={scrollRef} data-testid="timeline">
         <div className="tl-inner" style={{ width: contentW + HEADER_W }}>
           <div className="tl-row tl-ruler">
-            <div className="tl-head sticky">Tempo</div>
+            <div className="tl-head sticky" style={{ width: HEADER_W }}>Tempo</div>
             <div className="tl-lane" onPointerDown={onRulerDown} data-testid="ruler">
               {project.markers.map((m) => (
                 <span key={m.id} className="marker" style={{ left: m.t * zoom }} data-testid="marker" title={`${m.label} — ${m.t.toFixed(2)}s (duplo clique remove)`}
@@ -187,7 +210,7 @@ export function Timeline() {
             </div>
           </div>
           <div className="tl-row tl-scenes">
-            <div className="tl-head sticky"><Icon name="scenes" size={14} /> Cenas</div>
+            <div className="tl-head sticky" style={{ width: HEADER_W }}><Icon name="scenes" size={14} /> Cenas</div>
             <div className="tl-lane">
               {project.scenes.map((s, i) => (
                 <div
@@ -203,7 +226,7 @@ export function Timeline() {
             </div>
           </div>
           <div className="tl-row tl-camera">
-            <div className="tl-head sticky"><Icon name="camera" size={14} /> Câmera</div>
+            <div className="tl-head sticky" style={{ width: HEADER_W }}><Icon name="camera" size={14} /> Câmera</div>
             <div className="tl-lane">
               {project.scenes.map((s, i) => {
                 const cam = cameraOf(s);
@@ -225,7 +248,7 @@ export function Timeline() {
           </div>
           {project.tracks.map((tr, ti) => (
             <div className={`tl-row track ${tr.hidden || tr.muted ? 'hidden' : ''} ${tr.kind === 'audio' ? 'audiorow' : ''}`} key={tr.id}>
-              <TrackHeader trackId={tr.id} index={ti} />
+              <TrackHeader trackId={tr.id} index={ti} width={HEADER_W} />
               <div
                 className="tl-lane"
                 data-track={tr.id}
@@ -273,7 +296,7 @@ export function Timeline() {
   );
 }
 
-function TrackHeader({ trackId, index }: { trackId: string; index: number }) {
+function TrackHeader({ trackId, index, width }: { trackId: string; index: number; width: number }) {
   const project = useStore((s) => s.project);
   const tr = project.tracks.find((t) => t.id === trackId)!;
   const [editing, setEditing] = useState(false);
@@ -281,7 +304,7 @@ function TrackHeader({ trackId, index }: { trackId: string; index: number }) {
   const upd = (label: string, fn: (t: typeof tr) => void) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)!));
   const selected = useStore((s) => s.selection.trackId === trackId);
   return (
-    <div className={`tl-head sticky trackhead ${selected ? 'sel' : ''}`} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,input')) return; select({ trackId }); }} data-testid={'trackhead-' + tr.kind}>
+    <div style={{ width }} className={`tl-head sticky trackhead ${selected ? 'sel' : ''}`} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,input')) return; select({ trackId }); }} data-testid={'trackhead-' + tr.kind}>
       <Icon name={ICON[tr.kind]} size={13} />
       {editing
         ? <input autoFocus defaultValue={tr.name} onBlur={(e) => { upd('Renomear faixa', (t) => { t.name = e.target.value || t.name; }); setEditing(false); }} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />

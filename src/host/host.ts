@@ -1,6 +1,7 @@
 // Camada de "host": separa a interface (React) do sistema local.
 // Electron usa IPC; o modo navegador usa o servidor local (web/server.js). Ambos chamam core/service.js.
 import type { Project } from '../model/types';
+import { browserHost } from './browserHost';
 
 export interface SystemInfo {
   platform: string; cpu: string; cores: number; ramTotalMB: number; ramFreeMB: number;
@@ -34,7 +35,7 @@ export interface PluginInfo {
 export interface RecoveryData { json: Project; path: string | null; assetsDir: string; writtenAt?: number }
 
 export interface Host {
-  kind: 'electron' | 'web';
+  kind: 'electron' | 'web' | 'browser';
   nativeDialogs: boolean;
   newWorkspace(): Promise<{ assetsDir: string }>;
   importAsset(assetsDir: string, name: string, bytes: ArrayBuffer): Promise<{ file: string; size: number }>;
@@ -209,5 +210,9 @@ function webHost(): Host {
   };
 }
 
-export const host: Host = typeof window !== 'undefined' && window.rafaNative ? electronHost() : webHost();
+declare const __RAFA_TARGET__: string;
+
+/** Electron (desktop) → IPC; modo navegador local → servidor 127.0.0.1; build "browser" (celular/Vercel) → tudo no aparelho. */
+export const host: Host = typeof window !== 'undefined' && window.rafaNative ? electronHost()
+  : (typeof __RAFA_TARGET__ !== 'undefined' && __RAFA_TARGET__ === 'browser') ? browserHost() : webHost();
 export { joinPath };

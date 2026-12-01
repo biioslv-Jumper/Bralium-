@@ -137,6 +137,7 @@ try {
 
   console.log('6. Legendas automáticas com STT');
   await page.getByTestId('btn-settings').click();
+  await page.getByTestId('settings-tab-ai').click();
   await page.getByTestId('prov-custom').locator('.provhead').click();
   await page.getByTestId('prov-custom-baseUrl').fill('http://127.0.0.1:5297/v1');
   await page.getByTestId('prov-custom-save').click();

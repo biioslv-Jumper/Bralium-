@@ -173,7 +173,7 @@ function ExportDialog() {
       {phase === 'setup' && (
         <>
           <div className="form">
-            {ffmpeg && !ffmpeg.found && <div className="errbox">FFmpeg não encontrado — a exportação não vai funcionar. {ffmpeg.help}</div>}
+            {ffmpeg && !ffmpeg.found && <div className="errbox">{host.kind === 'browser' ? 'Exportação indisponível neste navegador.' : 'FFmpeg não encontrado — a exportação não vai funcionar.'} {ffmpeg.help}</div>}
             <label>Formato do projeto</label>
             <div className="presetgrid six">
               {FORMAT_PRESETS.map((f) => (
@@ -200,6 +200,7 @@ function ExportDialog() {
             </p>
             {host.nativeDialogs
               ? <div className="formrow"><button className="btn small" onClick={async () => { const p = await host.pickExportPath(name); if (p) setOutPath(p); }}><Icon name="folder" size={13} /> Escolher local…</button><code className="small">{outPath || 'Pasta padrão: RafaStudio/Exportacoes'}</code></div>
+              : host.kind === 'browser' ? <p className="muted small">O vídeo é gerado no próprio aparelho; no fim você baixa ou compartilha (salvar na galeria, WhatsApp, TikTok…).</p>
               : <p className="muted small">Destino: pasta <code>RafaStudio/Exportacoes</code> na sua pasta pessoal.</p>}
           </div>
           <footer>
@@ -226,7 +227,7 @@ function ExportDialog() {
           <code className="outpath" data-testid="export-path">{result.outPath}</code>
           <p className="muted small">{result.width}×{result.height} · {formatBytes(result.size)} · {result.frames} quadros · {result.encoder} · áudio {result.audio ? 'mixado' : 'silencioso'} · {result.seconds.toFixed(1)}s</p>
           <footer>
-            <button className="btn" onClick={async () => { const ok = await host.revealFile(result.outPath); if (!ok) toast('Abra manualmente: ' + result.outPath); }}><Icon name="reveal" size={13} /> Mostrar na pasta</button>
+            <button className="btn" onClick={async () => { const ok = await host.revealFile(result.outPath); if (!ok) toast('Abra manualmente: ' + result.outPath); }}><Icon name="reveal" size={13} /> {host.kind === 'browser' ? 'Baixar / compartilhar' : 'Mostrar na pasta'}</button>
             <button className="btn primary" onClick={close}>Fechar</button>
           </footer>
         </div>

@@ -60,6 +60,7 @@ const P: Record<string, React.ReactNode> = {
   bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
   bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></>,
   marker: <path d="M6 3h12v13l-6 5-6-5z" />,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   sparkle: <path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" />,
 };
 

@@ -81,7 +81,9 @@ export function Preview() {
     const dpr = Math.min(pf.dprCap, window.devicePixelRatio || 1);
     let q = quality === 'auto' ? (playing ? pf.playingScale : 1) : QUALITY_SCALE[quality];
     q = Math.min(q, pf.previewCap);
-    const pw = Math.max(16, Math.round(box.w * dpr * q)), ph = Math.max(16, Math.round(box.h * dpr * q));
+    // Piso de nitidez: nunca abaixo de ~1,25 px de canvas por px de tela (prévias pequenas, como no celular, ficavam borradas).
+    const floor = box.w < 520 ? Math.min(1.25, window.devicePixelRatio || 1) : 0;
+    const pw = Math.max(16, Math.round(box.w * Math.max(dpr * q, floor))), ph = Math.max(16, Math.round(box.h * Math.max(dpr * q, floor)));
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const ctx = cv.getContext('2d')!;
     const k = pw / W;
@@ -180,7 +182,11 @@ export function Preview() {
     // 1) Alças do item selecionado.
     const selItem = drawn.find((d) => d.clipId === st.selection.clipId);
     if (selItem) {
-      const h = handlesOf(selItem, u).find((hh) => Math.hypot(hh.x - pt.x, hh.y - pt.y) <= 9 * u);
+      // Dedo: alças com área maior, mas tocar DENTRO do elemento move (exceto bem em cima da alça).
+      const touch = e.pointerType === 'touch';
+      const inside = touch && hitTest([selItem], pt.x, pt.y) === selItem.clipId;
+      const hit = (touch ? (inside ? 8 : 22) : 9) * u;
+      const h = handlesOf(selItem, u).map((hh) => ({ hh, d: Math.hypot(hh.x - pt.x, hh.y - pt.y) })).filter((x) => x.d <= hit).sort((a, b) => a.d - b.d)[0]?.hh;
       if (h) return startTransform(e, selItem, h, pt);
     }
     // 2) Clique em um elemento.

@@ -56,7 +56,15 @@ export function Sidebar() {
           </button>
         ))}
       </nav>
-      <div className="panel">
+      <div className="panel"><PanelContent panel={panel} studio={studio} /></div>
+    </div>
+  );
+}
+
+/** Conteúdo de um painel (reutilizado no desktop e nas gavetas do celular). */
+export function PanelContent({ panel, studio = false }: { panel: PanelId; studio?: boolean }) {
+  return (
+    <>
         {panel === 'scenes' && <ScenesPanel />}
         {panel === 'assets' && <AssetsPanel />}
         {panel === 'text' && <TextPanel />}
@@ -72,8 +80,7 @@ export function Sidebar() {
         {panel === 'autoedit' && <AutoEditPanel />}
         {panel === 'templates' && <TemplatesPanel />}
         {panel === 'system' && <SystemPanel />}
-      </div>
-    </div>
+    </>
   );
 }
 

@@ -1,11 +1,13 @@
 // Compila a interface (React + TypeScript) para dist/ usando esbuild.
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync } from 'fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = join(root, 'dist');
+// --target=browser → versão que roda 100% no navegador (celular / Vercel), em dist-web/.
+const target = process.argv.includes('--target=browser') ? 'browser' : 'app';
+const out = join(root, target === 'browser' ? 'dist-web' : 'dist');
 mkdirSync(out, { recursive: true });
 
 const t0 = Date.now();
@@ -14,13 +16,36 @@ await build({
   bundle: true,
   outfile: join(out, 'app.js'),
   format: 'iife',
-  target: ['chrome120'],
   jsx: 'automatic',
-  minify: process.argv.includes('--minify'),
-  sourcemap: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  minify: process.argv.includes('--minify') || target === 'browser',
+  sourcemap: target !== 'browser',
+  target: target === 'browser' ? ['chrome110', 'safari16'] : ['chrome120'],
+  define: { 'process.env.NODE_ENV': '"production"', __RAFA_TARGET__: JSON.stringify(target) },
+  loader: { '.json': 'json' },
   logLevel: 'warning',
 });
-copyFileSync(join(root, 'src/index.html'), join(out, 'index.html'));
 copyFileSync(join(root, 'src/styles.css'), join(out, 'styles.css'));
-console.log(`Interface compilada em dist/ (${Date.now() - t0} ms)`);
+if (target === 'browser') {
+  // CSP do navegador: sem rafa://, com blob: (mídia local) e https: (APIs de IA escolhidas pelo usuário).
+  const html = readFileSync(join(root, 'src/index.html'), 'utf8')
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data: https:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' blob: data: https:; worker-src 'self'; manifest-src 'self'" />`)
+    .replace('<meta name="viewport" content="width=device-width, initial-scale=1" />', `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0d0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rafa Studio" />
+  <meta name="description" content="Crie vídeos animados para TikTok, Shorts e Reels direto no celular." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />`)
+    .replace('<link rel="icon" href="data:," />', '<link rel="icon" href="icon.svg" type="image/svg+xml" />')
+;
+  writeFileSync(join(out, 'index.html'), html);
+  for (const f of readdirSync(join(root, 'web-static'))) copyFileSync(join(root, 'web-static', f), join(out, f));
+  // versão do cache do service worker = hash do bundle (atualiza o app instalado a cada deploy)
+  const sw = readFileSync(join(out, 'sw.js'), 'utf8').replace('__BUILD__', String(Date.now()));
+  writeFileSync(join(out, 'sw.js'), sw);
+} else {
+  copyFileSync(join(root, 'src/index.html'), join(out, 'index.html'));
+}
+console.log(`Interface compilada em ${target === 'browser' ? 'dist-web' : 'dist'}/ (${Date.now() - t0} ms)`);

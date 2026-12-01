@@ -418,3 +418,74 @@ label.btn { cursor: pointer; }
 .marker em { font-style: normal; }
 .marker::after { content: ''; position: absolute; left: 5px; top: 12px; width: 1px; height: 400px; background: rgba(255,79,216,.35); pointer-events: none; }
 .asset[draggable] { cursor: grab; }
+
+/* ---------- Mobile (celular / tablet estreito) ---------- */
+.mobile { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 52px minmax(0, 1fr) 34vh 60px; background: var(--bg0); padding-bottom: env(safe-area-inset-bottom); }
+.m-top { display: flex; align-items: center; gap: 4px; padding: 0 8px; padding-top: env(safe-area-inset-top); background: var(--bg1); border-bottom: 1px solid var(--line); }
+.m-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.m-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.m-title span { font-size: 10.5px; color: var(--tx3); } .m-title span.dirty { color: var(--txt); }
+.m-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; border-radius: 10px; color: var(--tx); }
+.m-icon:disabled { opacity: .3; }
+.m-icon:active { background: var(--bg3); }
+.m-export { height: 34px; padding: 0 12px; }
+.m-preview { min-height: 0; min-width: 0; display: flex; overflow: hidden; }
+.mobile > * { min-width: 0; }
+.m-preview .transport { min-width: 0; } .m-preview .transport input[type=range] { min-width: 0; flex: 1; width: auto; }
+.m-preview > .preview { flex: 1; }
+.m-preview .transport { gap: 4px; padding: 0 6px; height: 48px; }
+.m-preview .transport .select, .m-preview .rendertime, .m-preview .timecode em, .m-preview .transport .ibtn[aria-label="Guias de área segura"] { display: none; }
+.m-preview .timecode { font-size: 11px; }
+.m-preview .stage { touch-action: none; }
+.m-timeline { min-height: 0; min-width: 0; display: flex; overflow: hidden; }
+.m-timeline > .timeline { flex: 1; border-top: 1px solid var(--line); }
+.mobile .tl-toolbar { overflow-x: auto; scrollbar-width: none; }
+.mobile .tl-toolbar .ibtn.withlabel, .mobile .tl-title, .mobile .zoomslider { display: none; }
+.mobile .tl-head { font-size: 10px; padding: 0 5px; }
+.mobile .trackhead .tbtns { display: none !important; }
+.mobile .clip, .mobile .kf, .mobile .edge, .mobile .tl-ruler .tl-lane, .mobile .cam-block, .mobile .scene-block .edge { touch-action: none; }
+.mobile .clip .edge { width: 14px; }
+.mobile .kf { width: 14px; height: 14px; bottom: 2px; }
+.m-tabs { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--bg1); border-top: 1px solid var(--line); }
+.m-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--tx3); font-size: 10.5px; }
+.m-tabs button.on { color: var(--acc2); }
+.m-fab { position: fixed; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 20; height: 42px; padding: 0 16px; border-radius: 21px; border: 0; background: var(--acc); color: #fff; font-weight: 600; display: flex; gap: 6px; align-items: center; box-shadow: 0 8px 24px rgba(124,92,255,.45); }
+.m-sheet-back { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; animation: fadein .15s; }
+.m-sheet { width: 100%; height: 66vh; background: var(--bg1); border-radius: 16px 16px 0 0; border-top: 1px solid var(--line2); display: flex; flex-direction: column; animation: sheetin .22s cubic-bezier(.2,.9,.3,1); padding-bottom: env(safe-area-inset-bottom); }
+.m-sheet.ai { height: 78vh; }
+@keyframes sheetin { from { transform: translateY(40%); opacity: .3; } }
+.m-sheet-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 6px 16px; border-bottom: 1px solid var(--line); position: relative; }
+.m-sheet-head b { flex: 1; font-size: 15px; }
+.grip { position: absolute; top: 4px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line2); }
+.m-sheet-body { flex: 1; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.m-sheet-body > .panel, .m-sheet-body .inspector { flex: 1; overflow: visible; border: 0; }
+.m-sheet-body .inspector .panelhead { display: none; }
+.m-sheet-body .panel .panelhead { position: sticky; top: 0; background: var(--bg1); z-index: 2; }
+.m-ai { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.m-seg { margin: 8px 12px; } .m-seg button { flex: 1; padding: 8px; font-size: 13px; }
+.m-ai .chatview { min-height: 0; }
+.m-more { padding: 12px; }
+.m-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.m-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); font-size: 11px; color: var(--tx); }
+.mobile .modal { width: 100vw; max-width: 100vw; max-height: 92vh; border-radius: 16px 16px 0 0; align-self: flex-end; }
+.mobile .modal-back { place-items: end center; }
+.mobile .modal.settings { height: 92vh; }
+.mobile .settingsbody { grid-template-columns: 1fr; }
+.mobile .settingsnav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 6px; }
+.mobile .settingsnav button { white-space: nowrap; }
+.mobile .presetgrid, .mobile .presetgrid.six { grid-template-columns: repeat(3, 1fr); }
+.mobile .formrow { flex-wrap: wrap; }
+.mobile .toasts { top: calc(58px + env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; pointer-events: none; }
+.mobile .toasts .toast:not(:last-child) { display: none; }
+.mobile .toast { max-width: none; padding: 8px 12px; font-size: 13px; }
+.mobile .row { grid-template-columns: 96px 1fr; }
+.mobile .text, .mobile .textarea, .mobile .select, .mobile .numfield input, .mobile .chatinput .text { font-size: 16px; } /* evita o zoom automático do iPhone ao focar */
+.mobile .numfield { height: 34px; } .mobile .select { height: 36px; }
+.mobile .btn { min-height: 36px; } .mobile .btn.small { min-height: 32px; }
+.mobile [data-tip]:hover::after { display: none; }
+.mobile .assetgrid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mobile { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr) 56px; }
+  .m-top { grid-column: 1 / -1; } .m-preview { grid-row: 2; } .m-timeline { grid-row: 2; } .m-tabs { grid-column: 1 / -1; }
+}
+.mobile .modal video { max-height: 42vh; width: 100%; object-fit: contain; }

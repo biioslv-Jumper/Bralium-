@@ -65,6 +65,14 @@ export async function exportVideo(
       const t = f / fps;
       await videos.prepare(t);
       renderFrame(ctx, project, t, { pixelScale: W / project.settings.width, getImage, getVideoFrame: videos.getter, pool });
+      const direct = (host as unknown as { exportCanvasFrame?: (id: string, c: HTMLCanvasElement, i: number) => Promise<void> }).exportCanvasFrame;
+      if (direct) {
+        // Navegador/celular: o quadro vai direto do canvas para o codificador de vídeo do aparelho.
+        await direct.call(host, job.jobId, canvas, f);
+        const elapsed = (performance.now() - t0) / 1000;
+        onProgress({ frame: f + 1, total, percent: Math.round(((f + 1) / total) * 100), elapsed, eta: (elapsed / (f + 1)) * (total - f - 1), stage: 'Renderizando' });
+        continue;
+      }
       const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Falha ao codificar quadro'))), 'image/jpeg', 0.95));
       const bytes = await blob.arrayBuffer();
       while (inFlight >= maxInFlight) await sending;
@@ -78,7 +86,7 @@ export async function exportVideo(
     await sending;
     onProgress({ frame: total, total, percent: 100, elapsed: (performance.now() - t0) / 1000, eta: 0, stage: 'Finalizando MP4…' });
     const r = await host.exportEnd(job.jobId) as { outPath: string; size: number; frames: number; audio?: boolean };
-    return { ...r, audio: !!r.audio, encoder: job.encoder, seconds: (performance.now() - t0) / 1000, width: W, height: H };
+    return { ...r, frames: r.frames || total, audio: !!r.audio || !!mix, encoder: job.encoder, seconds: (performance.now() - t0) / 1000, width: W, height: H };
   } catch (e) {
     try { await host.exportCancel(job.jobId); } catch { /* já encerrado */ }
     throw e;

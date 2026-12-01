@@ -22,6 +22,8 @@ import { Preview } from './Preview';
 import { Sidebar } from './Sidebar';
 import { Timeline } from './Timeline';
 import { TopBar } from './TopBar';
+import { MobileShell } from './MobileShell';
+import { useCompact } from './Timeline';
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement;
@@ -140,6 +142,8 @@ export function App() {
     window.addEventListener('pointerup', up);
   };
 
+  const mobile = useCompact();
+  if (mobile) return <MobileShell />;
   const studio = layout === 'studio';
   const rows = studio ? `48px minmax(0, 1fr) 5px ${timelineH}px 5px ${chatH}px` : `48px minmax(0, 1fr) 5px ${timelineH}px`;
 
