@@ -11,6 +11,7 @@ const media = require('./media');
 const tts = require('./tts');
 const ai = require('./ai');
 const settings = require('./settings');
+const library = require('./library');
 
 const PROJECT_EXT = '.rafa';
 const allowedRoots = new Set();
@@ -222,6 +223,13 @@ function aiImage(o) { D(); return ai.image({ ...o, isAllowed }); }
 function aiTts(o) { D(); return ai.tts({ ...o, isAllowed }); }
 function aiTranscribe({ provider, assetsDir, file, language }) { return ai.transcribe({ provider, filePath: resolveAsset(assetsDir, file), language }); }
 
+// ---------- Biblioteca (Fases 7 e 9) ----------
+
+function libraryList({ kind }) { D(); return library.list(kind); }
+function librarySave({ kind, item, assets, assetsDir }) { D(); return library.save(kind, { item, assets, assetsDir, isAllowed }); }
+function libraryLoad({ kind, id, assetsDir }) { D(); return library.load(kind, { id, assetsDir, isAllowed }); }
+function libraryRemove({ kind, id }) { D(); return library.remove(kind, id); }
+
 /** Caminho de um arquivo qualquer já autorizado (ex.: MP4 exportado) para pré-visualização. */
 function revealTarget(p) {
   if (!isAllowed(p)) throw new Error('Caminho não autorizado.');
@@ -234,5 +242,6 @@ module.exports = {
   writeRecovery, readRecovery, clearRecovery,
   exportBegin, exportFrame: exporter.frame, exportAudio: exporter.audio, exportEnd: exporter.end, exportCancel: exporter.cancel,
   convertAsset, detectSpeech, audioEnergy, ttsVoices, ttsSynthesize, exportHistory, addExportHistory, clearExportHistory,
+  libraryList, librarySave, libraryLoad, libraryRemove,
   systemInfo, revealTarget, getSettings, updateSettings, aiChat, aiImage, aiTts, aiTranscribe, setSecretCodec: settings.setSecretCodec,
 };

@@ -8,6 +8,7 @@ import { cameraOf, findClip, totalDuration, totalFrames } from '../model/project
 import { seek, select, stepFrames, stop, togglePlay } from '../store/actions';
 import { commit, endMerge, getState, setState, useStore } from '../store/store';
 import { formatTime, IconButton, Select } from './controls';
+import { Icon } from './icons';
 
 type Handle = { kind: 'scale' | 'sx' | 'sy' | 'rotate'; x: number; y: number };
 type Guide = { axis: 'x' | 'y'; pos: number };
@@ -45,6 +46,7 @@ export function Preview() {
   const selectedId = useStore((s) => s.selection.clipId);
   const cameraSel = useStore((s) => s.selection.cameraSceneId);
   const quality = useStore((s) => s.previewQuality);
+  const refOverlay = useStore((s) => s.refOverlay);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -88,7 +90,7 @@ export function Preview() {
     setDrawn(items);
     setRenderMs(performance.now() - t0);
     drawOverlay(items);
-  }, [project, time, assetsDir, box, tick, selectedId, playing, guides, W, snapGuides, quality]);
+  }, [project, time, assetsDir, box, tick, selectedId, playing, guides, W, snapGuides, quality, refOverlay]);
 
   /** Desenha caixa de seleção, alças e guias em uma camada que cobre todo o palco (as alças podem ficar fora do quadro). */
   function drawOverlay(items: DrawnItem[]) {
@@ -117,6 +119,17 @@ export function Preview() {
       o.beginPath();
       if (g.axis === 'x') { o.moveTo(g.pos, -20 * u); o.lineTo(g.pos, H + 20 * u); } else { o.moveTo(-20 * u, g.pos); o.lineTo(W + 20 * u, g.pos); }
       o.stroke();
+    }
+    const ref = getState().refOverlay;
+    if (ref) {
+      const st = getState();
+      const img = makeGetter(st.project.assets, st.assetsDir)(ref.assetId);
+      if (img) {
+        const f = Math.min(W / img.width, H / img.height);
+        o.globalAlpha = ref.opacity / 100;
+        o.drawImage(img, (W - img.width * f) / 2, (H - img.height * f) / 2, img.width * f, img.height * f);
+        o.globalAlpha = 1;
+      }
     }
     const it = items.find((d) => d.clipId === getState().selection.clipId);
     if (!it || getState().playing) return;
@@ -295,6 +308,7 @@ export function Preview() {
         </div>
         <span className="rendertime" data-tip="Tempo para desenhar o quadro atual">{renderMs.toFixed(0)} ms</span>
         <Select value={quality} options={[{ value: 'auto', label: 'Prévia: auto' }, { value: 'high', label: 'Prévia: alta' }, { value: 'medium', label: 'Prévia: média' }, { value: 'low', label: 'Prévia: baixa' }]} onChange={(v) => setState({ previewQuality: v })} />
+        {refOverlay && <span className="refctl" data-testid="ref-overlay-ctl">Ref.<input type="range" min={5} max={90} value={refOverlay.opacity} onChange={(e) => setState({ refOverlay: { ...refOverlay, opacity: Number(e.target.value) } })} /><button className="mini" onClick={() => setState({ refOverlay: null })} data-tip="Ocultar referência"><Icon name="close" size={11} /></button></span>}
         <IconButton icon="layers" tip="Guias de área segura" active={guides} onClick={() => setGuides(!guides)} />
       </div>
     </div>

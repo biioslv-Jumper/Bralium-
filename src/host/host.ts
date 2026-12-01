@@ -57,6 +57,10 @@ export interface Host {
   aiImage(o: { provider: string; prompt: string; aspect?: string; assetsDir: string }): Promise<{ file: string; size: number }>;
   aiTts(o: { provider: string; text: string; voice?: string; assetsDir: string }): Promise<{ file: string; size: number; engine: string }>;
   aiTranscribe(o: { provider: string; assetsDir: string; file: string; language?: string }): Promise<{ text: string; words: { text: string; start: number; end: number }[] }>;
+  libraryList(kind: 'characters' | 'templates'): Promise<{ id: string; name: string; description: string; savedAt: string; fields: { key: string; label: string }[] }[]>;
+  librarySave(o: { kind: 'characters' | 'templates'; item: unknown; assets: unknown[]; assetsDir: string }): Promise<{ id: string }>;
+  libraryLoad(o: { kind: 'characters' | 'templates'; id: string; assetsDir: string }): Promise<any>;
+  libraryRemove(o: { kind: 'characters' | 'templates'; id: string }): Promise<unknown>;
   revealFile(path: string): Promise<boolean>;
   systemInfo(): Promise<SystemInfo>;
   setDirty(dirty: boolean): void;
@@ -111,6 +115,10 @@ function electronHost(): Host {
     aiImage: (o) => svc('aiImage', o),
     aiTts: (o) => svc('aiTts', o),
     aiTranscribe: (o) => svc('aiTranscribe', o),
+    libraryList: (kind) => svc('libraryList', { kind }),
+    librarySave: (o) => svc('librarySave', o),
+    libraryLoad: (o) => svc('libraryLoad', o),
+    libraryRemove: (o) => svc('libraryRemove', o),
     revealFile: (p) => n.invoke('shell:reveal', p),
     systemInfo: () => n.invoke('system:info'),
     setDirty: (d) => { n.invoke('app:setDirty', d); },
@@ -165,6 +173,10 @@ function webHost(): Host {
     aiImage: (o) => call('aiImage', o),
     aiTts: (o) => call('aiTts', o),
     aiTranscribe: (o) => call('aiTranscribe', o),
+    libraryList: (kind) => call('libraryList', { kind }),
+    librarySave: (o) => call('librarySave', o),
+    libraryLoad: (o) => call('libraryLoad', o),
+    libraryRemove: (o) => call('libraryRemove', o),
     revealFile: (p) => call('revealFile', p),
     systemInfo: () => call('systemInfo'),
     setDirty: () => {},

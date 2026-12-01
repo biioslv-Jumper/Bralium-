@@ -14,6 +14,7 @@ import { addEffect, alignSelected, cameraPreset, duplicateTrack, FxTarget, moveE
 import { commit, useStore } from '../store/store';
 import { ColorField, IconButton, NumberField, Row, Section, Select } from './controls';
 import { AudioSection, SubtitleSection, VideoSection } from './MediaInspector';
+import { CharacterSection } from './CharacterInspector';
 import { Icon } from './icons';
 
 const ANIMS: { value: AnimPreset; label: string }[] = [
@@ -368,6 +369,7 @@ function ClipInspector({ clipId }: { clipId: string }) {
         </Section>
       )}
 
+      {clip.type === 'image' && clip.characterId && <CharacterSection clip={clip} />}
       {clip.type === 'text' && <TextSection clipId={clipId} owner={owner} />}
       {clip.type === 'video' && <VideoSection clip={clip} upd={upd} lt={lt} inside={inside} />}
       {clip.type === 'audio' && <AudioSection clip={clip} upd={upd} lt={lt} inside={inside} />}

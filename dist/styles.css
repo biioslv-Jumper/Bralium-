@@ -344,3 +344,27 @@ label.btn { cursor: pointer; }
 .provhead { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: none; border: 0; cursor: pointer; text-align: left; }
 .provhead b { flex: 0 0 auto; } .provhead .muted { flex: 1; }
 .provbody { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Fases 7–9 ---------- */
+.rail { overflow-y: auto; }
+.railbtn { padding: 6px 0; font-size: 9.5px; }
+.cthumb { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: repeating-conic-gradient(#1a1d27 0 25%, #12141b 0 50%) 0 0/10px 10px; flex: none; }
+.cthumb.empty { background: var(--bg3); }
+.charcard { border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); margin-bottom: 6px; }
+.charhead { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; }
+.charhead > div { flex: 1; display: flex; flex-direction: column; }
+.charbody { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+.posegrid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pose { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; max-width: 56px; text-align: center; overflow: hidden; }
+.reflist { display: flex; flex-direction: column; gap: 4px; }
+.refitem { display: flex; gap: 8px; align-items: center; padding: 4px; border-radius: 6px; background: var(--bg2); font-size: 11px; }
+.refitem > div { display: flex; flex-direction: column; }
+.refbox { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--line2); border-radius: 7px; }
+.refctl { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--acc2); }
+.refctl input { width: 70px; accent-color: var(--acc2); }
+.tplgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tplcard { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); cursor: pointer; font-size: 10.5px; text-align: center; }
+.tplcard .emoji { font-size: 20px; }
+.tplcard.on, .tplcard:hover { border-color: var(--acc); background: var(--accbg); }
+.tplcard.user { border-style: dashed; }
+.batchstatus { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }

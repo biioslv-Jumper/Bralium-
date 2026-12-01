@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { createProject } from '../model/defaults';
 import type { Project } from '../model/types';
 
-export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'audio' | 'captions' | 'ai' | 'chat' | 'system';
+export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'audio' | 'captions' | 'ai' | 'chat' | 'characters' | 'shorts' | 'autoedit' | 'templates' | 'system';
 
 export interface Selection {
   clipId: string | null;
@@ -38,6 +38,8 @@ export interface EditorState {
   assetsDir: string;
   selection: Selection;
   previewQuality: 'auto' | 'high' | 'medium' | 'low';
+  /** Imagem de referência sobreposta na prévia (não sai na exportação). */
+  refOverlay: { assetId: string; opacity: number } | null;
   time: number;
   playing: boolean;
   dirty: boolean;
@@ -66,6 +68,7 @@ let state: EditorState = {
   assetsDir: '',
   selection: { clipId: null, sceneId: null, assetId: null, cameraSceneId: null, trackId: null, key: null },
   previewQuality: 'auto',
+  refOverlay: null,
   time: 0,
   playing: false,
   dirty: false,
@@ -147,6 +150,6 @@ export function resetHistory() {
 let toastId = 1;
 export function toast(text: string, kind: Toast['kind'] = 'info', ms = 3500) {
   const t = { id: toastId++, text, kind };
-  setState({ toasts: [...state.toasts, t] });
+  setState({ toasts: [...state.toasts, t].slice(-4) });
   setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
 }

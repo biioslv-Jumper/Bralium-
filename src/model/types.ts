@@ -89,6 +89,8 @@ export interface ImageClip extends ClipBase {
   /** contain: cabe inteira no quadro; cover: preenche o quadro. Escala 100% = esse tamanho. */
   fit: 'contain' | 'cover';
   crop: Crop;
+  /** Troca de imagem ao longo do tempo (poses, expressões, lip sync). t relativo ao clipe. */
+  swaps?: { t: number; assetId: string }[];
 }
 
 export interface Crop { left: number; right: number; top: number; bottom: number }

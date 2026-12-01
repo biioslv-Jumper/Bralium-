@@ -110,17 +110,27 @@ function blendOp(track: Track): GlobalCompositeOperation {
   return (track.blend && track.blend !== 'normal' ? track.blend : 'source-over') as GlobalCompositeOperation;
 }
 
+/** Imagem ativa do clipe no tempo local (considera trocas de pose/expressão/lip sync). */
+export function imageAssetAt(clip: Extract<Clip, { type: 'image' }>, lt: number): string {
+  const sw = clip.swaps;
+  if (!sw || !sw.length) return clip.assetId;
+  let id = clip.assetId;
+  for (const s of sw) { if (s.t <= lt + 1e-6) id = s.assetId; else break; }
+  return id;
+}
+
 /** Desenha o conteúdo do clipe centrado em (0,0) no espaço local; retorna o tamanho local. */
 function drawContent(ctx: Ctx, project: Project, clip: VisualClip, lt: number, st: ResolvedState, opt: RenderOptions): { w: number; h: number } {
   const { width: W, height: H } = project.settings;
   if (clip.type === 'image' || clip.type === 'video') {
     let img: ImageSource | null = null;
-    if (clip.type === 'image') img = opt.getImage(clip.assetId);
+    const assetId = clip.type === 'image' ? imageAssetAt(clip, lt) : clip.assetId;
+    if (clip.type === 'image') img = opt.getImage(assetId);
     else if (opt.getVideoFrame) {
       const src = clip.reverse ? clip.trimIn + (clip.duration - lt) * clip.speed : clip.trimIn + lt * clip.speed;
       img = opt.getVideoFrame(clip, Math.max(0, src));
     }
-    const asset = project.assets.find((a) => a.id === clip.assetId);
+    const asset = project.assets.find((a) => a.id === assetId);
     const iw = img?.width || asset?.width || 400;
     const ih = img?.height || asset?.height || 400;
     const fit = clip.fit === 'cover' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);

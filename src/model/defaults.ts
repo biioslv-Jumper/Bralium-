@@ -2,7 +2,7 @@ import type {
   Asset, AudioClip, AudioRole, Camera, Crop, ImageClip, ParticleClip, Project, Scene, SubtitleClip, TextClip, TextStyle, Track, TrackKind, Transform, VideoClip,
 } from './types';
 
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.9.0';
 
 export const FORMAT_PRESETS = [
   { id: 'tiktok', label: 'TikTok', width: 1080, height: 1920, ratio: '9:16' },

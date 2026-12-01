@@ -17,6 +17,8 @@ import { addEffect, addParticles, cameraPreset, setTransition } from '../store/m
 import { findClip, sceneAt } from '../model/project';
 import { AudioPanel, CaptionsPanel } from './MediaPanels';
 import { ChatPanel, DirectorPanel } from './AiPanels';
+import { AutoEditPanel, CharactersPanel, REF_KINDS, ShortsPanel, TemplatesPanel } from './StudioPanels';
+import { setReference } from '../store/studio';
 import { addMediaToTimeline } from '../store/media';
 import { formatBytes, IconButton, Select } from './controls';
 import { Icon } from './icons';
@@ -32,6 +34,10 @@ const NAV: { id: PanelId; icon: string; label: string }[] = [
   { id: 'particles', icon: 'particles', label: 'Partículas' },
   { id: 'audio', icon: 'audio', label: 'Áudio' },
   { id: 'captions', icon: 'captions', label: 'Legendas' },
+  { id: 'characters', icon: 'user', label: 'Personagens' },
+  { id: 'shorts', icon: 'bolt', label: 'Shorts' },
+  { id: 'autoedit', icon: 'scissors', label: 'Auto edição' },
+  { id: 'templates', icon: 'layers', label: 'Templates' },
   { id: 'system', icon: 'cpu', label: 'Sistema' },
 ];
 
@@ -58,6 +64,10 @@ export function Sidebar() {
         {panel === 'captions' && <CaptionsPanel />}
         {panel === 'ai' && <DirectorPanel />}
         {panel === 'chat' && <ChatPanel />}
+        {panel === 'characters' && <CharactersPanel />}
+        {panel === 'shorts' && <ShortsPanel />}
+        {panel === 'autoedit' && <AutoEditPanel />}
+        {panel === 'templates' && <TemplatesPanel />}
         {panel === 'system' && <SystemPanel />}
       </div>
     </div>
@@ -199,6 +209,18 @@ function AssetsPanel() {
             {sel.kind.toUpperCase()} · {formatBytes(sel.size)}{sel.width ? ` · ${sel.width}×${sel.height}` : ''}{sel.duration ? ` · ${sel.duration.toFixed(1)}s` : ''}
           </div>
           <Select value={sel.folder} options={[{ value: '', label: 'Sem pasta' }, ...project.assetFolders.map((f) => ({ value: f, label: f }))]} onChange={(v) => updAsset('Mover para pasta', (a) => { a.folder = v; })} />
+          {sel.kind === 'image' && (
+            <div className="refbox">
+              <label className="check"><input type="checkbox" checked={!!sel.reference} onChange={(e) => setReference(sel.id, e.target.checked ? { kind: 'character', note: '', sceneId: null, characterId: null } : null)} data-testid="ref-toggle" /> usar como imagem de referência</label>
+              {sel.reference && <>
+                <Select value={sel.reference.kind} options={REF_KINDS} onChange={(v) => setReference(sel.id, { ...sel.reference!, kind: v })} testId="ref-kind" />
+                <input className="text" placeholder='Ex.: "Use como referência visual para o personagem"' value={sel.reference.note} onChange={(e) => setReference(sel.id, { ...sel.reference!, note: e.target.value })} data-testid="ref-note" />
+                <Select value={sel.reference.sceneId || ''} options={[{ value: '', label: 'Todas as cenas' }, ...project.scenes.map((s, i) => ({ value: s.id, label: `Cena ${i + 1}: ${s.name}` }))]} onChange={(v) => setReference(sel.id, { ...sel.reference!, sceneId: v || null })} />
+                <Select value={sel.reference.characterId || ''} options={[{ value: '', label: 'Sem personagem' }, ...project.characters.map((c) => ({ value: c.id, label: c.name }))]} onChange={(v) => setReference(sel.id, { ...sel.reference!, characterId: v || null })} />
+                <button className="btn small" onClick={() => setState({ refOverlay: { assetId: sel.id, opacity: 35 } })} data-testid="ref-overlay">Mostrar sobre a prévia</button>
+              </>}
+            </div>
+          )}
           <div className="btnrow">
             {sel.kind === 'image' && <button className="btn primary small" onClick={() => addImageToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>}
             {sel.kind === 'video' && <button className="btn primary small" onClick={() => addMediaToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>}
