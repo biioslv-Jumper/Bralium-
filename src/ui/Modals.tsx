@@ -1,0 +1,226 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { host } from '../host/host';
+import { exportVideo, ExportProgress } from '../export/exportVideo';
+import { FORMAT_PRESETS, FPS_OPTIONS } from '../model/defaults';
+import { totalDuration, totalFrames } from '../model/project';
+import { newProject, openPath, restoreRecovery, saveTo, setProjectSettings, stop } from '../store/actions';
+import { getState, setState, toast, useStore } from '../store/store';
+import { formatBytes, Select } from './controls';
+import { Icon } from './icons';
+
+function Shell({ title, children, onClose, wide, testId }: { title: string; children: React.ReactNode; onClose?: () => void; wide?: boolean; testId?: string }) {
+  return (
+    <div className="modal-back" onPointerDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+      <div className={`modal ${wide ? 'wide' : ''}`} data-testid={testId} role="dialog" aria-label={title}>
+        <header><h3>{title}</h3>{onClose && <button className="mini" onClick={onClose} aria-label="Fechar"><Icon name="close" size={14} /></button>}</header>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const close = () => setState({ modal: null });
+
+export function Modals() {
+  const modal = useStore((s) => s.modal);
+  if (!modal) return null;
+  switch (modal.kind) {
+    case 'export': return <ExportDialog />;
+    case 'open': return <OpenDialog />;
+    case 'saveAs': return <SaveAsDialog />;
+    case 'new': return <NewDialog />;
+    case 'recovery': return (
+      <Shell title="Recuperar projeto" testId="recovery-dialog">
+        <p>O Rafa Studio foi fechado com alterações não salvas{modal.data.writtenAt ? ` (${new Date(modal.data.writtenAt).toLocaleString()})` : ''}.</p>
+        <p className="muted">Projeto: <b>{modal.data.json.name}</b></p>
+        <footer>
+          <button className="btn" onClick={async () => { await host.clearRecovery(); close(); }}>Descartar</button>
+          <button className="btn primary" onClick={() => restoreRecovery(modal.data)}>Recuperar</button>
+        </footer>
+      </Shell>
+    );
+    case 'confirm': return (
+      <Shell title={modal.title} onClose={close}>
+        <p>{modal.message}</p>
+        <footer>
+          <button className="btn" onClick={close}>Cancelar</button>
+          <button className="btn danger" onClick={() => { close(); modal.onConfirm(); }}>{modal.confirmLabel}</button>
+        </footer>
+      </Shell>
+    );
+  }
+}
+
+function NewDialog() {
+  const [preset, setPreset] = useState('tiktok');
+  const [fps, setFps] = useState(30);
+  const [name, setName] = useState('Meu vídeo');
+  const dirty = useStore((s) => s.dirty);
+  return (
+    <Shell title="Novo projeto" onClose={close} testId="new-dialog">
+      <div className="form">
+        <label>Nome<input className="text" value={name} onChange={(e) => setName(e.target.value)} data-testid="new-name" /></label>
+        <label>Formato</label>
+        <div className="presetgrid">
+          {FORMAT_PRESETS.map((f) => (
+            <button key={f.id} className={`presetcard ${preset === f.id ? 'on' : ''}`} onClick={() => setPreset(f.id)} data-testid={'preset-' + f.id}>
+              <span className="ratio" style={{ aspectRatio: `${f.width}/${f.height}` }} />
+              <b>{f.label}</b><em>{f.width}×{f.height} · {f.ratio}</em>
+            </button>
+          ))}
+        </div>
+        <label>FPS<Select value={fps} options={FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` }))} onChange={setFps} /></label>
+        {dirty && <p className="warn">O projeto atual tem alterações não salvas.</p>}
+      </div>
+      <footer>
+        <button className="btn" onClick={close}>Cancelar</button>
+        <button className="btn primary" data-testid="create-project" onClick={() => newProject(preset, fps, name || 'Projeto sem título')}>Criar projeto</button>
+      </footer>
+    </Shell>
+  );
+}
+
+function OpenDialog() {
+  const [items, setItems] = useState<{ name: string; path: string; mtime: number }[] | null>(null);
+  const [manual, setManual] = useState('');
+  useEffect(() => { host.listProjects().then(setItems).catch((e) => toast(e.message, 'error')); }, []);
+  return (
+    <Shell title="Abrir projeto" onClose={close} testId="open-dialog">
+      <div className="openlist">
+        {items === null && <p className="muted">Carregando…</p>}
+        {items?.length === 0 && <p className="muted">Nenhum projeto salvo ainda na pasta de projetos.</p>}
+        {items?.map((it) => (
+          <button key={it.path} className="openitem" onClick={() => openPath(it.path)} data-testid="open-item">
+            <Icon name="scenes" size={16} /><b>{it.name}</b><span className="muted small">{new Date(it.mtime).toLocaleString()}</span>
+          </button>
+        ))}
+      </div>
+      <div className="form">
+        <label>Ou informe o caminho de um arquivo .rafa
+          <input className="text" value={manual} placeholder="/caminho/Projeto.rafa" onChange={(e) => setManual(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && manual && openPath(manual)} />
+        </label>
+      </div>
+      <footer><button className="btn" onClick={close}>Cancelar</button><button className="btn primary" disabled={!manual} onClick={() => openPath(manual)}>Abrir</button></footer>
+    </Shell>
+  );
+}
+
+function SaveAsDialog() {
+  const project = useStore((s) => s.project);
+  const [name, setName] = useState(project.name);
+  const [dir, setDir] = useState('');
+  useEffect(() => { host.defaultPaths().then((p) => setDir(p.projects)); }, []);
+  const clean = name.replace(/[\\/:*?"<>|]+/g, '').trim();
+  const doSave = () => clean && dir && saveTo(`${dir}/${clean}.rafa`);
+  return (
+    <Shell title="Salvar projeto como" onClose={close} testId="saveas-dialog">
+      <div className="form">
+        <label>Nome do arquivo<input className="text" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && doSave()} data-testid="saveas-name" /></label>
+        <p className="muted small">Será salvo em: <code>{dir}/{clean || '…'}.rafa</code> (assets em <code>{clean}_assets</code>)</p>
+      </div>
+      <footer><button className="btn" onClick={close}>Cancelar</button><button className="btn primary" disabled={!clean} onClick={doSave} data-testid="saveas-confirm">Salvar</button></footer>
+    </Shell>
+  );
+}
+
+function ExportDialog() {
+  const project = useStore((s) => s.project);
+  const assetsDir = useStore((s) => s.assetsDir);
+  const [quality, setQuality] = useState<'alta' | 'media' | 'rapida'>('alta');
+  const [resolution, setResolution] = useState(1);
+  const [name, setName] = useState(project.name);
+  const [outPath, setOutPath] = useState<string | undefined>();
+  const [phase, setPhase] = useState<'setup' | 'running' | 'done' | 'error'>('setup');
+  const [prog, setProg] = useState<ExportProgress | null>(null);
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState('');
+  const cancelled = useRef(false);
+  const st = project.settings;
+  const preset = FORMAT_PRESETS.find((f) => f.id === st.presetId);
+
+  async function start() {
+    stop();
+    cancelled.current = false;
+    setPhase('running');
+    setProg({ frame: 0, total: totalFrames(project), percent: 0, elapsed: 0, eta: 0 });
+    try {
+      const r = await exportVideo(project, assetsDir, { name: name || 'video', outPath, quality, resolution }, setProg, () => cancelled.current);
+      if (!r) { setPhase('setup'); toast('Exportação cancelada.'); return; }
+      setResult(r);
+      setPhase('done');
+      toast('Vídeo exportado: ' + r.outPath, 'success', 6000);
+    } catch (e: any) {
+      setError(e.message || String(e));
+      setPhase('error');
+    }
+  }
+
+  return (
+    <Shell title="Exportar vídeo" onClose={phase === 'running' ? undefined : close} wide testId="export-dialog">
+      {phase === 'setup' && (
+        <>
+          <div className="form">
+            <label>Formato do projeto</label>
+            <div className="presetgrid">
+              {FORMAT_PRESETS.map((f) => (
+                <button key={f.id} className={`presetcard ${st.presetId === f.id ? 'on' : ''}`} onClick={() => setProjectSettings(f.id)}>
+                  <span className="ratio" style={{ aspectRatio: `${f.width}/${f.height}` }} />
+                  <b>{f.label}</b><em>{f.width}×{f.height}</em>
+                </button>
+              ))}
+            </div>
+            <div className="formrow">
+              <label>Nome do arquivo<input className="text" value={name} onChange={(e) => setName(e.target.value)} data-testid="export-name" /></label>
+              <label>FPS<Select value={st.fps} options={FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` }))} onChange={(v) => setProjectSettings(st.presetId, v)} /></label>
+            </div>
+            <div className="formrow">
+              <label>Qualidade<Select value={quality} options={[{ value: 'alta', label: 'Alta (CRF 18)' }, { value: 'media', label: 'Média (CRF 21)' }, { value: 'rapida', label: 'Rápida (CRF 24)' }]} onChange={setQuality} /></label>
+              <label>Resolução<Select value={resolution} options={[{ value: 1, label: `${st.width}×${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}×${st.height / 2} (rascunho)` }]} onChange={setResolution} /></label>
+            </div>
+            <p className="muted small">
+              MP4 · H.264 · yuv420p · AAC · faststart — compatível com {preset?.label || 'redes sociais'}. Duração: {totalDuration(project).toFixed(2)}s · {totalFrames(project)} quadros.
+            </p>
+            {host.nativeDialogs
+              ? <div className="formrow"><button className="btn small" onClick={async () => { const p = await host.pickExportPath(name); if (p) setOutPath(p); }}><Icon name="folder" size={13} /> Escolher local…</button><code className="small">{outPath || 'Pasta padrão: RafaStudio/Exportacoes'}</code></div>
+              : <p className="muted small">Destino: pasta <code>RafaStudio/Exportacoes</code> na sua pasta pessoal.</p>}
+          </div>
+          <footer>
+            <button className="btn" onClick={close}>Cancelar</button>
+            <button className="btn primary" onClick={start} data-testid="export-start"><Icon name="export" size={14} /> Exportar MP4</button>
+          </footer>
+        </>
+      )}
+      {phase === 'running' && prog && (
+        <div className="exporting">
+          <div className="bigpct" data-testid="export-percent">{prog.percent}%</div>
+          <div className="bar"><div style={{ width: prog.percent + '%' }} /></div>
+          <div className="muted small">Quadro {prog.frame} de {prog.total} · {prog.elapsed.toFixed(1)}s decorridos · ~{Math.ceil(prog.eta)}s restantes</div>
+          <div className="milestones">{[0, 25, 50, 75, 100].map((m) => <span key={m} className={prog.percent >= m ? 'on' : ''}>{m}%</span>)}</div>
+          <footer><button className="btn" onClick={() => { cancelled.current = true; }}>Cancelar exportação</button></footer>
+        </div>
+      )}
+      {phase === 'done' && result && (
+        <div className="exportdone" data-testid="export-done">
+          <div className="ok"><Icon name="check" size={18} /> Exportação concluída</div>
+          <video className="resultvideo" src={host.assetUrl(result.outPath.replace(/[\\/][^\\/]+$/, ''), result.outPath.split(/[\\/]/).pop())} controls />
+          <p>Arquivo salvo em:</p>
+          <code className="outpath" data-testid="export-path">{result.outPath}</code>
+          <p className="muted small">{result.width}×{result.height} · {formatBytes(result.size)} · {result.frames} quadros · {result.encoder} · {result.seconds.toFixed(1)}s</p>
+          <footer>
+            <button className="btn" onClick={async () => { const ok = await host.revealFile(result.outPath); if (!ok) toast('Abra manualmente: ' + result.outPath); }}><Icon name="reveal" size={13} /> Mostrar na pasta</button>
+            <button className="btn primary" onClick={close}>Fechar</button>
+          </footer>
+        </div>
+      )}
+      {phase === 'error' && (
+        <div>
+          <p className="warn">Falha na exportação:</p>
+          <pre className="errbox">{error}</pre>
+          <footer><button className="btn" onClick={close}>Fechar</button><button className="btn primary" onClick={() => setPhase('setup')}>Tentar de novo</button></footer>
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+export function useGetState() { return getState; }

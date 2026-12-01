@@ -1,0 +1,128 @@
+// Estado global do editor com histórico (Desfazer/Refazer) baseado em snapshots do projeto.
+import { useSyncExternalStore } from 'react';
+import { createProject } from '../model/defaults';
+import type { Project } from '../model/types';
+
+export type PanelId = 'scenes' | 'assets' | 'text' | 'system';
+
+export type Modal =
+  | null
+  | { kind: 'export' }
+  | { kind: 'open' }
+  | { kind: 'saveAs' }
+  | { kind: 'new' }
+  | { kind: 'recovery'; data: { json: Project; path: string | null; assetsDir: string; writtenAt?: number } }
+  | { kind: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => void };
+
+export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'success' }
+
+export interface EditorState {
+  project: Project;
+  projectPath: string | null;
+  assetsDir: string;
+  selection: { clipId: string | null; sceneId: string | null; assetId: string | null };
+  time: number;
+  playing: boolean;
+  dirty: boolean;
+  savedAt: number | null;
+  lastChangeAt: number;
+  panel: PanelId;
+  zoom: number;
+  toasts: Toast[];
+  modal: Modal;
+  canUndo: boolean;
+  canRedo: boolean;
+  ready: boolean;
+}
+
+const HISTORY_LIMIT = 150;
+let past: { project: Project; label: string }[] = [];
+let future: { project: Project; label: string }[] = [];
+let lastMergeKey: string | null = null;
+
+let state: EditorState = {
+  project: createProject(),
+  projectPath: null,
+  assetsDir: '',
+  selection: { clipId: null, sceneId: null, assetId: null },
+  time: 0,
+  playing: false,
+  dirty: false,
+  savedAt: null,
+  lastChangeAt: 0,
+  panel: 'scenes',
+  zoom: 60,
+  toasts: [],
+  modal: null,
+  canUndo: false,
+  canRedo: false,
+  ready: false,
+};
+
+const listeners = new Set<() => void>();
+
+export function getState() { return state; }
+
+export function setState(patch: Partial<EditorState>) {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+}
+
+export function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function useStore<T>(sel: (s: EditorState) => T): T {
+  return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
+}
+
+/**
+ * Aplica uma alteração ao projeto registrando no histórico.
+ * `merge`: alterações seguidas com a mesma chave (ex.: arrastar) viram um único passo de desfazer.
+ */
+export function commit(label: string, fn: (draft: Project) => void, opts: { merge?: string } = {}) {
+  const draft = structuredClone(state.project);
+  fn(draft);
+  if (!(opts.merge && opts.merge === lastMergeKey)) {
+    past.push({ project: state.project, label });
+    if (past.length > HISTORY_LIMIT) past.shift();
+  }
+  lastMergeKey = opts.merge || null;
+  future = [];
+  setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false });
+}
+
+export function endMerge() { lastMergeKey = null; }
+
+export function undo() {
+  const prev = past.pop();
+  if (!prev) return null;
+  future.push({ project: state.project, label: prev.label });
+  lastMergeKey = null;
+  setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true });
+  return prev.label;
+}
+
+export function redo() {
+  const next = future.pop();
+  if (!next) return null;
+  past.push({ project: state.project, label: next.label });
+  lastMergeKey = null;
+  setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0 });
+  return next.label;
+}
+
+export function resetHistory() {
+  past = [];
+  future = [];
+  lastMergeKey = null;
+  setState({ canUndo: false, canRedo: false });
+}
+
+let toastId = 1;
+export function toast(text: string, kind: Toast['kind'] = 'info', ms = 3500) {
+  const t = { id: toastId++, text, kind };
+  setState({ toasts: [...state.toasts, t] });
+  setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
+}

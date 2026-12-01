@@ -1,0 +1,270 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { host, SystemInfo } from '../host/host';
+import { makeGetter } from '../engine/assets';
+import { renderFrame } from '../engine/render';
+import { ACCEPTED_EXTENSIONS, TEXT_STYLE_PRESETS } from '../model/defaults';
+import { moveScene, sceneStarts } from '../model/project';
+import type { Asset, Project, Scene } from '../model/types';
+import {
+  addImageToTimeline, addSceneAfterSelected, addText, duplicateSelection, importFiles, requestDeleteAsset, requestDeleteScene, seek, select, stop,
+} from '../store/actions';
+import { commit, PanelId, setState, useStore } from '../store/store';
+import { formatBytes, IconButton, Select } from './controls';
+import { Icon } from './icons';
+
+const NAV: { id: PanelId; icon: string; label: string }[] = [
+  { id: 'scenes', icon: 'scenes', label: 'Cenas' },
+  { id: 'assets', icon: 'image', label: 'Assets' },
+  { id: 'text', icon: 'text', label: 'Texto' },
+  { id: 'system', icon: 'cpu', label: 'Sistema' },
+];
+
+export function Sidebar() {
+  const panel = useStore((s) => s.panel);
+  return (
+    <div className="sidebar">
+      <nav className="rail">
+        {NAV.map((n) => (
+          <button key={n.id} className={`railbtn ${panel === n.id ? 'on' : ''}`} onClick={() => setState({ panel: n.id })} data-tip={n.label} data-testid={'nav-' + n.id}>
+            <Icon name={n.icon} size={18} />
+            <span>{n.label}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="panel">
+        {panel === 'scenes' && <ScenesPanel />}
+        {panel === 'assets' && <AssetsPanel />}
+        {panel === 'text' && <TextPanel />}
+        {panel === 'system' && <SystemPanel />}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Cenas ----------------
+
+function SceneThumb({ project, scene, start }: { project: Project; scene: Scene; start: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const assetsDir = useStore((s) => s.assetsDir);
+  useEffect(() => {
+    const cv = ref.current!;
+    const k = 64 / project.settings.height;
+    cv.width = Math.round(project.settings.width * k);
+    cv.height = 64;
+    const t = start + Math.min(scene.duration * 0.5, 1.5);
+    const id = requestAnimationFrame(() => renderFrame(cv.getContext('2d')!, project, t, { pixelScale: k, getImage: makeGetter(project.assets, assetsDir), placeholders: true }));
+    return () => cancelAnimationFrame(id);
+  }, [project, scene, start, assetsDir]);
+  return <canvas ref={ref} className="scenethumb" />;
+}
+
+function ScenesPanel() {
+  const project = useStore((s) => s.project);
+  const sel = useStore((s) => s.selection.sceneId);
+  const starts = sceneStarts(project);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  return (
+    <>
+      <div className="panelhead">
+        <span>Cenas</span>
+        <div className="headbtns">
+          <IconButton icon="plus" tip="Nova cena" onClick={addSceneAfterSelected} testId="btn-add-scene" />
+          <IconButton icon="copy" tip="Duplicar cena" onClick={() => { select({ clipId: null }); duplicateSelection(); }} disabled={!sel} />
+          <IconButton icon="trash" tip="Excluir cena" onClick={() => sel && requestDeleteScene(sel)} disabled={!sel || project.scenes.length < 2} />
+        </div>
+      </div>
+      <div className="list" data-testid="scene-list">
+        {project.scenes.map((s, i) => (
+          <div
+            key={s.id}
+            className={`sceneitem ${sel === s.id ? 'sel' : ''} ${dragIdx === i ? 'dragging' : ''}`}
+            draggable
+            onDragStart={() => setDragIdx(i)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => { if (dragIdx !== null && dragIdx !== i) commit('Reordenar cenas', (p) => moveScene(p, dragIdx, i)); setDragIdx(null); }}
+            onDragEnd={() => setDragIdx(null)}
+            onClick={() => { stop(); select({ sceneId: s.id, clipId: null }); seek(starts[i]); }}
+          >
+            <SceneThumb project={project} scene={s} start={starts[i]} />
+            <div className="sceneinfo">
+              <b>{i + 1}. {s.name}</b>
+              <span className="muted small">{starts[i].toFixed(1)}s – {(starts[i] + s.duration).toFixed(1)}s · {s.clips.length} elem.</span>
+            </div>
+            <div className="scenebtns">
+              <button className="mini" data-tip="Mover para cima" disabled={i === 0} onClick={(e) => { e.stopPropagation(); commit('Reordenar cenas', (p) => moveScene(p, i, i - 1)); }}><Icon name="up" size={12} /></button>
+              <button className="mini" data-tip="Mover para baixo" disabled={i === project.scenes.length - 1} onClick={(e) => { e.stopPropagation(); commit('Reordenar cenas', (p) => moveScene(p, i, i + 1)); }}><Icon name="down" size={12} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="hint">Arraste para reordenar. A duração pode ser ajustada no Inspector ou arrastando a borda da cena na timeline.</p>
+    </>
+  );
+}
+
+// ---------------- Assets ----------------
+
+function AssetThumb({ asset }: { asset: Asset }) {
+  const assetsDir = useStore((s) => s.assetsDir);
+  if (asset.kind === 'image') return <img className="athumb" src={host.assetUrl(assetsDir, asset.file)} alt="" draggable={false} />;
+  return <div className="athumb icon"><Icon name={asset.kind} size={22} />{asset.duration ? <em>{asset.duration.toFixed(1)}s</em> : null}</div>;
+}
+
+function AssetsPanel() {
+  const project = useStore((s) => s.project);
+  const selId = useStore((s) => s.selection.assetId);
+  const assetsDir = useStore((s) => s.assetsDir);
+  const [folder, setFolder] = useState<string>('*');
+  const [newFolder, setNewFolder] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const list = project.assets.filter((a) => folder === '*' || a.folder === folder);
+  const sel = project.assets.find((a) => a.id === selId);
+  const updAsset = (label: string, fn: (a: Asset) => void, merge?: string) => commit(label, (p) => fn(p.assets.find((a) => a.id === selId)!), { merge });
+
+  return (
+    <>
+      <div className="panelhead">
+        <span>Assets</span>
+        <div className="headbtns">
+          <IconButton icon="upload" tip="Importar arquivos" onClick={() => inputRef.current?.click()} testId="btn-import" />
+          <IconButton icon="folder" tip="Nova pasta" onClick={() => setNewFolder('')} />
+        </div>
+        <input ref={inputRef} type="file" multiple accept={ACCEPTED_EXTENSIONS} hidden data-testid="file-input"
+          onChange={(e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; importFiles(fs, folder === '*' ? '' : folder); }} />
+      </div>
+      <div className="folders">
+        <button className={`chip ${folder === '*' ? 'on' : ''}`} onClick={() => setFolder('*')}>Todos ({project.assets.length})</button>
+        <button className={`chip ${folder === '' ? 'on' : ''}`} onClick={() => setFolder('')}>Sem pasta</button>
+        {project.assetFolders.map((f) => <button key={f} className={`chip ${folder === f ? 'on' : ''}`} onClick={() => setFolder(f)}><Icon name="folder" size={11} /> {f}</button>)}
+        {newFolder !== null && (
+          <input className="text small" autoFocus placeholder="Nome da pasta" value={newFolder} onChange={(e) => setNewFolder(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && newFolder.trim()) {
+                const n = newFolder.trim();
+                if (!project.assetFolders.includes(n)) commit('Nova pasta', (p) => { p.assetFolders.push(n); });
+                setFolder(n); setNewFolder(null);
+              }
+              if (e.key === 'Escape') setNewFolder(null);
+            }} onBlur={() => setNewFolder(null)} />
+        )}
+      </div>
+      {list.length === 0 ? (
+        <div className="dropzone" onClick={() => inputRef.current?.click()}>
+          <Icon name="upload" size={26} />
+          <b>Arraste arquivos para cá</b>
+          <span>ou clique para importar</span>
+          <span className="muted small">PNG JPG WEBP SVG GIF · MP4 MOV WEBM · MP3 WAV OGG</span>
+        </div>
+      ) : (
+        <div className="assetgrid" data-testid="asset-grid">
+          {list.map((a) => (
+            <div key={a.id} className={`asset ${selId === a.id ? 'sel' : ''}`} onClick={() => select({ assetId: a.id })}
+              onDoubleClick={() => a.kind === 'image' && addImageToTimeline(a.id)} data-testid="asset" title={a.kind === 'image' ? 'Clique duplo para colocar na timeline' : a.name}>
+              <AssetThumb asset={a} />
+              <span className="aname">{a.name}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {sel && (
+        <div className="assetdetail" data-testid="asset-detail">
+          {sel.kind === 'video' && <video src={host.assetUrl(assetsDir, sel.file)} controls muted className="mediaprev" />}
+          {sel.kind === 'audio' && <audio src={host.assetUrl(assetsDir, sel.file)} controls className="mediaprev" />}
+          <input className="text" value={sel.name} onChange={(e) => updAsset('Renomear asset', (a) => { a.name = e.target.value; }, 'aname' + sel.id)} aria-label="Nome do asset" />
+          <div className="muted small">
+            {sel.kind.toUpperCase()} · {formatBytes(sel.size)}{sel.width ? ` · ${sel.width}×${sel.height}` : ''}{sel.duration ? ` · ${sel.duration.toFixed(1)}s` : ''}
+          </div>
+          <Select value={sel.folder} options={[{ value: '', label: 'Sem pasta' }, ...project.assetFolders.map((f) => ({ value: f, label: f }))]} onChange={(v) => updAsset('Mover para pasta', (a) => { a.folder = v; })} />
+          <div className="btnrow">
+            {sel.kind === 'image'
+              ? <button className="btn primary small" onClick={() => addImageToTimeline(sel.id)} data-testid="btn-add-to-timeline"><Icon name="plus" size={13} /> Colocar na timeline</button>
+              : <span className="muted small">Vídeo e áudio na timeline chegam na Fase 3 (o arquivo já fica guardado no projeto).</span>}
+            <button className="btn small danger" onClick={() => requestDeleteAsset(sel.id)}><Icon name="trash" size={13} /> Excluir</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ---------------- Texto ----------------
+
+function TextPanel() {
+  const [text, setText] = useState('Seu texto aqui');
+  return (
+    <>
+      <div className="panelhead"><span>Texto</span></div>
+      <div className="pad">
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} data-testid="new-text" />
+        <p className="hint">Escolha um estilo para adicionar o texto no cursor da timeline:</p>
+        <div className="textpresets">
+          {TEXT_STYLE_PRESETS.map((p) => (
+            <button key={p.id} className="textpreset" onClick={() => addText(p.id, text || 'Texto')} data-testid={'add-text-' + p.id}>
+              <span style={{
+                fontFamily: p.style.font, fontWeight: p.style.bold ? 700 : 400, fontStyle: p.style.italic ? 'italic' : 'normal',
+                color: p.style.color, background: p.style.boxColor || 'transparent', padding: p.style.boxColor ? '2px 8px' : 0, borderRadius: 4,
+                WebkitTextStroke: p.style.strokeWidth ? `1px ${p.style.strokeColor}` : undefined,
+              }}>Aa</span>
+              <em>{p.label}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------------- Sistema ----------------
+
+function webglGpu(): string | null {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (!gl) return null;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+  } catch { return null; }
+}
+
+function SystemPanel() {
+  const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [paths, setPaths] = useState<Record<string, string> | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    host.systemInfo().then(setInfo).catch((e) => setErr(e.message));
+    host.defaultPaths().then(setPaths).catch(() => {});
+  }, []);
+  const gpu = info?.gpu || info?.electronGpu || webglGpu();
+  const rows: [string, string, boolean][] = info ? [
+    ['CPU', `${info.cpu} · ${info.cores} núcleos`, true],
+    ['RAM', `${(info.ramTotalMB / 1024).toFixed(1)} GB (livre ${(info.ramFreeMB / 1024).toFixed(1)} GB)`, true],
+    ['GPU', gpu || 'não detectada', !!gpu],
+    ['VRAM', info.vramMB ? `${(info.vramMB / 1024).toFixed(1)} GB` : 'não detectada', !!info.vramMB],
+    ['FFmpeg', info.ffmpeg.found ? `${info.ffmpeg.version} · ${info.ffmpeg.hasX264 ? 'H.264' : 'sem H.264 (usa MPEG-4)'}` : 'não encontrado — exportação indisponível', info.ffmpeg.found],
+    ['Sistema', info.platform, true],
+  ] : [];
+  return (
+    <>
+      <div className="panelhead"><span>Recursos do sistema</span></div>
+      <div className="pad">
+        {err && <p className="warn">{err}</p>}
+        {!info && !err && <p className="muted">Detectando…</p>}
+        <div className="sysgrid" data-testid="system-info">
+          {rows.map(([k, v, ok]) => (
+            <div className="sysrow" key={k}><span className={`dot ${ok ? 'ok' : 'no'}`} /><b>{k}</b><span>{v}</span></div>
+          ))}
+        </div>
+        {paths && (
+          <>
+            <h5 className="subhead">Pastas</h5>
+            <div className="paths">
+              <div><b>Projetos</b><code>{paths.projects}</code></div>
+              <div><b>Exportações</b><code>{paths.exports}</code></div>
+              <div><b>Plugins</b><code>{paths.plugins}</code></div>
+            </div>
+          </>
+        )}
+        <p className="hint">A detecção de GPU/VRAM será usada para escolher modelos de IA locais (Fase 5).</p>
+      </div>
+    </>
+  );
+}

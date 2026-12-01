@@ -1,0 +1,301 @@
+// Ações do editor usadas pela interface e pelos atalhos de teclado.
+import { host } from '../host/host';
+import { probeMedia } from '../engine/assets';
+import { assetKindFromName, createImageClip, createProject, createTextClip, createTrack, FORMAT_PRESETS, TEXT_STYLE_PRESETS, uid } from '../model/defaults';
+import {
+  addScene, deleteClip, deleteScene, duplicateClip, duplicateScene, findClip, normalizeProject, round3, sceneAt, sceneStarts,
+  splitClip, totalDuration,
+} from '../model/project';
+import type { Asset, Project, TrackKind } from '../model/types';
+import { commit, getState, redo, resetHistory, setState, toast, undo } from './store';
+
+// ---------- Projeto ----------
+
+async function loadIntoEditor(project: Project, path: string | null, assetsDir: string, dirty = false) {
+  stop();
+  setState({
+    project, projectPath: path, assetsDir, dirty, savedAt: path && !dirty ? Date.now() : null,
+    selection: { clipId: null, sceneId: project.scenes[0]?.id || null, assetId: null }, time: 0, modal: null,
+  });
+  resetHistory();
+  host.setDirty(dirty);
+}
+
+export async function newProject(presetId = 'tiktok', fps = 30, name = 'Projeto sem título') {
+  const { assetsDir } = await host.newWorkspace();
+  const p = createProject(presetId, fps);
+  p.name = name;
+  await loadIntoEditor(p, null, assetsDir);
+  await host.clearRecovery();
+}
+
+export async function save(): Promise<boolean> {
+  const s = getState();
+  if (!s.projectPath) return saveAs();
+  return saveTo(s.projectPath);
+}
+
+export async function saveAs(): Promise<boolean> {
+  const s = getState();
+  if (!host.nativeDialogs) { setState({ modal: { kind: 'saveAs' } }); return false; }
+  const path = await host.pickSavePath(s.project.name);
+  if (!path) return false;
+  return saveTo(path);
+}
+
+export async function saveTo(path: string, silent = false): Promise<boolean> {
+  const s = getState();
+  try {
+    const name = path.split(/[\\/]/).pop()!.replace(/\.rafa$/i, '');
+    const json = { ...s.project, name: s.projectPath === path ? s.project.name : name };
+    const r = await host.saveProject(path, json, s.assetsDir);
+    const still = getState().project === s.project; // nada mudou durante o salvamento
+    setState({
+      projectPath: r.path, assetsDir: r.assetsDir, savedAt: Date.now(),
+      project: still ? { ...getState().project, name: json.name, savedAt: r.savedAt } : getState().project,
+      dirty: !still, modal: getState().modal?.kind === 'saveAs' ? null : getState().modal,
+    });
+    host.setDirty(!still);
+    await host.clearRecovery();
+    if (!silent) toast('Projeto salvo em ' + r.path, 'success');
+    return true;
+  } catch (e: any) {
+    toast('Erro ao salvar: ' + e.message, 'error', 6000);
+    return false;
+  }
+}
+
+export async function openPath(path: string) {
+  try {
+    const r = await host.openProject(path);
+    await loadIntoEditor(normalizeProject(r.project), r.path, r.assetsDir);
+    toast('Projeto aberto: ' + r.project.name, 'success');
+    if (r.missing.length) toast('Arquivos não encontrados: ' + r.missing.join(', '), 'error', 8000);
+  } catch (e: any) {
+    toast('Erro ao abrir: ' + e.message, 'error', 6000);
+  }
+}
+
+export async function openProjectDialog() {
+  if (!host.nativeDialogs) { setState({ modal: { kind: 'open' } }); return; }
+  const p = await host.pickOpenPath();
+  if (p) await openPath(p);
+}
+
+export async function restoreRecovery(data: { json: Project; path: string | null; assetsDir: string }) {
+  await loadIntoEditor(normalizeProject(data.json), data.path, data.assetsDir, true);
+  toast('Projeto recuperado. Salve para manter as alterações.', 'success');
+}
+
+/** Salvamento automático: grava o projeto (se já tem arquivo) e sempre o arquivo de recuperação. */
+export async function autosaveTick() {
+  const s = getState();
+  if (!s.dirty || !s.ready || Date.now() - s.lastChangeAt < 1200 || s.playing) return;
+  try {
+    if (s.projectPath) await saveTo(s.projectPath, true);
+    else {
+      await host.writeRecovery({ json: s.project, path: null, assetsDir: s.assetsDir });
+    }
+  } catch (e) { console.warn('autosave', e); }
+}
+
+export function setProjectSettings(presetId: string, fps?: number) {
+  const pr = FORMAT_PRESETS.find((f) => f.id === presetId);
+  commit('Formato', (p) => {
+    if (pr) { p.settings.presetId = pr.id; p.settings.width = pr.width; p.settings.height = pr.height; }
+    if (fps) p.settings.fps = fps;
+  });
+}
+
+// ---------- Reprodução ----------
+
+let raf = 0;
+export function play() {
+  const s = getState();
+  if (s.playing) return;
+  const total = totalDuration(s.project);
+  const from = s.time >= total - 1e-3 ? 0 : s.time;
+  const t0 = performance.now();
+  setState({ playing: true, time: from });
+  const step = () => {
+    const st = getState();
+    if (!st.playing) return;
+    const t = from + (performance.now() - t0) / 1000;
+    const tot = totalDuration(st.project);
+    if (t >= tot) { setState({ time: tot, playing: false }); return; }
+    setState({ time: t });
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+export function stop() { cancelAnimationFrame(raf); if (getState().playing) setState({ playing: false }); }
+export function togglePlay() { getState().playing ? stop() : play(); }
+export function seek(t: number) {
+  const s = getState();
+  const fps = s.project.settings.fps;
+  const tot = totalDuration(s.project);
+  const snapped = Math.round(Math.min(tot, Math.max(0, t)) * fps) / fps;
+  setState({ time: snapped });
+}
+export function stepFrames(n: number) { stop(); seek(getState().time + n / getState().project.settings.fps); }
+
+// ---------- Assets ----------
+
+export async function importFiles(files: File[], folder = '') {
+  const s = getState();
+  let ok = 0;
+  const added: Asset[] = [];
+  for (const f of files) {
+    const k = assetKindFromName(f.name);
+    if (!k) { toast(`Formato não suportado: ${f.name}`, 'error'); continue; }
+    try {
+      const bytes = await f.arrayBuffer();
+      const r = await host.importAsset(getState().assetsDir, f.name, bytes);
+      const meta = await probeMedia(host.assetUrl(getState().assetsDir, r.file), k.kind);
+      added.push({ id: uid('ast_'), name: f.name, file: r.file, kind: k.kind, mime: k.mime, size: r.size, folder, ...meta });
+      ok++;
+    } catch (e: any) {
+      toast(`Falha ao importar ${f.name}: ${e.message}`, 'error', 6000);
+    }
+  }
+  if (added.length) {
+    commit('Importar assets', (p) => { p.assets.push(...added); });
+    setState({ selection: { ...getState().selection, assetId: added[added.length - 1].id } });
+    if (s.panel !== 'assets') setState({ panel: 'assets' });
+    toast(`${ok} asset(s) importado(s)`, 'success');
+  }
+  return added;
+}
+
+function ensureTrack(p: Project, kind: TrackKind): string {
+  const t = p.tracks.find((x) => x.kind === kind && !x.locked);
+  if (t) return t.id;
+  const nt = createTrack(kind, p.tracks.filter((x) => x.kind === kind).length + 1);
+  p.tracks.push(nt);
+  return nt.id;
+}
+
+/** Coloca a imagem na timeline, na cena do cursor, a partir do tempo do cursor. */
+export function addImageToTimeline(assetId: string) {
+  const s = getState();
+  const asset = s.project.assets.find((a) => a.id === assetId);
+  if (!asset || asset.kind !== 'image') return;
+  let newId = '';
+  commit('Adicionar imagem', (p) => {
+    const { scene, start } = sceneAt(p, s.time);
+    const local = Math.max(0, Math.min(s.time - start, scene.duration - 0.5));
+    const startAt = local < 0.05 ? 0 : round3(local);
+    const c = createImageClip(ensureTrack(p, 'image'), asset, startAt, round3(scene.duration - startAt));
+    scene.clips.push(c);
+    newId = c.id;
+  });
+  select({ clipId: newId });
+}
+
+export function addText(presetId = 'titulo', text = 'Seu texto aqui') {
+  const s = getState();
+  const preset = TEXT_STYLE_PRESETS.find((x) => x.id === presetId);
+  let newId = '';
+  commit('Adicionar texto', (p) => {
+    const { scene, start } = sceneAt(p, s.time);
+    const local = Math.max(0, Math.min(s.time - start, scene.duration - 0.5));
+    const startAt = local < 0.05 ? 0 : round3(local);
+    const dur = round3(Math.min(3, scene.duration - startAt));
+    const c = createTextClip(ensureTrack(p, 'text'), startAt, dur, text, preset?.style);
+    if (presetId === 'shorts') c.transform.y = Math.round(p.settings.height * 0.22);
+    scene.clips.push(c);
+    newId = c.id;
+  });
+  select({ clipId: newId });
+}
+
+export function addTrack(kind: TrackKind) {
+  commit('Nova faixa', (p) => { p.tracks.unshift(createTrack(kind, p.tracks.filter((x) => x.kind === kind).length + 1)); });
+}
+
+// ---------- Seleção e edição ----------
+
+export function select(sel: Partial<{ clipId: string | null; sceneId: string | null; assetId: string | null }>) {
+  const s = getState();
+  const next = { ...s.selection, ...sel };
+  if (sel.clipId) {
+    const f = findClip(s.project, sel.clipId);
+    if (f) next.sceneId = f.scene.id;
+  }
+  setState({ selection: next });
+}
+
+export function deleteSelection() {
+  const s = getState();
+  if (s.selection.clipId) {
+    const id = s.selection.clipId;
+    commit('Excluir clipe', (p) => { deleteClip(p, id); });
+    select({ clipId: null });
+    return;
+  }
+  if (s.panel === 'assets' && s.selection.assetId) return requestDeleteAsset(s.selection.assetId);
+  if (s.panel === 'scenes' && s.selection.sceneId) return requestDeleteScene(s.selection.sceneId);
+}
+
+export function duplicateSelection() {
+  const s = getState();
+  if (s.selection.clipId) {
+    let id: string | null = null;
+    commit('Duplicar clipe', (p) => { id = duplicateClip(p, s.selection.clipId!); });
+    if (id) select({ clipId: id });
+  } else if (s.selection.sceneId) {
+    let sid = '';
+    commit('Duplicar cena', (p) => { sid = duplicateScene(p, s.selection.sceneId!)?.id || ''; });
+    select({ sceneId: sid });
+  }
+}
+
+export function splitAtPlayhead() {
+  const s = getState();
+  const clipId = s.selection.clipId;
+  if (!clipId) { toast('Selecione um clipe para cortar.'); return; }
+  const f = findClip(s.project, clipId);
+  const lt = f ? s.time - f.sceneStart - f.clip.start : -1;
+  if (!f || lt < 0.1 || f.clip.duration - lt < 0.1) { toast('Posicione o cursor dentro do clipe selecionado para cortar.'); return; }
+  let newId: string | null = null;
+  commit('Cortar clipe', (p) => { newId = splitClip(p, clipId, s.time); });
+  if (newId) select({ clipId: newId });
+}
+
+export function requestDeleteScene(sceneId: string) {
+  const s = getState();
+  if (s.project.scenes.length <= 1) { toast('O projeto precisa ter pelo menos uma cena.'); return; }
+  commit('Excluir cena', (p) => { deleteScene(p, sceneId); });
+  const st = getState();
+  select({ sceneId: st.project.scenes[0].id, clipId: null });
+  seek(Math.min(st.time, totalDuration(st.project)));
+}
+
+export function requestDeleteAsset(assetId: string) {
+  const s = getState();
+  const a = s.project.assets.find((x) => x.id === assetId);
+  if (!a) return;
+  const uses = s.project.scenes.reduce((n, sc) => n + sc.clips.filter((c) => c.type === 'image' && c.assetId === assetId).length, 0);
+  const doIt = () => {
+    commit('Excluir asset', (p) => {
+      p.assets = p.assets.filter((x) => x.id !== assetId);
+      for (const sc of p.scenes) sc.clips = sc.clips.filter((c) => !(c.type === 'image' && c.assetId === assetId));
+    });
+    select({ assetId: null, clipId: null });
+  };
+  if (uses) setState({ modal: { kind: 'confirm', title: 'Excluir asset', message: `"${a.name}" está em ${uses} clipe(s) da timeline. Excluir o asset também remove esses clipes.`, confirmLabel: 'Excluir', onConfirm: doIt } });
+  else doIt();
+}
+
+export function addSceneAfterSelected() {
+  const s = getState();
+  const idx = Math.max(0, s.project.scenes.findIndex((x) => x.id === s.selection.sceneId));
+  let id = '';
+  commit('Nova cena', (p) => { id = addScene(p, idx).id; });
+  select({ sceneId: id, clipId: null });
+  const p = getState().project;
+  seek(sceneStarts(p)[p.scenes.findIndex((x) => x.id === id)]);
+}
+
+export function doUndo() { const l = undo(); if (l) toast('Desfeito: ' + l); }
+export function doRedo() { const l = redo(); if (l) toast('Refeito: ' + l); }

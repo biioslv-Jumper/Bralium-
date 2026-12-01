@@ -1,0 +1,30 @@
+{
+  "name": "rafa-studio-ai",
+  "productName": "Rafa Studio AI",
+  "version": "0.1.0",
+  "description": "Estúdio local de criação de vídeos e animações para TikTok, Shorts, Reels e YouTube.",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "web": "npm run build && node web/server.js",
+    "test": "npm run build && node --import tsx --test tests/unit/*.test.ts && node tests/e2e.mjs",
+    "test:unit": "node --import tsx --test tests/unit/*.test.ts",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "^33.0.0",
+    "esbuild": "^0.24.0",
+    "playwright": "^1.48.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

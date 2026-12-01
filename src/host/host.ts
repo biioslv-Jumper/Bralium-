@@ -1,0 +1,119 @@
+// Camada de "host": separa a interface (React) do sistema local.
+// Electron usa IPC; o modo navegador usa o servidor local (web/server.js). Ambos chamam core/service.js.
+import type { Project } from '../model/types';
+
+export interface SystemInfo {
+  platform: string; cpu: string; cores: number; ramTotalMB: number; ramFreeMB: number;
+  gpu: string | null; vramMB: number | null; gpuSource: string | null;
+  ffmpeg: { found: boolean; path: string | null; version: string | null; hasX264: boolean };
+  electronGpu?: string | null;
+}
+
+export interface RecoveryData { json: Project; path: string | null; assetsDir: string; writtenAt?: number }
+
+export interface Host {
+  kind: 'electron' | 'web';
+  nativeDialogs: boolean;
+  newWorkspace(): Promise<{ assetsDir: string }>;
+  importAsset(assetsDir: string, name: string, bytes: ArrayBuffer): Promise<{ file: string; size: number }>;
+  assetUrl(assetsDir: string, file: string): string;
+  saveProject(path: string, json: Project, assetsDir: string): Promise<{ path: string; assetsDir: string; savedAt: string }>;
+  openProject(path: string): Promise<{ project: Project; path: string; assetsDir: string; missing: string[] }>;
+  listProjects(): Promise<{ name: string; path: string; mtime: number }[]>;
+  defaultPaths(): Promise<{ projects: string; exports: string; base: string; plugins: string }>;
+  pickSavePath(suggestedName: string): Promise<string | null>;
+  pickOpenPath(): Promise<string | null>;
+  pickExportPath(suggestedName: string): Promise<string | null>;
+  writeRecovery(data: RecoveryData): Promise<unknown>;
+  readRecovery(): Promise<RecoveryData | null>;
+  clearRecovery(): Promise<unknown>;
+  exportBegin(opts: { name: string; outPath?: string; width: number; height: number; fps: number; totalFrames: number; quality: string }): Promise<{ jobId: string; outPath: string; encoder: string }>;
+  exportFrame(jobId: string, bytes: ArrayBuffer): Promise<unknown>;
+  exportEnd(jobId: string): Promise<{ outPath: string; size: number; frames: number }>;
+  exportCancel(jobId: string): Promise<unknown>;
+  revealFile(path: string): Promise<boolean>;
+  systemInfo(): Promise<SystemInfo>;
+  setDirty(dirty: boolean): void;
+}
+
+declare global {
+  interface Window {
+    rafaNative?: { invoke: (channel: string, ...args: unknown[]) => Promise<any>; platform: string };
+  }
+}
+
+function joinPath(dir: string, file: string) {
+  const sep = dir.includes('\\') && !dir.includes('/') ? '\\' : '/';
+  return dir.replace(/[\\/]+$/, '') + sep + file;
+}
+
+function electronHost(): Host {
+  const n = window.rafaNative!;
+  const svc = (fn: string, arg?: unknown) => n.invoke('service', fn, arg);
+  return {
+    kind: 'electron',
+    nativeDialogs: true,
+    newWorkspace: () => svc('newWorkspace'),
+    importAsset: (assetsDir, name, bytes) => svc('importAsset', { assetsDir, name, bytes: new Uint8Array(bytes) }),
+    assetUrl: (assetsDir, file) => 'rafa://asset/?p=' + encodeURIComponent(joinPath(assetsDir, file)),
+    saveProject: (path, json, assetsDir) => svc('saveProject', { path, json, assetsDir }),
+    openProject: (path) => svc('openProject', { path }),
+    listProjects: () => svc('listProjects'),
+    defaultPaths: () => svc('defaultPaths'),
+    pickSavePath: (name) => n.invoke('dialog:saveProject', name),
+    pickOpenPath: () => n.invoke('dialog:openProject'),
+    pickExportPath: (name) => n.invoke('dialog:export', name),
+    writeRecovery: (d) => svc('writeRecovery', d),
+    readRecovery: () => svc('readRecovery'),
+    clearRecovery: () => svc('clearRecovery'),
+    exportBegin: (o) => svc('exportBegin', o),
+    exportFrame: (jobId, bytes) => n.invoke('export:frame', jobId, new Uint8Array(bytes)),
+    exportEnd: (jobId) => svc('exportEnd', jobId),
+    exportCancel: (jobId) => svc('exportCancel', jobId),
+    revealFile: (p) => n.invoke('shell:reveal', p),
+    systemInfo: () => n.invoke('system:info'),
+    setDirty: (d) => { n.invoke('app:setDirty', d); },
+  };
+}
+
+function webHost(): Host {
+  async function call(fn: string, arg?: unknown) {
+    const r = await fetch('/api/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(arg ?? null) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    return j.result;
+  }
+  async function raw(fn: string, q: Record<string, string>, bytes: ArrayBuffer) {
+    const r = await fetch('/api/' + fn + '?' + new URLSearchParams(q), { method: 'POST', body: bytes });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    return j.result;
+  }
+  return {
+    kind: 'web',
+    nativeDialogs: false,
+    newWorkspace: () => call('newWorkspace'),
+    importAsset: (assetsDir, name, bytes) => raw('importAsset', { assetsDir, name }, bytes),
+    assetUrl: (assetsDir, file) => '/asset?p=' + encodeURIComponent(joinPath(assetsDir, file)),
+    saveProject: (path, json, assetsDir) => call('saveProject', { path, json, assetsDir }),
+    openProject: (path) => call('openProject', { path }),
+    listProjects: () => call('listProjects'),
+    defaultPaths: () => call('defaultPaths'),
+    pickSavePath: async () => null,
+    pickOpenPath: async () => null,
+    pickExportPath: async () => null,
+    writeRecovery: (d) => call('writeRecovery', d),
+    readRecovery: () => call('readRecovery'),
+    clearRecovery: () => call('clearRecovery'),
+    exportBegin: (o) => call('exportBegin', o),
+    exportFrame: (jobId, bytes) => raw('exportFrame', { jobId }, bytes),
+    exportEnd: (jobId) => call('exportEnd', jobId),
+    exportCancel: (jobId) => call('exportCancel', jobId),
+    revealFile: (p) => call('revealFile', p),
+    systemInfo: () => call('systemInfo'),
+    setDirty: () => {},
+  };
+}
+
+export const host: Host = typeof window !== 'undefined' && window.rafaNative ? electronHost() : webHost();
+export { joinPath };
