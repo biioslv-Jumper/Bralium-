@@ -94,6 +94,11 @@ export function planChat(message: string, p: Project, env: ChatEnv): AiPlan {
   if (/^(toca|toque|play|reproduz|mostra a previa)\b/.test(t)) return { ops, reply: 'Reproduzindo.', actions: ['play'], provider: 'local' };
   if (ops.length) return { ops, reply: say.join(' '), provider: 'local' };
 
+  // ---- descrição de cena/vídeo novo → AI Director ----
+  if (/^(cri[ae]|criar|faca|faz|gere|gera|monte|monta|quero)\b\s+(uma?|outra|mais uma)\s+(nova\s+)?(cena|cenas|video|short|animacao|sequencia)\s+(de|do|da|com|sobre|mostrando|onde|em|no|na)\b/.test(t)) {
+    return { ops: [], reply: '', provider: 'local', route: 'director' };
+  }
+
   // ---- abertura ----
   if (/(abertura|intro\b|introducao)/.test(t) && wantsAdd) {
     const dur = findSeconds(t) ?? 5;
@@ -128,6 +133,19 @@ export function planChat(message: string, p: Project, env: ChatEnv): AiPlan {
     const target = nums.length >= 2 ? Math.max(nums[0], nums[1]) : nums.length === 1 ? nums[0] : curIdx > 1 ? curIdx : 2;
     ops.push({ op: 'transition', scene: target, type, duration: findSeconds(t) ?? 0.6 });
     return { ops, reply: `Coloquei uma transição ${type} entre a cena ${target - 1} e a ${target}.`, provider: 'local' };
+  }
+
+  // ---- trocar mídia: "troque a música por X", "troque o dragão pela imagem Y" ----
+  const swap = /\b(troqu|troca|substitu|mud)\w*\b.*\b(por|pel[ao]|para)\s+(?:a |o |um |uma )?(?:imagem |musica |video |foto |audio )?["“]?([^"”]+?)["”]?\s*$/.exec(t);
+  if (swap && !/\b(cor|fonte|texto|transic|formato|versao)\b/.test(t)) {
+    const wanted = swap[3].trim();
+    const isMusic = /\b(musica|trilha|audio|som)\b/.test(t.slice(0, swap.index + swap[0].indexOf(swap[2])));
+    const asset = p.assets.find((a) => (!isMusic || a.kind === 'audio') && norm(a.name.replace(/\.[^.]+$/, '')).includes(wanted));
+    if (!asset) return { ops, reply: `Não achei "${wanted}" nos assets. Importe o arquivo e tente de novo.`, provider: 'local' };
+    const target = isMusic ? (() => { const c = p.scenes.flatMap((s) => s.clips).find((c) => c.type === 'audio' && p.tracks.find((tr) => tr.id === c.trackId)?.role === 'music'); return c ? { ref: c.id, name: c.name, type: c.type } : null; })() : resolveClip(t.slice(0, swap.index + 1 + swap[0].indexOf(swap[2])), p, env);
+    if (!target) { if (isMusic) { ops.push({ op: 'addAudio', asset: asset.id, role: 'music', scene: 1, start: 0 }); return { ops, reply: `Coloquei "${asset.name}" como música.`, provider: 'local' }; } return { ops, reply: 'Diga qual elemento trocar (ou selecione-o).', provider: 'local' }; }
+    ops.push({ op: 'replaceAsset', clip: target.ref, asset: asset.id });
+    return { ops, reply: `Troquei "${target.name}" por "${asset.name}".`, provider: 'local' };
   }
 
   // ---- música ----

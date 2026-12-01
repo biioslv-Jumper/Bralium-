@@ -25,10 +25,11 @@ function uniquePath(p) {
   return `${base}-${Date.now()}${ext}`;
 }
 
-function begin({ outPath, width, height, fps, totalFrames, quality = 'alta' }) {
+function begin({ outPath, width, height, fps, totalFrames, quality = 'alta', target = null }) {
   const ff = findFfmpeg();
   if (!ff.found) throw new Error('FFmpeg não encontrado. Rode "npm install" (instala ffmpeg-static) ou instale o FFmpeg no sistema.');
-  if (!outPath.toLowerCase().endsWith('.mp4')) outPath += '.mp4';
+  const ext = target ? target.ext : 'mp4';
+  outPath = outPath.replace(/\.(mp4|webm|mov|mkv|gif)$/i, '') + '.' + ext;
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   outPath = uniquePath(outPath);
   const tmpPath = outPath + '.part.mp4';
@@ -37,7 +38,9 @@ function begin({ outPath, width, height, fps, totalFrames, quality = 'alta' }) {
   const w = width % 2 ? width + 1 : width;
   const h = height % 2 ? height + 1 : height;
 
-  const video = ff.hasX264
+  // Com um formato de plugin, a 1ª passada gera um intermediário de alta qualidade, convertido na 2ª passada.
+  const video = target ? ['-c:v', ff.hasX264 ? 'libx264' : 'mpeg4', ...(ff.hasX264 ? ['-preset', 'veryfast', '-crf', '14'] : ['-q:v', '1']), '-pix_fmt', 'yuv420p']
+    : ff.hasX264
     ? ['-c:v', 'libx264', '-preset', q.preset, '-crf', String(q.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p']
     : ['-c:v', 'mpeg4', '-q:v', '2', '-pix_fmt', 'yuv420p'];
 
@@ -52,7 +55,7 @@ function begin({ outPath, width, height, fps, totalFrames, quality = 'alta' }) {
   ];
   const proc = spawn(ff.path, args, { stdio: ['pipe', 'ignore', 'pipe'] });
   const id = String(nextId++);
-  const job = { id, proc, outPath, tmpPath, frames: 0, totalFrames, duration, audioPath: null, stderr: '', error: null, done: null, ffPath: ff.path };
+  const job = { id, proc, outPath, tmpPath, frames: 0, totalFrames, duration, audioPath: null, stderr: '', error: null, done: null, ffPath: ff.path, target };
   proc.stderr.on('data', (d) => { job.stderr = (job.stderr + d.toString()).slice(-4000); });
   proc.stdin.on('error', (e) => { job.error = job.error || e; });
   job.done = new Promise((resolve) => proc.on('close', (code) => resolve(code)));
@@ -88,11 +91,20 @@ function audio(id, bytes) {
 /** Junta o vídeo com a mixagem (ou com silêncio, pois algumas redes rejeitam vídeo sem áudio). */
 function mux(job) {
   return new Promise((resolve, reject) => {
-    const finalTmp = job.outPath + '.mux.mp4';
+    const t = job.target;
+    const finalTmp = job.outPath + '.mux.' + (t ? t.ext : 'mp4');
     const audioIn = job.audioPath ? ['-i', job.audioPath] : ['-f', 'lavfi', '-t', job.duration.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo'];
-    const args = ['-hide_banner', '-y', '-loglevel', 'error', '-i', job.tmpPath, ...audioIn,
-      '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', job.duration.toFixed(3),
-      '-movflags', '+faststart', '-f', 'mp4', finalTmp];
+    let args;
+    if (!t) {
+      args = ['-hide_banner', '-y', '-loglevel', 'error', '-i', job.tmpPath, ...audioIn,
+        '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', job.duration.toFixed(3),
+        '-movflags', '+faststart', '-f', 'mp4', finalTmp];
+    } else {
+      const withAudio = t.audio && t.ext !== 'gif';
+      const gif = t.ext === 'gif' ? ['-vf', 'fps=15,scale=iw/2:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse'] : [];
+      args = ['-hide_banner', '-y', '-loglevel', 'error', '-i', job.tmpPath, ...(withAudio ? audioIn : []),
+        '-map', '0:v', ...(withAudio ? ['-map', '1:a'] : ['-an']), ...gif, ...t.args, '-t', job.duration.toFixed(3), finalTmp];
+    }
     const p = spawn(job.ffPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';
     p.stderr.on('data', (d) => { err += d; });

@@ -7,8 +7,21 @@ type Entry = { promise: Promise<AudioBuffer | null>; buffer: AudioBuffer | null;
 
 let ctx: AudioContext | null = null;
 const cache = new Map<string, Entry>();
+const MAX_AUDIO_SECONDS = 60 * 60; // ~1 h de áudio decodificado em memória
+
+function evictAudio(keep: string) {
+  let total = 0;
+  for (const e of cache.values()) total += e.buffer?.duration || 0;
+  for (const [k, e] of cache) { if (total <= MAX_AUDIO_SECONDS) break; if (k !== keep) { total -= e.buffer?.duration || 0; cache.delete(k); } }
+}
 const listeners = new Set<() => void>();
 let playing: { sources: AudioBufferSourceNode[]; ctxStart: number; from: number } | null = null;
+let master: GainNode | null = null;
+let masterVolume = 1;
+
+/** Volume geral da prévia (Configurações → Áudio). Não afeta a exportação. */
+export function setMasterVolume(v: number) { masterVolume = Math.max(0, Math.min(2, v)); if (master) master.gain.value = masterVolume; }
+function masterNode(c: AudioContext) { if (!master) { master = c.createGain(); master.connect(c.destination); } master.gain.value = masterVolume; return master; }
 
 export function onAudioLoaded(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; }
 
@@ -46,6 +59,7 @@ export function loadAudio(url: string): Entry {
       const buf = await audioContext().decodeAudioData(data);
       entry.buffer = buf;
       entry.peaks = computePeaks(buf);
+      evictAudio(url);
       return buf;
     } catch {
       entry.failed = true;
@@ -106,7 +120,7 @@ export async function startPlayback(p: Project, assetsDir: string, from: number)
     if (!a) continue;
     const e = loadAudio(assetAudioUrl(assetsDir, a));
     if (!e.buffer) continue; // ainda carregando: será ignorado nesta reprodução
-    const s = schedule(c, ev, e.buffer, from, when0, c.destination);
+    const s = schedule(c, ev, e.buffer, from, when0, masterNode(c));
     if (s) sources.push(s);
   }
   playing = { sources, ctxStart: when0, from };

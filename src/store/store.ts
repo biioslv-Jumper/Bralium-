@@ -22,15 +22,16 @@ export type Modal =
   | { kind: 'export' }
   | { kind: 'queue' }
   | { kind: 'settings'; tab?: string }
+  | { kind: 'about' }
   | { kind: 'open' }
   | { kind: 'saveAs' }
   | { kind: 'new' }
   | { kind: 'recovery'; data: { json: Project; path: string | null; assetsDir: string; writtenAt?: number } }
   | { kind: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => void };
 
-export interface ChatMessage { id: number; role: 'user' | 'assistant'; text: string; provider?: string; changed?: boolean; warnings?: string[]; at: number }
+export interface ChatMessage { id: number; role: 'user' | 'assistant'; text: string; provider?: string; changed?: boolean; warnings?: string[]; at: number; depthBefore?: number }
 
-export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'success' }
+export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'success'; expires?: number }
 
 export interface EditorState {
   project: Project;
@@ -52,6 +53,10 @@ export interface EditorState {
   canUndo: boolean;
   canRedo: boolean;
   ready: boolean;
+  layout: 'classic' | 'studio';
+  notifications: { id: number; text: string; kind: Toast['kind']; at: number; read: boolean }[];
+  /** Tamanho do histórico de desfazer (para 'voltar até aqui' no chat). */
+  historyDepth: number;
   chat: ChatMessage[];
   aiBusy: boolean;
   settings: any;
@@ -81,6 +86,9 @@ let state: EditorState = {
   canUndo: false,
   canRedo: false,
   ready: false,
+  layout: 'classic',
+  notifications: [],
+  historyDepth: 0,
   chat: [],
   aiBusy: false,
   settings: null,
@@ -117,7 +125,7 @@ export function commit(label: string, fn: (draft: Project) => void, opts: { merg
   }
   lastMergeKey = opts.merge || null;
   future = [];
-  setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false });
+  setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false, historyDepth: past.length });
 }
 
 export function endMerge() { lastMergeKey = null; }
@@ -127,7 +135,7 @@ export function undo() {
   if (!prev) return null;
   future.push({ project: state.project, label: prev.label });
   lastMergeKey = null;
-  setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true });
+  setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true, historyDepth: past.length });
   return prev.label;
 }
 
@@ -136,7 +144,7 @@ export function redo() {
   if (!next) return null;
   past.push({ project: state.project, label: next.label });
   lastMergeKey = null;
-  setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0 });
+  setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0, historyDepth: past.length });
   return next.label;
 }
 
@@ -144,12 +152,28 @@ export function resetHistory() {
   past = [];
   future = [];
   lastMergeKey = null;
-  setState({ canUndo: false, canRedo: false });
+  setState({ canUndo: false, canRedo: false, historyDepth: 0 });
+}
+
+/** Rótulos do histórico (mais recente por último) — usado pela lista de ações da IA. */
+export function historyLabels() { return past.map((p) => p.label); }
+
+/** Desfaz até o histórico ter `depth` passos. */
+export function undoTo(depth: number) {
+  let n = 0;
+  while (past.length > depth && undo()) n++;
+  return n;
 }
 
 let toastId = 1;
 export function toast(text: string, kind: Toast['kind'] = 'info', ms = 3500) {
-  const t = { id: toastId++, text, kind };
-  setState({ toasts: [...state.toasts, t].slice(-4) });
-  setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
+  const t = { id: toastId++, text, kind, expires: Date.now() + ms };
+  setState({ toasts: [...state.toasts, t].slice(-4), notifications: [{ id: t.id, text, kind, at: Date.now(), read: false }, ...state.notifications].slice(0, 200) });
+  setTimeout(pruneToasts, ms + 20);
+}
+
+/** Remove avisos vencidos (também chamado periodicamente, caso algum temporizador se perca). */
+export function pruneToasts() {
+  const now = Date.now();
+  if (state.toasts.some((x) => (x.expires || 0) <= now)) setState({ toasts: state.toasts.filter((x) => (x.expires || 0) > now) });
 }

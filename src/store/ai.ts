@@ -3,6 +3,7 @@
 import { applyOps } from '../ai/executor';
 import { planChat } from '../ai/chat';
 import { planDirector } from '../ai/director';
+import { norm } from '../ai/nlp';
 import { planWithLLM } from '../ai/providers/llm';
 import type { AiPlan } from '../ai/types';
 import { host } from '../host/host';
@@ -12,6 +13,7 @@ import type { Asset } from '../model/types';
 import { doRedo, doUndo, play, select } from './actions';
 import { commit, getState, setState, toast } from './store';
 import { enqueue } from '../export/queue';
+import { confirmExternal } from './polish';
 
 let msgId = 1;
 
@@ -48,9 +50,12 @@ export function applyPlan(plan: AiPlan, prompt: string): { changed: boolean; sum
     if (a === 'redo') doRedo();
     if (a === 'play') play();
     if (a === 'export') {
-      const s = getState();
-      // Exportar cria um arquivo novo (nunca sobrescreve): operação segura, vai para a fila.
-      enqueue(s.project, s.assetsDir, { name: s.project.name || 'video', quality: 'alta', resolution: 1 });
+      // Operação fora do projeto (cria um arquivo no disco): pede confirmação conforme as configurações.
+      confirmExternal('A IA quer exportar o vídeo', `Exportar "${getState().project.name}" para MP4 na pasta de exportações?`, () => {
+        const s = getState();
+        enqueue(s.project, s.assetsDir, { name: s.project.name || 'video', quality: 'alta', resolution: 1 });
+        setState({ modal: { kind: 'queue' } });
+      });
     }
   }
   if (created.length === 1) select({ clipId: created[0] });
@@ -111,14 +116,19 @@ export async function sendChat(text: string) {
   pushMessage('user', text);
   setState({ aiBusy: true });
   try {
-    const plan = await makePlan('chat', text);
+    let plan = await makePlan('chat', text);
+    // "Crie …" que não é um comando de edição vira um pedido ao Director (adiciona cenas, não apaga nada).
+    if (plan.route === 'director' || (!plan.ops.length && !plan.actions?.length && plan.provider === 'local' && /^(cri[ae]|criar|faca|faz|gere|gera|monte|monta)\b.*\b(video|cena|cenas|short|animacao|sequencia)\b/.test(norm(text)))) {
+      plan = planDirector(text, getState().project, { replace: /\b(do zero|novo video|video novo|substitu)/.test(norm(text)) });
+    }
+    const depthBefore = getState().historyDepth;
     const r = applyPlan(plan, text);
-    pushMessage('assistant', plan.reply || r.summary.join('; '), { provider: plan.provider, changed: r.changed || !!plan.actions?.length, warnings: r.warnings });
+    pushMessage('assistant', plan.reply || r.summary.join('; '), { provider: plan.provider, changed: r.changed || !!plan.actions?.length, warnings: r.warnings, depthBefore });
     return { plan, ...r };
   } finally { setState({ aiBusy: false }); }
 }
 
-function pushMessage(role: 'user' | 'assistant', text: string, extra: { provider?: string; changed?: boolean; warnings?: string[] } = {}) {
+function pushMessage(role: 'user' | 'assistant', text: string, extra: { provider?: string; changed?: boolean; warnings?: string[]; depthBefore?: number } = {}) {
   setState({ chat: [...getState().chat, { id: msgId++, role, text, at: Date.now(), ...extra }].slice(-200) });
 }
 

@@ -1,6 +1,6 @@
 // Modelo de dados do projeto Rafa Studio AI (formato .rafa).
 // Tempos em segundos. Posições em pixels do quadro final, com (0,0) no CENTRO do quadro.
-// Versão do formato: 2 (a v1 da Fase 1 é migrada automaticamente em normalizeProject).
+// Versão do formato: 3 (v1 e v2 são migradas automaticamente — ver src/projects/migrations.ts).
 
 export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'cubic' | 'back' | 'elastic' | 'bounce';
 
@@ -289,11 +289,13 @@ export interface ProjectSettings {
   fps: number;
 }
 
+export interface Marker { id: string; t: number; label: string; color: string }
+
 export interface AiHistoryEntry { id: string; at: string; prompt: string; summary: string; provider: string }
 
 export interface Project {
   format: 'rafa-studio-project';
-  version: 2;
+  version: 3;
   id: string;
   name: string;
   settings: ProjectSettings;
@@ -303,7 +305,16 @@ export interface Project {
   assetFolders: string[];
   characters: Character[];
   aiHistory: AiHistoryEntry[];
+  /** Marcadores na timeline (tempo global). */
+  markers: Marker[];
   createdAt: string;
   savedAt?: string;
-  metadata: { app: string; appVersion: string; description?: string; tags?: string[]; templateId?: string };
+  metadata: {
+    app: string; appVersion: string; description?: string; tags?: string[]; templateId?: string;
+    /** Histórico de versões do formato pelas quais o arquivo passou (migrações). */
+    formatHistory?: { version: number; at: string }[];
+    /** Resumo gravado ao salvar (para listas e diagnósticos). */
+    stats?: { duration: number; scenes: number; clips: number; assets: number };
+    modifiedAt?: string;
+  };
 }

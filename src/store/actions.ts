@@ -5,6 +5,7 @@ import { deleteSelectedKeys, duplicateSelectedKeys, duplicateTrack } from './mot
 import { importSrt } from './media';
 import { preloadProjectAudio, startPlayback, stopPlayback } from '../audio/engine';
 import { pauseIdleVideos } from '../engine/media';
+import { projectStats } from '../projects/migrations';
 import { assetKindFromName, createImageClip, createProject, createTextClip, createTrack, FORMAT_PRESETS, TEXT_STYLE_PRESETS, uid } from '../model/defaults';
 import {
   addScene, deleteClip, deleteScene, duplicateClip, duplicateScene, findClip, normalizeProject, round3, sceneAt, sceneStarts,
@@ -53,6 +54,7 @@ export async function saveTo(path: string, silent = false): Promise<boolean> {
   try {
     const name = path.split(/[\\/]/).pop()!.replace(/\.rafa$/i, '');
     const json = { ...s.project, name: s.projectPath === path ? s.project.name : name };
+    json.metadata = { ...json.metadata, stats: projectStats(json), modifiedAt: new Date().toISOString() };
     const r = await host.saveProject(path, json, s.assetsDir);
     const still = getState().project === s.project; // nada mudou durante o salvamento
     setState({
@@ -325,7 +327,8 @@ export function addSceneAfterSelected() {
   const s = getState();
   const idx = Math.max(0, s.project.scenes.findIndex((x) => x.id === s.selection.sceneId));
   let id = '';
-  commit('Nova cena', (p) => { id = addScene(p, idx).id; });
+  const dur = s.settings?.project?.defaultSceneDuration || 4;
+  commit('Nova cena', (p) => { const sc = addScene(p, idx); sc.duration = dur; id = sc.id; });
   select({ sceneId: id, clipId: null });
   const p = getState().project;
   seek(sceneStarts(p)[p.scenes.findIndex((x) => x.id === id)]);

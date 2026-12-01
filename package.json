@@ -1,7 +1,7 @@
 {
   "name": "rafa-studio-ai",
   "productName": "Rafa Studio AI",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Estúdio local de criação de vídeos e animações para TikTok, Shorts, Reels e YouTube.",
   "main": "electron/main.js",
   "private": true,
@@ -9,9 +9,12 @@
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",
     "web": "npm run build && node web/server.js",
-    "test": "npm run build && node --import tsx --test tests/unit/*.test.ts && node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs",
+    "test": "npm run build && node --import tsx --test tests/unit/*.test.ts && npm run test:e2e",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
-    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs"
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs && node tests/e2e-phase1011.mjs",
+    "dist:win": "npm run build -- --minify && electron-builder --win nsis",
+    "dist:mac": "npm run build -- --minify && electron-builder --mac",
+    "dist:linux": "npm run build -- --minify && electron-builder --linux AppImage"
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0"
@@ -25,6 +28,39 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "electron-builder": "^25.1.0"
+  },
+  "build": {
+    "appId": "com.rafastudio.ai",
+    "productName": "Rafa Studio AI",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**",
+      "core/**",
+      "dist/**",
+      "plugins/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.video"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Video"
+    }
   }
 }

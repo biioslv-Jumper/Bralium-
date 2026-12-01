@@ -10,7 +10,7 @@ export type ParamResolver = (fx: Effect, key: string) => number;
 export function activeEffects(effects: Effect[] | undefined) { return (effects || []).filter((e) => e.enabled && effectDef(e.type)); }
 
 export function needsLayer(effects: Effect[]) {
-  return effects.some((e) => { const p = effectDef(e.type)!.pipeline; return p === 'layer' || p === 'post'; });
+  return effects.some((e) => { const d = effectDef(e.type)!; return d.pipeline === 'layer' || d.pipeline === 'post' || !!d.custom?.tint; });
 }
 
 /** Monta a string de ctx.filter. `k` = pixels do canvas por pixel do projeto. */
@@ -18,6 +18,15 @@ export function filterString(effects: Effect[], val: ParamResolver, k: number, e
   const parts: string[] = [];
   let blur = extraBlur;
   for (const fx of effects) {
+    const def = effectDef(fx.type);
+    if (def?.custom) {
+      // Efeito de plugin: substitui {parâmetro} pelos valores (animáveis) e monta as funções de filtro.
+      for (const f of def.custom.filters) {
+        const v = f.value.replace(/\{([a-zA-Z0-9]+)\}/g, (_, k) => String(Math.round(val(fx, k) * 1000) / 1000));
+        parts.push(`${f.fn}(${f.fn === 'blur' ? (parseFloat(v) || 0) * k + 'px' : v})`);
+      }
+      continue;
+    }
     switch (fx.type) {
       case 'blur': blur += val(fx, 'amount'); break;
       case 'brightness': parts.push(`brightness(${val(fx, 'amount')}%)`); break;
@@ -100,7 +109,26 @@ export function applyLayerEffects(pool: LayerPool, layer: AnyCanvas, effects: Ef
   let cur = layer;
   const w = layer.width, h = layer.height;
   for (const fx of effects) {
-    const pipe = effectDef(fx.type)!.pipeline;
+    const def = effectDef(fx.type)!;
+    const pipe = def.pipeline;
+    if (def.custom?.tint) {
+      // Camada de cor do plugin (ex.: duotone): mistura a cor e mantém o contorno do conteúdo.
+      const tint = def.custom.tint;
+      const out = pool.acquire(w, h);
+      const o = ctx2d(out);
+      o.drawImage(cur, 0, 0);
+      o.globalCompositeOperation = tint.blend as GlobalCompositeOperation;
+      o.globalAlpha = tint.amountParam ? Math.max(0, Math.min(1, val(fx, tint.amountParam) / 100)) : 1;
+      o.fillStyle = tint.colorParam ? String(fx.params[tint.colorParam] || tint.color) : tint.color;
+      o.fillRect(0, 0, w, h);
+      o.globalAlpha = 1;
+      o.globalCompositeOperation = 'destination-in';
+      o.drawImage(cur, 0, 0);
+      o.globalCompositeOperation = 'source-over';
+      if (cur !== layer) pool.release(cur);
+      cur = out;
+      continue;
+    }
     if (pipe === 'filter') continue;
     if (fx.type === 'glow') {
       const out = pool.acquire(w, h);

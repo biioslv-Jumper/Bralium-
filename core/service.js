@@ -12,6 +12,8 @@ const tts = require('./tts');
 const ai = require('./ai');
 const settings = require('./settings');
 const library = require('./library');
+const plugins = require('./plugins');
+const logs = require('./logs');
 
 const PROJECT_EXT = '.rafa';
 const allowedRoots = new Set();
@@ -97,6 +99,8 @@ function saveProject({ path: projectPath, json, assetsDir }) {
     }
   }
   project.savedAt = new Date().toISOString();
+  // Backup da versão anterior (protege contra arquivo corrompido ou salvamento indesejado).
+  if (fs.existsSync(projectPath)) { try { fs.copyFileSync(projectPath, projectPath + '.bak'); } catch (_) {} }
   writeAtomic(projectPath, JSON.stringify(project, null, 2));
   return { path: projectPath, assetsDir: target, savedAt: project.savedAt };
 }
@@ -166,7 +170,12 @@ function exportBegin(opts) {
   const d = D();
   const name = safeName((opts.name || 'video') + '.mp4');
   const outPath = opts.outPath || path.join(d.exports, name);
-  const r = exporter.begin({ ...opts, outPath });
+  let target = null;
+  if (opts.presetId) {
+    target = plugins.exportPreset(opts.presetId);
+    if (!target) throw new Error('Formato de exportação não encontrado ou plugin desativado: ' + opts.presetId);
+  }
+  const r = exporter.begin({ ...opts, outPath, target });
   allow(r.outPath); // só o arquivo exportado, não a pasta inteira
   return r;
 }
@@ -223,6 +232,17 @@ function aiImage(o) { D(); return ai.image({ ...o, isAllowed }); }
 function aiTts(o) { D(); return ai.tts({ ...o, isAllowed }); }
 function aiTranscribe({ provider, assetsDir, file, language }) { return ai.transcribe({ provider, filePath: resolveAsset(assetsDir, file), language }); }
 
+// ---------- Plugins, logs e diagnóstico (Fase 10) ----------
+
+function pluginsList() { D(); return plugins.list().map((p) => ({ ...p, dir: undefined })); }
+function pluginsSetEnabled(o) { D(); return plugins.setEnabled(o).map((p) => ({ ...p, dir: undefined })); }
+function log({ level, source, message, extra }) { return logs.write(level || 'info', source || 'ui', message, extra); }
+function logsTail({ limit } = {}) { return logs.tail(limit || 200); }
+function diagnostics() {
+  const d = D();
+  return { paths: { base: d.base, logs: logs.logDir(), plugins: d.plugins }, node: process.version, platform: process.platform, arch: process.arch, uptime: Math.round(process.uptime()), memoryMB: Math.round(process.memoryUsage().rss / 1048576) };
+}
+
 // ---------- Biblioteca (Fases 7 e 9) ----------
 
 function libraryList({ kind }) { D(); return library.list(kind); }
@@ -242,6 +262,6 @@ module.exports = {
   writeRecovery, readRecovery, clearRecovery,
   exportBegin, exportFrame: exporter.frame, exportAudio: exporter.audio, exportEnd: exporter.end, exportCancel: exporter.cancel,
   convertAsset, detectSpeech, audioEnergy, ttsVoices, ttsSynthesize, exportHistory, addExportHistory, clearExportHistory,
-  libraryList, librarySave, libraryLoad, libraryRemove,
+  libraryList, librarySave, libraryLoad, libraryRemove, pluginsList, pluginsSetEnabled, log, logsTail, diagnostics,
   systemInfo, revealTarget, getSettings, updateSettings, aiChat, aiImage, aiTts, aiTranscribe, setSecretCodec: settings.setSecretCodec,
 };

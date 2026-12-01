@@ -13,7 +13,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 
 const SERVICE_FNS = new Set(['newWorkspace', 'importAsset', 'saveProject', 'openProject', 'listProjects', 'defaultPaths', 'writeRecovery',
   'readRecovery', 'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'convertAsset', 'detectSpeech', 'audioEnergy', 'ttsVoices', 'ttsSynthesize',
-  'exportHistory', 'addExportHistory', 'clearExportHistory', 'getSettings', 'updateSettings', 'aiChat', 'aiImage', 'aiTts', 'aiTranscribe', 'libraryList', 'librarySave', 'libraryLoad', 'libraryRemove']);
+  'exportHistory', 'addExportHistory', 'clearExportHistory', 'getSettings', 'updateSettings', 'aiChat', 'aiImage', 'aiTts', 'aiTranscribe', 'libraryList', 'librarySave', 'libraryLoad', 'libraryRemove', 'pluginsList', 'pluginsSetEnabled', 'log', 'logsTail', 'diagnostics']);
 
 // Necessário antes de app.ready: a interface e os assets ficam na mesma origem (canvas não fica "contaminado").
 protocol.registerSchemesAsPrivileged([{ scheme: 'rafa', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);

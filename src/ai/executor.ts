@@ -246,6 +246,20 @@ export function applyOps(p: Project, ops: Op[], env: ExecEnv): ApplyResult {
           res.summary.push(`"${c.name}" com ${finalD}s`);
           break;
         }
+        case 'replaceAsset': {
+          const c = clip(o.clip);
+          const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          if (!c || !('assetId' in c)) { res.warnings.push('Elemento de mídia não encontrado'); break; }
+          const kind = c.type === 'audio' ? 'audio' : c.type === 'video' ? 'video' : 'image';
+          const a = p.assets.find((x) => x.id === o.asset) || p.assets.find((x) => x.kind === kind && norm(x.name).includes(norm(o.asset)));
+          if (!a) { res.warnings.push(`"${o.asset}" não encontrado nos assets`); break; }
+          c.assetId = a.id;
+          if (c.type === 'image') c.swaps = [];
+          if (c.type === 'audio' || c.type === 'video') c.trimIn = 0;
+          res.summary.push(`"${c.name}" agora usa "${a.name}"`);
+          c.name = a.name;
+          break;
+        }
         case 'deleteClip': {
           const c = clip(o.clip);
           if (!c) { res.warnings.push('Elemento não encontrado'); break; }

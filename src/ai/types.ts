@@ -28,6 +28,7 @@ export type Op =
       text?: string; size?: NumOrRel; color?: string; font?: string; weight?: number; animIn?: AnimPreset; animOut?: AnimPreset; volume?: NumOrRel }
   | { op: 'animate'; clip: ClipRef; prop: string; from?: number; to: NumOrRel; start?: number; end?: number; easing?: Easing }
   | { op: 'retime'; clip: ClipRef; duration: number }
+  | { op: 'replaceAsset'; clip: ClipRef; asset: string }
   | { op: 'deleteClip'; clip: ClipRef }
   | { op: 'duplicateClip'; clip: ClipRef }
   | { op: 'addEffect'; scene?: SceneRef; clip?: ClipRef; effect: EffectType; params?: Record<string, number | string> }
@@ -46,6 +47,8 @@ export interface AiPlan {
   actions?: ('undo' | 'redo' | 'export' | 'play')[];
   /** Origem: 'local' (interpretador local) ou id do provider. */
   provider: string;
+  /** O chat pede que o pedido seja tratado pelo AI Director (criação de cenas a partir de descrição). */
+  route?: 'director';
 }
 
 export interface ApplyResult { summary: string[]; createdScenes: string[]; createdClips: string[]; warnings: string[] }

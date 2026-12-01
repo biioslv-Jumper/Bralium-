@@ -114,7 +114,7 @@ test('migração de projeto v1 (Fase 1) para v2', () => {
     assets: [], assetFolders: [],
   };
   const p = normalizeProject(v1);
-  assert.equal(p.version, 2);
+  assert.equal(p.version, 3);
   const c = p.scenes[0].clips[0];
   assert.equal(c.transform.scaleX, 100);
   assert.deepEqual(c.effects, []);

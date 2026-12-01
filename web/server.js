@@ -15,7 +15,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 
 const JSON_FNS = new Set(['newWorkspace', 'saveProject', 'openProject', 'listProjects', 'defaultPaths', 'writeRecovery', 'readRecovery',
   'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'systemInfo', 'convertAsset', 'detectSpeech', 'audioEnergy', 'ttsVoices', 'ttsSynthesize',
-  'exportHistory', 'addExportHistory', 'clearExportHistory', 'getSettings', 'updateSettings', 'aiChat', 'aiImage', 'aiTts', 'aiTranscribe', 'libraryList', 'librarySave', 'libraryLoad', 'libraryRemove']);
+  'exportHistory', 'addExportHistory', 'clearExportHistory', 'getSettings', 'updateSettings', 'aiChat', 'aiImage', 'aiTts', 'aiTranscribe', 'libraryList', 'librarySave', 'libraryLoad', 'libraryRemove', 'pluginsList', 'pluginsSetEnabled', 'log', 'logsTail', 'diagnostics']);
 
 function readBody(req, limit = 2 * 1024 * 1024 * 1024) {
   return new Promise((resolve, reject) => {

@@ -9,6 +9,8 @@ import { seek, select, stepFrames, stop, togglePlay } from '../store/actions';
 import { commit, endMerge, getState, setState, useStore } from '../store/store';
 import { formatTime, IconButton, Select } from './controls';
 import { Icon } from './icons';
+import { perf } from '../utils/perf';
+import { dropAsset } from '../store/polish';
 
 type Handle = { kind: 'scale' | 'sx' | 'sy' | 'rotate'; x: number; y: number };
 type Guide = { axis: 'x' | 'y'; pos: number };
@@ -75,9 +77,10 @@ export function Preview() {
   // Renderiza na resolução da tela (ou menor, conforme a qualidade escolhida): mantém a prévia fluida.
   useEffect(() => {
     const cv = canvasRef.current!;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let q = quality === 'auto' ? (playing ? 0.75 : 1) : QUALITY_SCALE[quality];
-    q = Math.min(q, 1);
+    const pf = perf();
+    const dpr = Math.min(pf.dprCap, window.devicePixelRatio || 1);
+    let q = quality === 'auto' ? (playing ? pf.playingScale : 1) : QUALITY_SCALE[quality];
+    q = Math.min(q, pf.previewCap);
     const pw = Math.max(16, Math.round(box.w * dpr * q)), ph = Math.max(16, Math.round(box.h * dpr * q));
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const ctx = cv.getContext('2d')!;
@@ -85,7 +88,7 @@ export function Preview() {
     const t0 = performance.now();
     const items = renderFrame(ctx, project, time, {
       pixelScale: k, getImage: makeGetter(project.assets, assetsDir), getVideoFrame: getVideoFrameGetter(project.assets, assetsDir, playing),
-      placeholders: true, lowQuality: quality === 'low',
+      placeholders: true, lowQuality: quality === 'low' || (playing && pf.lowQualityPlaying),
     });
     setDrawn(items);
     setRenderMs(performance.now() - t0);
@@ -287,7 +290,9 @@ export function Preview() {
 
   return (
     <div className="preview">
-      <div className={`stage ${cameraSel ? 'campan' : ''}`} ref={wrapRef} onPointerDown={onPointerDown} data-testid="stage">
+      <div className={`stage ${cameraSel ? 'campan' : ''}`} ref={wrapRef} onPointerDown={onPointerDown} data-testid="stage"
+        onDragOver={(e) => { if (e.dataTransfer.types.includes('application/x-rafa-asset')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }}
+        onDrop={(e) => { const id = e.dataTransfer.getData('application/x-rafa-asset'); if (!id) return; e.preventDefault(); e.stopPropagation(); dropAsset(id); }}>
         <canvas ref={canvasRef} data-testid="preview-canvas" style={{ width: box.w, height: box.h }} />
         <canvas ref={overlayRef} className="overlay" />
         {cameraSel && <div className="stagebadge">Câmera selecionada · arraste para mover a câmera</div>}

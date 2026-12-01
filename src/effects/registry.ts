@@ -15,8 +15,10 @@ export interface EffectParamDef {
 }
 
 export interface EffectDef {
-  type: EffectType;
+  type: EffectType | `plugin:${string}`;
   label: string;
+  /** Efeitos de plugin: funções de filtro com {parâmetros} e camada de cor opcional. */
+  custom?: { filters: { fn: string; value: string }[]; tint: { colorParam: string | null; color: string; amountParam: string | null; blend: string } | null; plugin: string };
   /** Usa filtro nativo do canvas (rápido, acelerado por GPU no Chromium) ou precisa de camada própria. */
   pipeline: 'filter' | 'layer' | 'post';
   params: EffectParamDef[];
@@ -76,9 +78,19 @@ export const EFFECTS: EffectDef[] = [
 
 export function effectDef(type: string) { return EFFECTS.find((e) => e.type === type); }
 
-export function createEffect(type: EffectType): Effect {
+/** Registra (ou substitui) um efeito vindo de plugin. */
+export function registerEffect(def: EffectDef) {
+  const i = EFFECTS.findIndex((e) => e.type === def.type);
+  if (i >= 0) EFFECTS[i] = def; else EFFECTS.push(def);
+}
+
+export function unregisterPluginEffects() {
+  for (let i = EFFECTS.length - 1; i >= 0; i--) if (EFFECTS[i].custom) EFFECTS.splice(i, 1);
+}
+
+export function createEffect(type: EffectType | string): Effect {
   const def = effectDef(type)!;
   const params: Record<string, number | string> = {};
   for (const p of def.params) params[p.key] = p.default;
-  return { id: uid('fx_'), type, enabled: true, params };
+  return { id: uid('fx_'), type: type as EffectType, enabled: true, params };
 }

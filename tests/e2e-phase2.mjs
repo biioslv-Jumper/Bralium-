@@ -192,7 +192,7 @@ try {
   await page.getByTestId('saveas-confirm').click();
   await page.waitForFunction(() => document.querySelector('[data-testid=save-status]').textContent.startsWith('Salvo'));
   const saved = JSON.parse(fs.readFileSync(path.join(home, 'Projetos', 'Fase 2.rafa'), 'utf8'));
-  ok(saved.version === 2 && saved.scenes[0].camera.keyframes.zoom?.length === 2 && saved.scenes[0].clips[0].effects.length === 2, 'formato v2 salvo com câmera e efeitos');
+  ok(saved.version === 3 && saved.scenes[0].camera.keyframes.zoom?.length === 2 && saved.scenes[0].clips[0].effects.length === 2 && saved.metadata.stats?.scenes === 2, 'formato v3 salvo com câmera, efeitos e estatísticas');
   await page.reload();
   await page.waitForSelector('.loading', { state: 'detached' });
   if (await page.getByTestId('recovery-dialog').count()) await page.getByText('Descartar').click();

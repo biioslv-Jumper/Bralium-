@@ -8,6 +8,7 @@ import { LayerPool } from '../engine/canvas';
 import { createExportVideoSource } from '../engine/media';
 import { renderFrame } from '../engine/render';
 import { totalDuration, totalFrames } from '../model/project';
+import { perf } from '../utils/perf';
 import type { Project } from '../model/types';
 
 export interface ExportOptions {
@@ -16,6 +17,10 @@ export interface ExportOptions {
   quality: 'alta' | 'media' | 'rapida';
   /** 1 = resolução do projeto, 0.5 = metade (exportação rápida/rascunho). */
   resolution: number;
+  /** Formato de exportação de plugin ('plugin/preset'); vazio = MP4 H.264. */
+  presetId?: string;
+  /** Quadros codificados em paralelo enquanto o anterior é enviado (modo de desempenho). */
+  pipeline?: number;
 }
 
 export interface ExportProgress { frame: number; total: number; percent: number; elapsed: number; eta: number; stage?: string }
@@ -48,20 +53,29 @@ export async function exportVideo(
   const t0 = performance.now();
   onProgress({ frame: 0, total, percent: 0, elapsed: 0, eta: 0, stage: 'Mixando áudio…' });
   const mix = await renderMixdown(project, assetsDir, Math.max(duration, totalDuration(project)));
-  const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality });
+  const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality, presetId: opts.presetId || undefined });
   try {
     if (mix) await host.exportAudio(job.jobId, encodeWav(mix));
+    // Envio em fila: o quadro N é enviado ao FFmpeg enquanto o N+1 é renderizado (até `pipeline` em voo).
+    const maxInFlight = Math.max(1, Math.min(4, opts.pipeline || perf().exportPipeline));
+    let sending: Promise<unknown> = Promise.resolve();
+    let inFlight = 0;
     for (let f = 0; f < total; f++) {
-      if (isCancelled()) { await host.exportCancel(job.jobId); return null; }
+      if (isCancelled()) { await sending.catch(() => {}); await host.exportCancel(job.jobId); return null; }
       const t = f / fps;
       await videos.prepare(t);
       renderFrame(ctx, project, t, { pixelScale: W / project.settings.width, getImage, getVideoFrame: videos.getter, pool });
       const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Falha ao codificar quadro'))), 'image/jpeg', 0.95));
-      await host.exportFrame(job.jobId, await blob.arrayBuffer());
+      const bytes = await blob.arrayBuffer();
+      while (inFlight >= maxInFlight) await sending;
+      inFlight++;
+      // A ordem é preservada: cada envio espera o anterior.
+      sending = sending.then(() => host.exportFrame(job.jobId, bytes)).finally(() => { inFlight--; });
       const elapsed = (performance.now() - t0) / 1000;
       const done = f + 1;
       onProgress({ frame: done, total, percent: Math.round((done / total) * 100), elapsed, eta: (elapsed / done) * (total - done), stage: 'Renderizando' });
     }
+    await sending;
     onProgress({ frame: total, total, percent: 100, elapsed: (performance.now() - t0) / 1000, eta: 0, stage: 'Finalizando MP4…' });
     const r = await host.exportEnd(job.jobId) as { outPath: string; size: number; frames: number; audio?: boolean };
     return { ...r, audio: !!r.audio, encoder: job.encoder, seconds: (performance.now() - t0) / 1000, width: W, height: H };

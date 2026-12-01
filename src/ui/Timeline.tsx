@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { allKeyTimes, cameraOf, findClip, moveClip, round3, sceneStarts, setSceneDuration, totalDuration, trimClip } from '../model/project';
 import { duplicateTrack, moveKeys, selectKey } from '../store/motion';
 import { Waveform } from './Waveform';
+import { dropAsset, removeMarker } from '../store/polish';
 import type { Clip, Project } from '../model/types';
 import { addTrack, deleteSelection, duplicateSelection, seek, select, splitAtPlayhead, stop } from '../store/actions';
 import { commit, endMerge, getState, setState, toast, useStore } from '../store/store';
@@ -13,7 +14,7 @@ const ICON: Record<string, string> = { text: 'text', particles: 'particles', ima
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
 
 function snapTargets(p: Project, excludeId: string, time: number): number[] {
-  const out = [time, ...sceneStarts(p), totalDuration(p)];
+  const out = [time, ...sceneStarts(p), totalDuration(p), ...p.markers.map((m) => m.t)];
   const starts = sceneStarts(p);
   p.scenes.forEach((s, i) => s.clips.forEach((c) => {
     if (c.id !== excludeId) out.push(starts[i] + c.start, starts[i] + c.start + c.duration);
@@ -174,6 +175,12 @@ export function Timeline() {
           <div className="tl-row tl-ruler">
             <div className="tl-head sticky">Tempo</div>
             <div className="tl-lane" onPointerDown={onRulerDown} data-testid="ruler">
+              {project.markers.map((m) => (
+                <span key={m.id} className="marker" style={{ left: m.t * zoom }} data-testid="marker" title={`${m.label} — ${m.t.toFixed(2)}s (duplo clique remove)`}
+                  onPointerDown={(e) => { e.stopPropagation(); stop(); seek(m.t); }} onDoubleClick={(e) => { e.stopPropagation(); removeMarker(m.id); }}>
+                  <Icon name="marker" size={10} /><em>{m.label}</em>
+                </span>
+              ))}
               {ticks.map((t) => (
                 <div key={t} className="tick" style={{ left: t * zoom }}><span>{t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}` : `${t}s`}</span></div>
               ))}
@@ -224,6 +231,8 @@ export function Timeline() {
                 data-track={tr.id}
                 data-testid={'track-' + tr.kind}
                 onPointerDown={(e) => { stop(); select({ clipId: null }); seek(xToTime(e.clientX)); }}
+                onDragOver={(e) => { if (e.dataTransfer.types.includes('application/x-rafa-asset')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }}
+                onDrop={(e) => { const id = e.dataTransfer.getData('application/x-rafa-asset'); if (!id) return; e.preventDefault(); e.stopPropagation(); dropAsset(id, { time: xToTime(e.clientX), trackId: tr.id }); }}
               >
                 {project.scenes.map((s, si) => s.clips.filter((c) => c.trackId === tr.id).map((c) => {
                   const keys = allKeyTimes(c);

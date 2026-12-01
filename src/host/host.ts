@@ -20,6 +20,17 @@ export interface ExportHistoryEntry {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AppSettings = any;
 
+export interface PluginInfo {
+  id: string; name: string; version: string; description: string; source: string; enabled: boolean; error: string | null;
+  contributes: {
+    effects: { type: string; label: string; params: any[]; filters: { fn: string; value: string }[]; tint: { colorParam: string | null; color: string; amountParam: string | null; blend: string } | null }[];
+    templates: { id: string; label: string; emoji: string; description: string; duration: number; fields: { key: string; label: string; default: string }[]; ops: any[] }[];
+    textPresets: { id: string; label: string; style: any }[];
+    captionStyles: { id: string; label: string; style: any; highlight: string; anim: string }[];
+    exportPresets: { id: string; label: string; ext: string; args: string[]; audio: boolean }[];
+  };
+}
+
 export interface RecoveryData { json: Project; path: string | null; assetsDir: string; writtenAt?: number }
 
 export interface Host {
@@ -38,7 +49,7 @@ export interface Host {
   writeRecovery(data: RecoveryData): Promise<unknown>;
   readRecovery(): Promise<RecoveryData | null>;
   clearRecovery(): Promise<unknown>;
-  exportBegin(opts: { name: string; outPath?: string; width: number; height: number; fps: number; totalFrames: number; quality: string }): Promise<{ jobId: string; outPath: string; encoder: string }>;
+  exportBegin(opts: { name: string; outPath?: string; width: number; height: number; fps: number; totalFrames: number; quality: string; presetId?: string }): Promise<{ jobId: string; outPath: string; encoder: string }>;
   exportFrame(jobId: string, bytes: ArrayBuffer): Promise<unknown>;
   exportEnd(jobId: string): Promise<{ outPath: string; size: number; frames: number }>;
   exportCancel(jobId: string): Promise<unknown>;
@@ -61,6 +72,11 @@ export interface Host {
   librarySave(o: { kind: 'characters' | 'templates'; item: unknown; assets: unknown[]; assetsDir: string }): Promise<{ id: string }>;
   libraryLoad(o: { kind: 'characters' | 'templates'; id: string; assetsDir: string }): Promise<any>;
   libraryRemove(o: { kind: 'characters' | 'templates'; id: string }): Promise<unknown>;
+  pluginsList(): Promise<PluginInfo[]>;
+  pluginsSetEnabled(o: { id: string; enabled: boolean }): Promise<PluginInfo[]>;
+  log(o: { level: 'info' | 'warn' | 'error'; source?: string; message: string; extra?: unknown }): Promise<unknown>;
+  logsTail(o?: { limit?: number }): Promise<{ t: string; level: string; source: string; message: string; extra?: unknown }[]>;
+  diagnostics(): Promise<any>;
   revealFile(path: string): Promise<boolean>;
   systemInfo(): Promise<SystemInfo>;
   setDirty(dirty: boolean): void;
@@ -119,6 +135,11 @@ function electronHost(): Host {
     librarySave: (o) => svc('librarySave', o),
     libraryLoad: (o) => svc('libraryLoad', o),
     libraryRemove: (o) => svc('libraryRemove', o),
+    pluginsList: () => svc('pluginsList'),
+    pluginsSetEnabled: (o) => svc('pluginsSetEnabled', o),
+    log: (o) => svc('log', o),
+    logsTail: (o) => svc('logsTail', o || {}),
+    diagnostics: () => svc('diagnostics'),
     revealFile: (p) => n.invoke('shell:reveal', p),
     systemInfo: () => n.invoke('system:info'),
     setDirty: (d) => { n.invoke('app:setDirty', d); },
@@ -177,6 +198,11 @@ function webHost(): Host {
     librarySave: (o) => call('librarySave', o),
     libraryLoad: (o) => call('libraryLoad', o),
     libraryRemove: (o) => call('libraryRemove', o),
+    pluginsList: () => call('pluginsList'),
+    pluginsSetEnabled: (o) => call('pluginsSetEnabled', o),
+    log: (o) => call('log', o),
+    logsTail: (o) => call('logsTail', o || {}),
+    diagnostics: () => call('diagnostics'),
     revealFile: (p) => call('revealFile', p),
     systemInfo: () => call('systemInfo'),
     setDirty: () => {},

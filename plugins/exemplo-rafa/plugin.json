@@ -1,0 +1,73 @@
+{
+  "id": "exemplo-rafa",
+  "name": "Pacote de exemplo",
+  "version": "1.0.0",
+  "description": "Plugin de exemplo que acompanha o Rafa Studio AI: efeitos Sépia e Duotone, preset de texto, estilo de legenda, template e exportação WebM/GIF. Copie esta pasta para criar o seu.",
+  "contributes": {
+    "effects": [
+      {
+        "id": "sepia",
+        "label": "Sépia (plugin)",
+        "params": [
+          { "key": "amount", "label": "Intensidade", "kind": "number", "default": 80, "min": 0, "max": 100, "unit": "%" },
+          { "key": "warm", "label": "Calor", "kind": "number", "default": 10, "min": -60, "max": 60, "unit": "°" }
+        ],
+        "filters": [
+          { "fn": "sepia", "value": "{amount}%" },
+          { "fn": "hue-rotate", "value": "{warm}deg" }
+        ]
+      },
+      {
+        "id": "duotone",
+        "label": "Duotone (plugin)",
+        "params": [
+          { "key": "color", "label": "Cor", "kind": "color", "default": "#7c5cff" },
+          { "key": "amount", "label": "Força", "kind": "number", "default": 70, "min": 0, "max": 100, "unit": "%" }
+        ],
+        "filters": [{ "fn": "grayscale", "value": "100%" }],
+        "tint": { "colorParam": "color", "amountParam": "amount", "blend": "color" }
+      }
+    ],
+    "textPresets": [
+      { "id": "retro", "label": "Retrô (plugin)", "style": { "font": "Georgia", "size": 100, "weight": 900, "color": "#ffcf5c", "strokeColor": "#5a1e00", "strokeWidth": 10, "shadow": true, "italic": true } }
+    ],
+    "captionStyles": [
+      { "id": "neonplugin", "label": "Neon (plugin)", "style": { "font": "Arial", "size": 80, "weight": 900, "color": "#ffffff", "strokeWidth": 0, "shadow": true, "shadowColor": "rgba(46,230,214,0.9)", "shadowBlur": 30 }, "highlight": "#2ee6d6", "anim": "pop" }
+    ],
+    "templates": [
+      {
+        "id": "lista-top3",
+        "label": "Top 3",
+        "emoji": "🏆",
+        "description": "Ranking com 3 itens",
+        "duration": 15,
+        "fields": [
+          { "key": "titulo", "label": "Título", "default": "TOP 3" },
+          { "key": "item1", "label": "Item 3º", "default": "Terceiro" },
+          { "key": "item2", "label": "Item 2º", "default": "Segundo" },
+          { "key": "item3", "label": "Item 1º", "default": "Primeiro" }
+        ],
+        "ops": [
+          { "op": "clearProject" },
+          { "op": "addScene", "name": "Título", "duration": 3, "background": "#1b1b2f" },
+          { "op": "addText", "scene": "$1", "text": "{{titulo}}", "preset": "titulo", "animIn": "zoom" },
+          { "op": "addScene", "name": "3º", "duration": 4, "background": "#2a1a40" },
+          { "op": "addText", "scene": "$2", "text": "3º {{item1}}", "preset": "destaque", "animIn": "pop" },
+          { "op": "addScene", "name": "2º", "duration": 4, "background": "#33081e" },
+          { "op": "addText", "scene": "$3", "text": "2º {{item2}}", "preset": "destaque", "animIn": "pop" },
+          { "op": "addScene", "name": "1º", "duration": 4, "background": "#3a2010" },
+          { "op": "addText", "scene": "$4", "text": "1º {{item3}}", "preset": "destaque", "animIn": "bounce" },
+          { "op": "addParticles", "scene": "$4", "preset": "sparks" },
+          { "op": "transition", "scene": "$2", "type": "flash", "duration": 0.25 },
+          { "op": "transition", "scene": "$3", "type": "flash", "duration": 0.25 },
+          { "op": "transition", "scene": "$4", "type": "flash", "duration": 0.25 },
+          { "op": "deleteScene", "scene": 1 }
+        ]
+      }
+    ],
+    "exportPresets": [
+      { "id": "webm-vp9", "label": "WebM (VP9 + Opus)", "ext": "webm", "args": ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "32", "-row-mt", "1", "-deadline", "realtime", "-cpu-used", "8", "-pix_fmt", "yuv420p", "-c:a", "libopus", "-b:a", "128k"] },
+      { "id": "gif", "label": "GIF animado (sem áudio)", "ext": "gif", "args": ["-loop", "0"], "audio": false }
+    ]
+  }
+}

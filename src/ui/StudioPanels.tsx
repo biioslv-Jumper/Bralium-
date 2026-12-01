@@ -6,10 +6,11 @@ import { CAPTION_STYLES } from '../engine/captions';
 import { sceneAt } from '../model/project';
 import type { ReferenceKind } from '../model/types';
 import { BUILTIN_TEMPLATES, parseBatch } from '../templates/templates';
+import { pluginTemplates } from '../plugins/registry';
 import { SHORT_STYLES } from '../templates/shorts';
 import { useQueue, cancelJob } from '../export/queue';
 import {
-  addCharacterImage, addCharacterToScene, applyBuiltinTemplate, applyUserTemplate, autoBeatSync, autoCaptions, autoCutSilence, autoHighlights, autoJumpCuts,
+  addCharacterImage, addCharacterToScene, applyBuiltinTemplate, applyPluginTemplate, applyUserTemplate, autoBeatSync, autoCaptions, autoCutSilence, autoHighlights, autoJumpCuts,
   createCharacterFromAsset, deleteCharacter, generateShort, importCharacterFromLibrary, loadUserTemplate, runBatch, saveAsTemplate, saveCharacterToLibrary, updateCharacter,
 } from '../store/studio';
 import { activeProvider } from '../store/ai';
@@ -226,11 +227,12 @@ export function TemplatesPanel() {
   const refresh = () => host.libraryList('templates').then(setUserList).catch(() => setUserList([]));
   useEffect(() => { refresh(); }, []);
   const builtin = sel.startsWith('builtin:') ? BUILTIN_TEMPLATES.find((t) => t.id === sel.slice(8)) : null;
+  const plugTpl = sel.startsWith('plugin:') ? pluginTemplates.find((t) => t.id === sel.slice(7)) : null;
   useEffect(() => {
     setValues({});
     if (sel.startsWith('user:')) loadUserTemplate(sel.slice(5)).then(setUserTpl).catch((e) => toast(e.message, 'error')); else setUserTpl(null);
   }, [sel]);
-  const fields = builtin ? builtin.fields : (userTpl?.fields || []).map((f) => ({ key: f.key, label: f.label, default: '' }));
+  const fields = builtin ? builtin.fields : plugTpl ? plugTpl.fields : (userTpl?.fields || []).map((f) => ({ key: f.key, label: f.label, default: '' }));
   const rows = parseBatch(batchText);
   const batchJobs = jobs.filter((j) => batchIds.includes(j.id));
   const done = batchJobs.filter((j) => j.status === 'done').length;
@@ -241,6 +243,11 @@ export function TemplatesPanel() {
         <div className="tplgrid">
           {BUILTIN_TEMPLATES.map((t) => (
             <button key={t.id} className={`tplcard ${sel === 'builtin:' + t.id ? 'on' : ''}`} onClick={() => setSel('builtin:' + t.id)} data-testid={'tpl-' + t.id} title={t.description}>
+              <span className="emoji">{t.emoji}</span><b>{t.label}</b>
+            </button>
+          ))}
+          {pluginTemplates.map((t) => (
+            <button key={t.id} className={`tplcard ${sel === 'plugin:' + t.id ? 'on' : ''}`} onClick={() => setSel('plugin:' + t.id)} data-testid={'tpl-plugin-' + t.id.split('/')[1]} title={t.description}>
               <span className="emoji">{t.emoji}</span><b>{t.label}</b>
             </button>
           ))}
@@ -264,6 +271,7 @@ export function TemplatesPanel() {
         </>}
         <button className="btn primary small" data-testid="tpl-apply" onClick={() => {
           if (builtin) applyBuiltinTemplate(builtin.id, values, { format, duration });
+          else if (plugTpl) applyPluginTemplate(plugTpl.id, values);
           else if (userTpl) applyUserTemplate(userTpl.project, values);
         }}>Usar template (substitui o projeto)</button>
 
@@ -278,7 +286,7 @@ export function TemplatesPanel() {
         <Row label="Nome do arquivo"><input className="text" value={namePattern} onChange={(e) => setNamePattern(e.target.value)} data-testid="batch-name" /></Row>
         <div className="btnrow">
           <button className="btn primary small" disabled={!rows.length} data-testid="batch-run" onClick={async () => {
-            const src = builtin ? { kind: 'builtin' as const, id: builtin.id } : { kind: 'user' as const, id: sel.slice(5) };
+            const src = builtin ? { kind: 'builtin' as const, id: builtin.id } : plugTpl ? { kind: 'plugin' as const, id: plugTpl.id } : { kind: 'user' as const, id: sel.slice(5) };
             setBatchIds(await runBatch(src, rows, { format, duration, namePattern, resolution: 0.5 }));
           }}>Gerar {rows.length} vídeo(s)</button>
           {batchJobs.some((j) => j.status === 'queued' || j.status === 'running') && <button className="btn small danger" onClick={() => batchJobs.forEach((j) => cancelJob(j.id))} data-testid="batch-cancel">Cancelar lote</button>}

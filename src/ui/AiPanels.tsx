@@ -4,7 +4,8 @@ import { CHAT_EXAMPLES } from '../ai/chat';
 import { PROVIDERS } from '../ai/providers/registry';
 import { activeProvider, clearChat, runDirector, sendChat } from '../store/ai';
 import { doUndo } from '../store/actions';
-import { setState, useStore } from '../store/store';
+import { getState, setState, useStore } from '../store/store';
+import { revertTo } from '../store/polish';
 import { Icon } from './icons';
 
 const DIRECTOR_EXAMPLES = [
@@ -93,7 +94,12 @@ export function ChatView({ compact = false }: { compact?: boolean }) {
               <div className="msgmeta">
                 {m.changed ? <span className="ok">✓ projeto alterado</span> : <span className="muted">sem alterações</span>}
                 {m.provider && <span className="muted"> · {m.provider === 'local' ? 'interpretador local' : m.provider}</span>}
-                {m.changed && <button className="linkbtn" onClick={() => doUndo()}>desfazer</button>}
+                {m.changed && m.depthBefore != null && <button className="linkbtn" data-testid="msg-revert" onClick={() => {
+                  const later = getState().historyDepth - m.depthBefore! - 1;
+                  const go = () => revertTo(m.depthBefore!);
+                  if (later > 0) setState({ modal: { kind: 'confirm', title: 'Voltar até aqui', message: `Isso desfaz esta ação da IA e mais ${later} alteração(ões) feitas depois dela.`, confirmLabel: 'Voltar', onConfirm: go } });
+                  else go();
+                }}>voltar até aqui</button>}
                 {m.warnings?.length ? <div className="warn">{m.warnings.join(' · ')}</div> : null}
               </div>
             )}

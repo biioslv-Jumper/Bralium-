@@ -771,7 +771,7 @@
   var require_react_dom_production = __commonJS({
     "../../../opt/npm-tools/node_modules/react-dom/cjs/react-dom.production.js"(exports) {
       "use strict";
-      var React15 = require_react();
+      var React17 = require_react();
       function formatProdErrorMessage(code) {
         var url = "https://react.dev/errors/" + code;
         if (1 < arguments.length) {
@@ -811,7 +811,7 @@
           implementation
         };
       }
-      var ReactSharedInternals = React15.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+      var ReactSharedInternals = React17.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       function getCrossOriginStringAs(as, input) {
         if ("font" === as) return "";
         if ("string" === typeof input)
@@ -947,7 +947,7 @@
     "../../../opt/npm-tools/node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
       "use strict";
       var Scheduler = require_scheduler();
-      var React15 = require_react();
+      var React17 = require_react();
       var ReactDOM = require_react_dom();
       function formatProdErrorMessage(code) {
         var url = "https://react.dev/errors/" + code;
@@ -1138,7 +1138,7 @@
         return null;
       }
       var isArrayImpl = Array.isArray;
-      var ReactSharedInternals = React15.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+      var ReactSharedInternals = React17.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
       var sharedNotPendingObject = {
         pending: false,
@@ -1370,11 +1370,11 @@
           }
       }
       var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback;
-      var log = Math.log;
+      var log2 = Math.log;
       var LN2 = Math.LN2;
       function clz32Fallback(x) {
         x >>>= 0;
-        return 0 === x ? 32 : 31 - (log(x) / LN2 | 0) | 0;
+        return 0 === x ? 32 : 31 - (log2(x) / LN2 | 0) | 0;
       }
       var nextTransitionUpdateLane = 256;
       var nextTransitionDeferredLane = 262144;
@@ -2786,33 +2786,33 @@
         Component = Component.prototype;
         return !(!Component || !Component.isReactComponent);
       }
-      function createWorkInProgress(current, pendingProps) {
-        var workInProgress2 = current.alternate;
+      function createWorkInProgress(current2, pendingProps) {
+        var workInProgress2 = current2.alternate;
         null === workInProgress2 ? (workInProgress2 = createFiberImplClass(
-          current.tag,
+          current2.tag,
           pendingProps,
-          current.key,
-          current.mode
-        ), workInProgress2.elementType = current.elementType, workInProgress2.type = current.type, workInProgress2.stateNode = current.stateNode, workInProgress2.alternate = current, current.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
-        workInProgress2.flags = current.flags & 65011712;
-        workInProgress2.childLanes = current.childLanes;
-        workInProgress2.lanes = current.lanes;
-        workInProgress2.child = current.child;
-        workInProgress2.memoizedProps = current.memoizedProps;
-        workInProgress2.memoizedState = current.memoizedState;
-        workInProgress2.updateQueue = current.updateQueue;
-        pendingProps = current.dependencies;
+          current2.key,
+          current2.mode
+        ), workInProgress2.elementType = current2.elementType, workInProgress2.type = current2.type, workInProgress2.stateNode = current2.stateNode, workInProgress2.alternate = current2, current2.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current2.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
+        workInProgress2.flags = current2.flags & 65011712;
+        workInProgress2.childLanes = current2.childLanes;
+        workInProgress2.lanes = current2.lanes;
+        workInProgress2.child = current2.child;
+        workInProgress2.memoizedProps = current2.memoizedProps;
+        workInProgress2.memoizedState = current2.memoizedState;
+        workInProgress2.updateQueue = current2.updateQueue;
+        pendingProps = current2.dependencies;
         workInProgress2.dependencies = null === pendingProps ? null : { lanes: pendingProps.lanes, firstContext: pendingProps.firstContext };
-        workInProgress2.sibling = current.sibling;
-        workInProgress2.index = current.index;
-        workInProgress2.ref = current.ref;
-        workInProgress2.refCleanup = current.refCleanup;
+        workInProgress2.sibling = current2.sibling;
+        workInProgress2.index = current2.index;
+        workInProgress2.ref = current2.ref;
+        workInProgress2.refCleanup = current2.refCleanup;
         return workInProgress2;
       }
       function resetWorkInProgress(workInProgress2, renderLanes2) {
         workInProgress2.flags &= 65011714;
-        var current = workInProgress2.alternate;
-        null === current ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current.childLanes, workInProgress2.lanes = current.lanes, workInProgress2.child = current.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current.memoizedProps, workInProgress2.memoizedState = current.memoizedState, workInProgress2.updateQueue = current.updateQueue, workInProgress2.type = current.type, renderLanes2 = current.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
+        var current2 = workInProgress2.alternate;
+        null === current2 ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current2.childLanes, workInProgress2.lanes = current2.lanes, workInProgress2.child = current2.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current2.memoizedProps, workInProgress2.memoizedState = current2.memoizedState, workInProgress2.updateQueue = current2.updateQueue, workInProgress2.type = current2.type, renderLanes2 = current2.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
           lanes: renderLanes2.lanes,
           firstContext: renderLanes2.firstContext
         });
@@ -3177,8 +3177,8 @@
           fiber = nextFiber;
         }
       }
-      function propagateParentContextChanges(current, workInProgress2, renderLanes2, forcePropagateEntireTree) {
-        current = null;
+      function propagateParentContextChanges(current2, workInProgress2, renderLanes2, forcePropagateEntireTree) {
+        current2 = null;
         for (var parent = workInProgress2, isInsidePropagationBailout = false; null !== parent; ) {
           if (!isInsidePropagationBailout) {
             if (0 !== (parent.flags & 524288)) isInsidePropagationBailout = true;
@@ -3190,18 +3190,18 @@
             currentParent = currentParent.memoizedProps;
             if (null !== currentParent) {
               var context = parent.type;
-              objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context) : current = [context]);
+              objectIs(parent.pendingProps.value, currentParent.value) || (null !== current2 ? current2.push(context) : current2 = [context]);
             }
           } else if (parent === hostTransitionProviderCursor.current) {
             currentParent = parent.alternate;
             if (null === currentParent) throw Error(formatProdErrorMessage(387));
-            currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current ? current.push(HostTransitionContext) : current = [HostTransitionContext]);
+            currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current2 ? current2.push(HostTransitionContext) : current2 = [HostTransitionContext]);
           }
           parent = parent.return;
         }
-        null !== current && propagateContextChanges(
+        null !== current2 && propagateContextChanges(
           workInProgress2,
-          current,
+          current2,
           renderLanes2,
           forcePropagateEntireTree
         );
@@ -3486,26 +3486,26 @@
           shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 67108866);
           return newFiber;
         }
-        function updateTextNode(returnFiber, current, textContent, lanes) {
-          if (null === current || 6 !== current.tag)
-            return current = createFiberFromText(textContent, returnFiber.mode, lanes), current.return = returnFiber, current;
-          current = useFiber(current, textContent);
-          current.return = returnFiber;
-          return current;
+        function updateTextNode(returnFiber, current2, textContent, lanes) {
+          if (null === current2 || 6 !== current2.tag)
+            return current2 = createFiberFromText(textContent, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, textContent);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updateElement(returnFiber, current, element, lanes) {
+        function updateElement(returnFiber, current2, element, lanes) {
           var elementType = element.type;
           if (elementType === REACT_FRAGMENT_TYPE)
             return updateFragment(
               returnFiber,
-              current,
+              current2,
               element.props.children,
               lanes,
               element.key
             );
-          if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type))
-            return current = useFiber(current, element.props), coerceRef(current, element), current.return = returnFiber, current;
-          current = createFiberFromTypeAndProps(
+          if (null !== current2 && (current2.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current2.type))
+            return current2 = useFiber(current2, element.props), coerceRef(current2, element), current2.return = returnFiber, current2;
+          current2 = createFiberFromTypeAndProps(
             element.type,
             element.key,
             element.props,
@@ -3513,28 +3513,28 @@
             returnFiber.mode,
             lanes
           );
-          coerceRef(current, element);
-          current.return = returnFiber;
-          return current;
+          coerceRef(current2, element);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updatePortal(returnFiber, current, portal, lanes) {
-          if (null === current || 4 !== current.tag || current.stateNode.containerInfo !== portal.containerInfo || current.stateNode.implementation !== portal.implementation)
-            return current = createFiberFromPortal(portal, returnFiber.mode, lanes), current.return = returnFiber, current;
-          current = useFiber(current, portal.children || []);
-          current.return = returnFiber;
-          return current;
+        function updatePortal(returnFiber, current2, portal, lanes) {
+          if (null === current2 || 4 !== current2.tag || current2.stateNode.containerInfo !== portal.containerInfo || current2.stateNode.implementation !== portal.implementation)
+            return current2 = createFiberFromPortal(portal, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, portal.children || []);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updateFragment(returnFiber, current, fragment, lanes, key) {
-          if (null === current || 7 !== current.tag)
-            return current = createFiberFromFragment(
+        function updateFragment(returnFiber, current2, fragment, lanes, key) {
+          if (null === current2 || 7 !== current2.tag)
+            return current2 = createFiberFromFragment(
               fragment,
               returnFiber.mode,
               lanes,
               key
-            ), current.return = returnFiber, current;
-          current = useFiber(current, fragment);
-          current.return = returnFiber;
-          return current;
+            ), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, fragment);
+          current2.return = returnFiber;
+          return current2;
         }
         function createChild(returnFiber, newChild, lanes) {
           if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
@@ -3897,13 +3897,13 @@
           callbacks: null
         };
       }
-      function cloneUpdateQueue(current, workInProgress2) {
-        current = current.updateQueue;
-        workInProgress2.updateQueue === current && (workInProgress2.updateQueue = {
-          baseState: current.baseState,
-          firstBaseUpdate: current.firstBaseUpdate,
-          lastBaseUpdate: current.lastBaseUpdate,
-          shared: current.shared,
+      function cloneUpdateQueue(current2, workInProgress2) {
+        current2 = current2.updateQueue;
+        workInProgress2.updateQueue === current2 && (workInProgress2.updateQueue = {
+          baseState: current2.baseState,
+          firstBaseUpdate: current2.firstBaseUpdate,
+          lastBaseUpdate: current2.lastBaseUpdate,
+          shared: current2.shared,
           callbacks: null
         });
       }
@@ -3936,8 +3936,8 @@
         }
       }
       function enqueueCapturedUpdate(workInProgress2, capturedUpdate) {
-        var queue = workInProgress2.updateQueue, current = workInProgress2.alternate;
-        if (null !== current && (current = current.updateQueue, queue === current)) {
+        var queue = workInProgress2.updateQueue, current2 = workInProgress2.alternate;
+        if (null !== current2 && (current2 = current2.updateQueue, queue === current2)) {
           var newFirst = null, newLast = null;
           queue = queue.firstBaseUpdate;
           if (null !== queue) {
@@ -3955,11 +3955,11 @@
             null === newLast ? newFirst = newLast = capturedUpdate : newLast = newLast.next = capturedUpdate;
           } else newFirst = newLast = capturedUpdate;
           queue = {
-            baseState: current.baseState,
+            baseState: current2.baseState,
             firstBaseUpdate: newFirst,
             lastBaseUpdate: newLast,
-            shared: current.shared,
-            callbacks: current.callbacks
+            shared: current2.shared,
+            callbacks: current2.callbacks
           };
           workInProgress2.updateQueue = queue;
           return;
@@ -3986,19 +3986,19 @@
           lastPendingUpdate.next = null;
           null === lastBaseUpdate ? firstBaseUpdate = firstPendingUpdate : lastBaseUpdate.next = firstPendingUpdate;
           lastBaseUpdate = lastPendingUpdate;
-          var current = workInProgress$jscomp$0.alternate;
-          null !== current && (current = current.updateQueue, pendingQueue = current.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current.lastBaseUpdate = lastPendingUpdate));
+          var current2 = workInProgress$jscomp$0.alternate;
+          null !== current2 && (current2 = current2.updateQueue, pendingQueue = current2.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current2.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current2.lastBaseUpdate = lastPendingUpdate));
         }
         if (null !== firstBaseUpdate) {
           var newState = queue.baseState;
           lastBaseUpdate = 0;
-          current = firstPendingUpdate = lastPendingUpdate = null;
+          current2 = firstPendingUpdate = lastPendingUpdate = null;
           pendingQueue = firstBaseUpdate;
           do {
             var updateLane = pendingQueue.lane & -536870913, isHiddenUpdate = updateLane !== pendingQueue.lane;
             if (isHiddenUpdate ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes2 & updateLane) === updateLane) {
               0 !== updateLane && updateLane === currentEntangledLane && (didReadFromEntangledAsyncAction = true);
-              null !== current && (current = current.next = {
+              null !== current2 && (current2 = current2.next = {
                 lane: 0,
                 tag: pendingQueue.tag,
                 payload: pendingQueue.payload,
@@ -4039,7 +4039,7 @@
                 payload: pendingQueue.payload,
                 callback: pendingQueue.callback,
                 next: null
-              }, null === current ? (firstPendingUpdate = current = isHiddenUpdate, lastPendingUpdate = newState) : current = current.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
+              }, null === current2 ? (firstPendingUpdate = current2 = isHiddenUpdate, lastPendingUpdate = newState) : current2 = current2.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
             pendingQueue = pendingQueue.next;
             if (null === pendingQueue)
               if (pendingQueue = queue.shared.pending, null === pendingQueue)
@@ -4047,10 +4047,10 @@
               else
                 isHiddenUpdate = pendingQueue, pendingQueue = isHiddenUpdate.next, isHiddenUpdate.next = null, queue.lastBaseUpdate = isHiddenUpdate, queue.shared.pending = null;
           } while (1);
-          null === current && (lastPendingUpdate = newState);
+          null === current2 && (lastPendingUpdate = newState);
           queue.baseState = lastPendingUpdate;
           queue.firstBaseUpdate = firstPendingUpdate;
-          queue.lastBaseUpdate = current;
+          queue.lastBaseUpdate = current2;
           null === firstBaseUpdate && (queue.shared.lanes = 0);
           workInProgressRootSkippedLanes |= lastBaseUpdate;
           workInProgress$jscomp$0.lanes = lastBaseUpdate;
@@ -4088,10 +4088,10 @@
       var suspenseHandlerStackCursor = createCursor(null);
       var shellBoundary = null;
       function pushPrimaryTreeSuspenseHandler(handler) {
-        var current = handler.alternate;
+        var current2 = handler.alternate;
         push(suspenseStackCursor, suspenseStackCursor.current & 1);
         push(suspenseHandlerStackCursor, handler);
-        null === shellBoundary && (null === current || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current.memoizedState && (shellBoundary = handler));
+        null === shellBoundary && (null === current2 || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current2.memoizedState && (shellBoundary = handler));
       }
       function pushDehydratedActivitySuspenseHandler(fiber) {
         push(suspenseStackCursor, suspenseStackCursor.current);
@@ -4154,13 +4154,13 @@
           if (!objectIs(nextDeps[i], prevDeps[i])) return false;
         return true;
       }
-      function renderWithHooks(current, workInProgress2, Component, props, secondArg, nextRenderLanes) {
+      function renderWithHooks(current2, workInProgress2, Component, props, secondArg, nextRenderLanes) {
         renderLanes = nextRenderLanes;
         currentlyRenderingFiber = workInProgress2;
         workInProgress2.memoizedState = null;
         workInProgress2.updateQueue = null;
         workInProgress2.lanes = 0;
-        ReactSharedInternals.H = null === current || null === current.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
+        ReactSharedInternals.H = null === current2 || null === current2.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
         shouldDoubleInvokeUserFnsInHooksDEV = false;
         nextRenderLanes = Component(props, secondArg);
         shouldDoubleInvokeUserFnsInHooksDEV = false;
@@ -4170,10 +4170,10 @@
           props,
           secondArg
         ));
-        finishRenderingHooks(current);
+        finishRenderingHooks(current2);
         return nextRenderLanes;
       }
-      function finishRenderingHooks(current) {
+      function finishRenderingHooks(current2) {
         ReactSharedInternals.H = ContextOnlyDispatcher;
         var didRenderTooFewHooks = null !== currentHook && null !== currentHook.next;
         renderLanes = 0;
@@ -4182,7 +4182,7 @@
         thenableIndexCounter = 0;
         thenableState = null;
         if (didRenderTooFewHooks) throw Error(formatProdErrorMessage(300));
-        null === current || didReceiveUpdate || (current = current.dependencies, null !== current && checkIfContextChanged(current) && (didReceiveUpdate = true));
+        null === current2 || didReceiveUpdate || (current2 = current2.dependencies, null !== current2 && checkIfContextChanged(current2) && (didReceiveUpdate = true));
       }
       function renderWithHooksAgain(workInProgress2, Component, props, secondArg) {
         currentlyRenderingFiber = workInProgress2;
@@ -4218,10 +4218,10 @@
         localIdCounter = 0;
         return didRenderIdHook;
       }
-      function bailoutHooks(current, workInProgress2, lanes) {
-        workInProgress2.updateQueue = current.updateQueue;
+      function bailoutHooks(current2, workInProgress2, lanes) {
+        workInProgress2.updateQueue = current2.updateQueue;
         workInProgress2.flags &= -2053;
-        current.lanes &= ~lanes;
+        current2.lanes &= ~lanes;
       }
       function resetHooksOnUnwind(workInProgress2) {
         if (didScheduleRenderPhaseUpdate) {
@@ -4298,9 +4298,9 @@
         var memoCache = null, updateQueue = currentlyRenderingFiber.updateQueue;
         null !== updateQueue && (memoCache = updateQueue.memoCache);
         if (null == memoCache) {
-          var current = currentlyRenderingFiber.alternate;
-          null !== current && (current = current.updateQueue, null !== current && (current = current.memoCache, null != current && (memoCache = {
-            data: current.data.map(function(array) {
+          var current2 = currentlyRenderingFiber.alternate;
+          null !== current2 && (current2 = current2.updateQueue, null !== current2 && (current2 = current2.memoCache, null != current2 && (memoCache = {
+            data: current2.data.map(function(array) {
               return array.slice();
             }),
             index: 0
@@ -4311,8 +4311,8 @@
         updateQueue.memoCache = memoCache;
         updateQueue = memoCache.data[memoCache.index];
         if (void 0 === updateQueue)
-          for (updateQueue = memoCache.data[memoCache.index] = Array(size), current = 0; current < size; current++)
-            updateQueue[current] = REACT_MEMO_CACHE_SENTINEL;
+          for (updateQueue = memoCache.data[memoCache.index] = Array(size), current2 = 0; current2 < size; current2++)
+            updateQueue[current2] = REACT_MEMO_CACHE_SENTINEL;
         memoCache.index++;
         return updateQueue;
       }
@@ -4323,7 +4323,7 @@
         var hook = updateWorkInProgressHook();
         return updateReducerImpl(hook, currentHook, reducer);
       }
-      function updateReducerImpl(hook, current, reducer) {
+      function updateReducerImpl(hook, current2, reducer) {
         var queue = hook.queue;
         if (null === queue) throw Error(formatProdErrorMessage(311));
         queue.lastRenderedReducer = reducer;
@@ -4334,14 +4334,14 @@
             baseQueue.next = pendingQueue.next;
             pendingQueue.next = baseFirst;
           }
-          current.baseQueue = baseQueue = pendingQueue;
+          current2.baseQueue = baseQueue = pendingQueue;
           queue.pending = null;
         }
         pendingQueue = hook.baseState;
         if (null === baseQueue) hook.memoizedState = pendingQueue;
         else {
-          current = baseQueue.next;
-          var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current, didReadFromEntangledAsyncAction$60 = false;
+          current2 = baseQueue.next;
+          var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current2, didReadFromEntangledAsyncAction$60 = false;
           do {
             var updateLane = update.lane & -536870913;
             if (updateLane !== update.lane ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes & updateLane) === updateLane) {
@@ -4384,7 +4384,7 @@
                 next: null
               }, null === newBaseQueueLast ? (newBaseQueueFirst = newBaseQueueLast = revertLane, baseFirst = pendingQueue) : newBaseQueueLast = newBaseQueueLast.next = revertLane, currentlyRenderingFiber.lanes |= updateLane, workInProgressRootSkippedLanes |= updateLane;
             update = update.next;
-          } while (null !== update && update !== current);
+          } while (null !== update && update !== current2);
           null === newBaseQueueLast ? baseFirst = pendingQueue : newBaseQueueLast.next = newBaseQueueFirst;
           if (!objectIs(pendingQueue, hook.memoizedState) && (didReceiveUpdate = true, didReadFromEntangledAsyncAction$60 && (reducer = currentEntangledActionThenable, null !== reducer)))
             throw reducer;
@@ -4502,7 +4502,7 @@
         };
         return hook;
       }
-      function updateOptimisticImpl(hook, current, passthrough, reducer) {
+      function updateOptimisticImpl(hook, current2, passthrough, reducer) {
         hook.baseState = passthrough;
         return updateReducerImpl(
           hook,
@@ -5549,15 +5549,15 @@
       }
       var SelectiveHydrationException = Error(formatProdErrorMessage(461));
       var didReceiveUpdate = false;
-      function reconcileChildren(current, workInProgress2, nextChildren, renderLanes2) {
-        workInProgress2.child = null === current ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
+      function reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2) {
+        workInProgress2.child = null === current2 ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
           workInProgress2,
-          current.child,
+          current2.child,
           nextChildren,
           renderLanes2
         );
       }
-      function updateForwardRef(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateForwardRef(current2, workInProgress2, Component, nextProps, renderLanes2) {
         Component = Component.render;
         var ref = workInProgress2.ref;
         if ("ref" in nextProps) {
@@ -5567,7 +5567,7 @@
         } else propsWithoutRef = nextProps;
         prepareToReadContext(workInProgress2);
         nextProps = renderWithHooks(
-          current,
+          current2,
           workInProgress2,
           Component,
           propsWithoutRef,
@@ -5575,25 +5575,25 @@
           renderLanes2
         );
         key = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && key && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         return workInProgress2.child;
       }
-      function updateMemoComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
-        if (null === current) {
+      function updateMemoComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
+        if (null === current2) {
           var type = Component.type;
           if ("function" === typeof type && !shouldConstruct(type) && void 0 === type.defaultProps && null === Component.compare)
             return workInProgress2.tag = 15, workInProgress2.type = type, updateSimpleMemoComponent(
-              current,
+              current2,
               workInProgress2,
               type,
               nextProps,
               renderLanes2
             );
-          current = createFiberFromTypeAndProps(
+          current2 = createFiberFromTypeAndProps(
             Component.type,
             null,
             nextProps,
@@ -5601,44 +5601,44 @@
             workInProgress2.mode,
             renderLanes2
           );
-          current.ref = workInProgress2.ref;
-          current.return = workInProgress2;
-          return workInProgress2.child = current;
+          current2.ref = workInProgress2.ref;
+          current2.return = workInProgress2;
+          return workInProgress2.child = current2;
         }
-        type = current.child;
-        if (!checkScheduledUpdateOrContext(current, renderLanes2)) {
+        type = current2.child;
+        if (!checkScheduledUpdateOrContext(current2, renderLanes2)) {
           var prevProps = type.memoizedProps;
           Component = Component.compare;
           Component = null !== Component ? Component : shallowEqual;
-          if (Component(prevProps, nextProps) && current.ref === workInProgress2.ref)
-            return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+          if (Component(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+            return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         }
         workInProgress2.flags |= 1;
-        current = createWorkInProgress(type, nextProps);
-        current.ref = workInProgress2.ref;
-        current.return = workInProgress2;
-        return workInProgress2.child = current;
+        current2 = createWorkInProgress(type, nextProps);
+        current2.ref = workInProgress2.ref;
+        current2.return = workInProgress2;
+        return workInProgress2.child = current2;
       }
-      function updateSimpleMemoComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
-        if (null !== current) {
-          var prevProps = current.memoizedProps;
-          if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress2.ref)
-            if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current, renderLanes2))
-              0 !== (current.flags & 131072) && (didReceiveUpdate = true);
+      function updateSimpleMemoComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
+        if (null !== current2) {
+          var prevProps = current2.memoizedProps;
+          if (shallowEqual(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+            if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current2, renderLanes2))
+              0 !== (current2.flags & 131072) && (didReceiveUpdate = true);
             else
-              return workInProgress2.lanes = current.lanes, bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+              return workInProgress2.lanes = current2.lanes, bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         }
         return updateFunctionComponent(
-          current,
+          current2,
           workInProgress2,
           Component,
           nextProps,
           renderLanes2
         );
       }
-      function updateOffscreenComponent(current, workInProgress2, renderLanes2, nextProps) {
-        var nextChildren = nextProps.children, prevState = null !== current ? current.memoizedState : null;
-        null === current && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
+      function updateOffscreenComponent(current2, workInProgress2, renderLanes2, nextProps) {
+        var nextChildren = nextProps.children, prevState = null !== current2 ? current2.memoizedState : null;
+        null === current2 && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
           _visibility: 1,
           _pendingMarkers: null,
           _retryCache: null,
@@ -5647,14 +5647,14 @@
         if ("hidden" === nextProps.mode) {
           if (0 !== (workInProgress2.flags & 128)) {
             prevState = null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2;
-            if (null !== current) {
-              nextProps = workInProgress2.child = current.child;
+            if (null !== current2) {
+              nextProps = workInProgress2.child = current2.child;
               for (nextChildren = 0; null !== nextProps; )
                 nextChildren = nextChildren | nextProps.lanes | nextProps.childLanes, nextProps = nextProps.sibling;
               nextProps = nextChildren & ~prevState;
             } else nextProps = 0, workInProgress2.child = null;
             return deferHiddenOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               prevState,
               renderLanes2,
@@ -5662,25 +5662,25 @@
             );
           }
           if (0 !== (renderLanes2 & 536870912))
-            workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current && pushTransition(
+            workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current2 && pushTransition(
               workInProgress2,
               null !== prevState ? prevState.cachePool : null
             ), null !== prevState ? pushHiddenContext(workInProgress2, prevState) : reuseHiddenContextOnStack(), pushOffscreenSuspenseHandler(workInProgress2);
           else
             return nextProps = workInProgress2.lanes = 536870912, deferHiddenOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2,
               renderLanes2,
               nextProps
             );
         } else
-          null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(workInProgress2), workInProgress2.memoizedState = null) : (null !== current && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack(workInProgress2));
-        reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+          null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(workInProgress2), workInProgress2.memoizedState = null) : (null !== current2 && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack(workInProgress2));
+        reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
         return workInProgress2.child;
       }
-      function bailoutOffscreenComponent(current, workInProgress2) {
-        null !== current && 22 === current.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
+      function bailoutOffscreenComponent(current2, workInProgress2) {
+        null !== current2 && 22 === current2.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
           _visibility: 1,
           _pendingMarkers: null,
           _retryCache: null,
@@ -5688,17 +5688,17 @@
         });
         return workInProgress2.sibling;
       }
-      function deferHiddenOffscreenComponent(current, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
+      function deferHiddenOffscreenComponent(current2, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
         var JSCompiler_inline_result = peekCacheFromPool();
         JSCompiler_inline_result = null === JSCompiler_inline_result ? null : { parent: CacheContext._currentValue, pool: JSCompiler_inline_result };
         workInProgress2.memoizedState = {
           baseLanes: nextBaseLanes,
           cachePool: JSCompiler_inline_result
         };
-        null !== current && pushTransition(workInProgress2, null);
+        null !== current2 && pushTransition(workInProgress2, null);
         reuseHiddenContextOnStack();
         pushOffscreenSuspenseHandler(workInProgress2);
-        null !== current && propagateParentContextChanges(current, workInProgress2, renderLanes2, true);
+        null !== current2 && propagateParentContextChanges(current2, workInProgress2, renderLanes2, true);
         workInProgress2.childLanes = remainingChildLanes;
         return null;
       }
@@ -5712,89 +5712,89 @@
         nextProps.return = workInProgress2;
         return nextProps;
       }
-      function retryActivityComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-        reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-        current = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
-        current.flags |= 2;
+      function retryActivityComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+        reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+        current2 = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
+        current2.flags |= 2;
         popSuspenseHandler(workInProgress2);
         workInProgress2.memoizedState = null;
-        return current;
+        return current2;
       }
-      function updateActivityComponent(current, workInProgress2, renderLanes2) {
+      function updateActivityComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, didSuspend = 0 !== (workInProgress2.flags & 128);
         workInProgress2.flags &= -129;
-        if (null === current) {
+        if (null === current2) {
           if (isHydrating) {
             if ("hidden" === nextProps.mode)
-              return current = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, bailoutOffscreenComponent(null, current);
+              return current2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, bailoutOffscreenComponent(null, current2);
             pushDehydratedActivitySuspenseHandler(workInProgress2);
-            (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-              current,
+            (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+              current2,
               rootOrSingletonContext
-            ), current = null !== current && "&" === current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-              dehydrated: current,
+            ), current2 = null !== current2 && "&" === current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+              dehydrated: current2,
               treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
               retryLane: 536870912,
               hydrationErrors: null
-            }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-            if (null === current) throw throwOnHydrationMismatch(workInProgress2);
+            }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+            if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
             workInProgress2.lanes = 536870912;
             return null;
           }
           return mountActivityChildren(workInProgress2, nextProps);
         }
-        var prevState = current.memoizedState;
+        var prevState = current2.memoizedState;
         if (null !== prevState) {
           var dehydrated = prevState.dehydrated;
           pushDehydratedActivitySuspenseHandler(workInProgress2);
           if (didSuspend)
             if (workInProgress2.flags & 256)
               workInProgress2.flags &= -257, workInProgress2 = retryActivityComponentWithoutHydrating(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
             else if (null !== workInProgress2.memoizedState)
-              workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null;
+              workInProgress2.child = current2.child, workInProgress2.flags |= 128, workInProgress2 = null;
             else throw Error(formatProdErrorMessage(558));
-          else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || didSuspend) {
+          else if (didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current2.childLanes), didReceiveUpdate || didSuspend) {
             nextProps = workInProgressRoot;
             if (null !== nextProps && (dehydrated = getBumpedLaneForHydration(nextProps, renderLanes2), 0 !== dehydrated && dehydrated !== prevState.retryLane))
-              throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current, dehydrated), scheduleUpdateOnFiber(nextProps, current, dehydrated), SelectiveHydrationException;
+              throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current2, dehydrated), scheduleUpdateOnFiber(nextProps, current2, dehydrated), SelectiveHydrationException;
             renderDidSuspendDelayIfPossible();
             workInProgress2 = retryActivityComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
           } else
-            current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 4096;
+            current2 = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 4096;
           return workInProgress2;
         }
-        current = createWorkInProgress(current.child, {
+        current2 = createWorkInProgress(current2.child, {
           mode: nextProps.mode,
           children: nextProps.children
         });
-        current.ref = workInProgress2.ref;
-        workInProgress2.child = current;
-        current.return = workInProgress2;
-        return current;
+        current2.ref = workInProgress2.ref;
+        workInProgress2.child = current2;
+        current2.return = workInProgress2;
+        return current2;
       }
-      function markRef(current, workInProgress2) {
+      function markRef(current2, workInProgress2) {
         var ref = workInProgress2.ref;
         if (null === ref)
-          null !== current && null !== current.ref && (workInProgress2.flags |= 4194816);
+          null !== current2 && null !== current2.ref && (workInProgress2.flags |= 4194816);
         else {
           if ("function" !== typeof ref && "object" !== typeof ref)
             throw Error(formatProdErrorMessage(284));
-          if (null === current || current.ref !== ref)
+          if (null === current2 || current2.ref !== ref)
             workInProgress2.flags |= 4194816;
         }
       }
-      function updateFunctionComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateFunctionComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
         prepareToReadContext(workInProgress2);
         Component = renderWithHooks(
-          current,
+          current2,
           workInProgress2,
           Component,
           nextProps,
@@ -5802,14 +5802,14 @@
           renderLanes2
         );
         nextProps = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && nextProps && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, Component, renderLanes2);
+        reconcileChildren(current2, workInProgress2, Component, renderLanes2);
         return workInProgress2.child;
       }
-      function replayFunctionComponent(current, workInProgress2, nextProps, Component, secondArg, renderLanes2) {
+      function replayFunctionComponent(current2, workInProgress2, nextProps, Component, secondArg, renderLanes2) {
         prepareToReadContext(workInProgress2);
         workInProgress2.updateQueue = null;
         nextProps = renderWithHooksAgain(
@@ -5818,16 +5818,16 @@
           nextProps,
           secondArg
         );
-        finishRenderingHooks(current);
+        finishRenderingHooks(current2);
         Component = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && Component && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         return workInProgress2.child;
       }
-      function updateClassComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateClassComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
         prepareToReadContext(workInProgress2);
         if (null === workInProgress2.stateNode) {
           var context = emptyContextObject, contextType = Component.contextType;
@@ -5855,7 +5855,7 @@
           "function" === typeof Component.getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || (contextType = context.state, "function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount(), contextType !== context.state && classComponentUpdater.enqueueReplaceState(context, context.state, null), processUpdateQueue(workInProgress2, nextProps, context, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context.state = workInProgress2.memoizedState);
           "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308);
           nextProps = true;
-        } else if (null === current) {
+        } else if (null === current2) {
           context = workInProgress2.stateNode;
           var unresolvedOldProps = workInProgress2.memoizedProps, oldProps = resolveClassComponentProps(Component, unresolvedOldProps);
           context.props = oldProps;
@@ -5893,7 +5893,7 @@
           )) ? (contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || ("function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount()), "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context.props = nextProps, context.state = oldContext, context.context = contextType, nextProps = oldProps) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
         } else {
           context = workInProgress2.stateNode;
-          cloneUpdateQueue(current, workInProgress2);
+          cloneUpdateQueue(current2, workInProgress2);
           contextType = workInProgress2.memoizedProps;
           contextType$jscomp$0 = resolveClassComponentProps(Component, contextType);
           context.props = contextType$jscomp$0;
@@ -5915,7 +5915,7 @@
           processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
           suspendIfUpdateReadFromEntangledAsyncAction();
           var newState = workInProgress2.memoizedState;
-          contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
+          contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
             workInProgress2,
             Component,
             unresolvedOldProps,
@@ -5928,18 +5928,18 @@
             oldState,
             newState,
             oldProps
-          ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
+          ) || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
             nextProps,
             newState,
             oldProps
-          )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
+          )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
         }
         context = nextProps;
-        markRef(current, workInProgress2);
+        markRef(current2, workInProgress2);
         nextProps = 0 !== (workInProgress2.flags & 128);
-        context || nextProps ? (context = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
+        context || nextProps ? (context = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current2 && nextProps ? (workInProgress2.child = reconcileChildFibers(
           workInProgress2,
-          current.child,
+          current2.child,
           null,
           renderLanes2
         ), workInProgress2.child = reconcileChildFibers(
@@ -5947,17 +5947,17 @@
           null,
           Component,
           renderLanes2
-        )) : reconcileChildren(current, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
-          current,
+        )) : reconcileChildren(current2, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context.state, current2 = workInProgress2.child) : current2 = bailoutOnAlreadyFinishedWork(
+          current2,
           workInProgress2,
           renderLanes2
         );
-        return current;
+        return current2;
       }
-      function mountHostRootWithoutHydrating(current, workInProgress2, nextChildren, renderLanes2) {
+      function mountHostRootWithoutHydrating(current2, workInProgress2, nextChildren, renderLanes2) {
         resetHydrationState();
         workInProgress2.flags |= 256;
-        reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
         return workInProgress2.child;
       }
       var SUSPENDED_MARKER = {
@@ -5969,31 +5969,31 @@
       function mountSuspenseOffscreenState(renderLanes2) {
         return { baseLanes: renderLanes2, cachePool: getSuspendedCache() };
       }
-      function getRemainingWorkInPrimaryTree(current, primaryTreeDidDefer, renderLanes2) {
-        current = null !== current ? current.childLanes & ~renderLanes2 : 0;
-        primaryTreeDidDefer && (current |= workInProgressDeferredLane);
-        return current;
+      function getRemainingWorkInPrimaryTree(current2, primaryTreeDidDefer, renderLanes2) {
+        current2 = null !== current2 ? current2.childLanes & ~renderLanes2 : 0;
+        primaryTreeDidDefer && (current2 |= workInProgressDeferredLane);
+        return current2;
       }
-      function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
+      function updateSuspenseComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, showFallback = false, didSuspend = 0 !== (workInProgress2.flags & 128), JSCompiler_temp;
-        (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current && null === current.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
+        (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current2 && null === current2.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
         JSCompiler_temp && (showFallback = true, workInProgress2.flags &= -129);
         JSCompiler_temp = 0 !== (workInProgress2.flags & 32);
         workInProgress2.flags &= -33;
-        if (null === current) {
+        if (null === current2) {
           if (isHydrating) {
             showFallback ? pushPrimaryTreeSuspenseHandler(workInProgress2) : reuseSuspenseHandlerOnStack(workInProgress2);
-            (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-              current,
+            (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+              current2,
               rootOrSingletonContext
-            ), current = null !== current && "&" !== current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-              dehydrated: current,
+            ), current2 = null !== current2 && "&" !== current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+              dehydrated: current2,
               treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
               retryLane: 536870912,
               hydrationErrors: null
-            }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-            if (null === current) throw throwOnHydrationMismatch(workInProgress2);
-            isSuspenseInstanceFallback(current) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
+            }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+            if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
+            isSuspenseInstanceFallback(current2) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
             return null;
           }
           var nextPrimaryChildren = nextProps.children;
@@ -6008,21 +6008,21 @@
               renderLanes2,
               null
             ), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextPrimaryChildren.sibling = nextProps, workInProgress2.child = nextPrimaryChildren, nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
-              current,
+              current2,
               JSCompiler_temp,
               renderLanes2
             ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(null, nextProps);
           pushPrimaryTreeSuspenseHandler(workInProgress2);
           return mountSuspensePrimaryChildren(workInProgress2, nextPrimaryChildren);
         }
-        var prevState = current.memoizedState;
+        var prevState = current2.memoizedState;
         if (null !== prevState && (nextPrimaryChildren = prevState.dehydrated, null !== nextPrimaryChildren)) {
           if (didSuspend)
             workInProgress2.flags & 256 ? (pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags &= -257, workInProgress2 = retrySuspenseComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
-            )) : null !== workInProgress2.memoizedState ? (reuseSuspenseHandlerOnStack(workInProgress2), workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null) : (reuseSuspenseHandlerOnStack(workInProgress2), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, nextProps = mountWorkInProgressOffscreenFiber(
+            )) : null !== workInProgress2.memoizedState ? (reuseSuspenseHandlerOnStack(workInProgress2), workInProgress2.child = current2.child, workInProgress2.flags |= 128, workInProgress2 = null) : (reuseSuspenseHandlerOnStack(workInProgress2), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, nextProps = mountWorkInProgressOffscreenFiber(
               { mode: "visible", children: nextProps.children },
               showFallback
             ), nextPrimaryChildren = createFiberFromFragment(
@@ -6032,11 +6032,11 @@
               null
             ), nextPrimaryChildren.flags |= 2, nextProps.return = workInProgress2, nextPrimaryChildren.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, reconcileChildFibers(
               workInProgress2,
-              current.child,
+              current2.child,
               null,
               renderLanes2
             ), nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
-              current,
+              current2,
               JSCompiler_temp,
               renderLanes2
             ), workInProgress2.memoizedState = SUSPENDED_MARKER, workInProgress2 = bailoutOffscreenComponent(null, nextProps));
@@ -6049,31 +6049,31 @@
             nextProps.digest = JSCompiler_temp;
             queueHydrationError({ value: nextProps, source: null, stack: null });
             workInProgress2 = retrySuspenseComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
-          } else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), JSCompiler_temp = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || JSCompiler_temp) {
+          } else if (didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false), JSCompiler_temp = 0 !== (renderLanes2 & current2.childLanes), didReceiveUpdate || JSCompiler_temp) {
             JSCompiler_temp = workInProgressRoot;
             if (null !== JSCompiler_temp && (nextProps = getBumpedLaneForHydration(JSCompiler_temp, renderLanes2), 0 !== nextProps && nextProps !== prevState.retryLane))
-              throw prevState.retryLane = nextProps, enqueueConcurrentRenderForLane(current, nextProps), scheduleUpdateOnFiber(JSCompiler_temp, current, nextProps), SelectiveHydrationException;
+              throw prevState.retryLane = nextProps, enqueueConcurrentRenderForLane(current2, nextProps), scheduleUpdateOnFiber(JSCompiler_temp, current2, nextProps), SelectiveHydrationException;
             isSuspenseInstancePending(nextPrimaryChildren) || renderDidSuspendDelayIfPossible();
             workInProgress2 = retrySuspenseComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
           } else
-            isSuspenseInstancePending(nextPrimaryChildren) ? (workInProgress2.flags |= 192, workInProgress2.child = current.child, workInProgress2 = null) : (current = prevState.treeContext, nextHydratableInstance = getNextHydratable(
+            isSuspenseInstancePending(nextPrimaryChildren) ? (workInProgress2.flags |= 192, workInProgress2.child = current2.child, workInProgress2 = null) : (current2 = prevState.treeContext, nextHydratableInstance = getNextHydratable(
               nextPrimaryChildren.nextSibling
-            ), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountSuspensePrimaryChildren(
+            ), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2), workInProgress2 = mountSuspensePrimaryChildren(
               workInProgress2,
               nextProps.children
             ), workInProgress2.flags |= 4096);
           return workInProgress2;
         }
         if (showFallback)
-          return reuseSuspenseHandlerOnStack(workInProgress2), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, prevState = current.child, digest = prevState.sibling, nextProps = createWorkInProgress(prevState, {
+          return reuseSuspenseHandlerOnStack(workInProgress2), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, prevState = current2.child, digest = prevState.sibling, nextProps = createWorkInProgress(prevState, {
             mode: "hidden",
             children: nextProps.children
           }), nextProps.subtreeFlags = prevState.subtreeFlags & 65011712, null !== digest ? nextPrimaryChildren = createWorkInProgress(
@@ -6084,24 +6084,24 @@
             showFallback,
             renderLanes2,
             null
-          ), nextPrimaryChildren.flags |= 2), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, nextPrimaryChildren = current.child.memoizedState, null === nextPrimaryChildren ? nextPrimaryChildren = mountSuspenseOffscreenState(renderLanes2) : (showFallback = nextPrimaryChildren.cachePool, null !== showFallback ? (prevState = CacheContext._currentValue, showFallback = showFallback.parent !== prevState ? { parent: prevState, pool: prevState } : showFallback) : showFallback = getSuspendedCache(), nextPrimaryChildren = {
+          ), nextPrimaryChildren.flags |= 2), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, nextPrimaryChildren = current2.child.memoizedState, null === nextPrimaryChildren ? nextPrimaryChildren = mountSuspenseOffscreenState(renderLanes2) : (showFallback = nextPrimaryChildren.cachePool, null !== showFallback ? (prevState = CacheContext._currentValue, showFallback = showFallback.parent !== prevState ? { parent: prevState, pool: prevState } : showFallback) : showFallback = getSuspendedCache(), nextPrimaryChildren = {
             baseLanes: nextPrimaryChildren.baseLanes | renderLanes2,
             cachePool: showFallback
           }), nextProps.memoizedState = nextPrimaryChildren, nextProps.childLanes = getRemainingWorkInPrimaryTree(
-            current,
+            current2,
             JSCompiler_temp,
             renderLanes2
-          ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current.child, nextProps);
+          ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current2.child, nextProps);
         pushPrimaryTreeSuspenseHandler(workInProgress2);
-        renderLanes2 = current.child;
-        current = renderLanes2.sibling;
+        renderLanes2 = current2.child;
+        current2 = renderLanes2.sibling;
         renderLanes2 = createWorkInProgress(renderLanes2, {
           mode: "visible",
           children: nextProps.children
         });
         renderLanes2.return = workInProgress2;
         renderLanes2.sibling = null;
-        null !== current && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current], workInProgress2.flags |= 16) : JSCompiler_temp.push(current));
+        null !== current2 && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current2], workInProgress2.flags |= 16) : JSCompiler_temp.push(current2));
         workInProgress2.child = renderLanes2;
         workInProgress2.memoizedState = null;
         return renderLanes2;
@@ -6119,15 +6119,15 @@
         offscreenProps.lanes = 0;
         return offscreenProps;
       }
-      function retrySuspenseComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-        reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-        current = mountSuspensePrimaryChildren(
+      function retrySuspenseComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+        reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+        current2 = mountSuspensePrimaryChildren(
           workInProgress2,
           workInProgress2.pendingProps.children
         );
-        current.flags |= 2;
+        current2.flags |= 2;
         workInProgress2.memoizedState = null;
-        return current;
+        return current2;
       }
       function scheduleSuspenseWorkOnFiber(fiber, renderLanes2, propagationRoot) {
         fiber.lanes |= renderLanes2;
@@ -6147,39 +6147,39 @@
           treeForkCount: treeForkCount2
         } : (renderState.isBackwards = isBackwards, renderState.rendering = null, renderState.renderingStartTime = 0, renderState.last = lastContentRow, renderState.tail = tail, renderState.tailMode = tailMode, renderState.treeForkCount = treeForkCount2);
       }
-      function updateSuspenseListComponent(current, workInProgress2, renderLanes2) {
+      function updateSuspenseListComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, revealOrder = nextProps.revealOrder, tailMode = nextProps.tail;
         nextProps = nextProps.children;
         var suspenseContext = suspenseStackCursor.current, shouldForceFallback = 0 !== (suspenseContext & 2);
         shouldForceFallback ? (suspenseContext = suspenseContext & 1 | 2, workInProgress2.flags |= 128) : suspenseContext &= 1;
         push(suspenseStackCursor, suspenseContext);
-        reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         nextProps = isHydrating ? treeForkCount : 0;
-        if (!shouldForceFallback && null !== current && 0 !== (current.flags & 128))
-          a: for (current = workInProgress2.child; null !== current; ) {
-            if (13 === current.tag)
-              null !== current.memoizedState && scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-            else if (19 === current.tag)
-              scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-            else if (null !== current.child) {
-              current.child.return = current;
-              current = current.child;
+        if (!shouldForceFallback && null !== current2 && 0 !== (current2.flags & 128))
+          a: for (current2 = workInProgress2.child; null !== current2; ) {
+            if (13 === current2.tag)
+              null !== current2.memoizedState && scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+            else if (19 === current2.tag)
+              scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+            else if (null !== current2.child) {
+              current2.child.return = current2;
+              current2 = current2.child;
               continue;
             }
-            if (current === workInProgress2) break a;
-            for (; null === current.sibling; ) {
-              if (null === current.return || current.return === workInProgress2)
+            if (current2 === workInProgress2) break a;
+            for (; null === current2.sibling; ) {
+              if (null === current2.return || current2.return === workInProgress2)
                 break a;
-              current = current.return;
+              current2 = current2.return;
             }
-            current.sibling.return = current.return;
-            current = current.sibling;
+            current2.sibling.return = current2.return;
+            current2 = current2.sibling;
           }
         switch (revealOrder) {
           case "forwards":
             renderLanes2 = workInProgress2.child;
             for (revealOrder = null; null !== renderLanes2; )
-              current = renderLanes2.alternate, null !== current && null === findFirstSuspended(current) && (revealOrder = renderLanes2), renderLanes2 = renderLanes2.sibling;
+              current2 = renderLanes2.alternate, null !== current2 && null === findFirstSuspended(current2) && (revealOrder = renderLanes2), renderLanes2 = renderLanes2.sibling;
             renderLanes2 = revealOrder;
             null === renderLanes2 ? (revealOrder = workInProgress2.child, workInProgress2.child = null) : (revealOrder = renderLanes2.sibling, renderLanes2.sibling = null);
             initSuspenseListRenderState(
@@ -6196,15 +6196,15 @@
             renderLanes2 = null;
             revealOrder = workInProgress2.child;
             for (workInProgress2.child = null; null !== revealOrder; ) {
-              current = revealOrder.alternate;
-              if (null !== current && null === findFirstSuspended(current)) {
+              current2 = revealOrder.alternate;
+              if (null !== current2 && null === findFirstSuspended(current2)) {
                 workInProgress2.child = revealOrder;
                 break;
               }
-              current = revealOrder.sibling;
+              current2 = revealOrder.sibling;
               revealOrder.sibling = renderLanes2;
               renderLanes2 = revealOrder;
-              revealOrder = current;
+              revealOrder = current2;
             }
             initSuspenseListRenderState(
               workInProgress2,
@@ -6230,41 +6230,41 @@
         }
         return workInProgress2.child;
       }
-      function bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2) {
-        null !== current && (workInProgress2.dependencies = current.dependencies);
+      function bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2) {
+        null !== current2 && (workInProgress2.dependencies = current2.dependencies);
         workInProgressRootSkippedLanes |= workInProgress2.lanes;
         if (0 === (renderLanes2 & workInProgress2.childLanes))
-          if (null !== current) {
+          if (null !== current2) {
             if (propagateParentContextChanges(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               false
             ), 0 === (renderLanes2 & workInProgress2.childLanes))
               return null;
           } else return null;
-        if (null !== current && workInProgress2.child !== current.child)
+        if (null !== current2 && workInProgress2.child !== current2.child)
           throw Error(formatProdErrorMessage(153));
         if (null !== workInProgress2.child) {
-          current = workInProgress2.child;
-          renderLanes2 = createWorkInProgress(current, current.pendingProps);
+          current2 = workInProgress2.child;
+          renderLanes2 = createWorkInProgress(current2, current2.pendingProps);
           workInProgress2.child = renderLanes2;
-          for (renderLanes2.return = workInProgress2; null !== current.sibling; )
-            current = current.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current, current.pendingProps), renderLanes2.return = workInProgress2;
+          for (renderLanes2.return = workInProgress2; null !== current2.sibling; )
+            current2 = current2.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current2, current2.pendingProps), renderLanes2.return = workInProgress2;
           renderLanes2.sibling = null;
         }
         return workInProgress2.child;
       }
-      function checkScheduledUpdateOrContext(current, renderLanes2) {
-        if (0 !== (current.lanes & renderLanes2)) return true;
-        current = current.dependencies;
-        return null !== current && checkIfContextChanged(current) ? true : false;
+      function checkScheduledUpdateOrContext(current2, renderLanes2) {
+        if (0 !== (current2.lanes & renderLanes2)) return true;
+        current2 = current2.dependencies;
+        return null !== current2 && checkIfContextChanged(current2) ? true : false;
       }
-      function attemptEarlyBailoutIfNoScheduledUpdate(current, workInProgress2, renderLanes2) {
+      function attemptEarlyBailoutIfNoScheduledUpdate(current2, workInProgress2, renderLanes2) {
         switch (workInProgress2.tag) {
           case 3:
             pushHostContainer(workInProgress2, workInProgress2.stateNode.containerInfo);
-            pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+            pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
             resetHydrationState();
             break;
           case 27:
@@ -6291,22 +6291,22 @@
               if (null !== state$102.dehydrated)
                 return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags |= 128, null;
               if (0 !== (renderLanes2 & workInProgress2.child.childLanes))
-                return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+                return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
               pushPrimaryTreeSuspenseHandler(workInProgress2);
-              current = bailoutOnAlreadyFinishedWork(
-                current,
+              current2 = bailoutOnAlreadyFinishedWork(
+                current2,
                 workInProgress2,
                 renderLanes2
               );
-              return null !== current ? current.sibling : null;
+              return null !== current2 ? current2.sibling : null;
             }
             pushPrimaryTreeSuspenseHandler(workInProgress2);
             break;
           case 19:
-            var didSuspendBefore = 0 !== (current.flags & 128);
+            var didSuspendBefore = 0 !== (current2.flags & 128);
             state$102 = 0 !== (renderLanes2 & workInProgress2.childLanes);
             state$102 || (propagateParentContextChanges(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               false
@@ -6314,7 +6314,7 @@
             if (didSuspendBefore) {
               if (state$102)
                 return updateSuspenseListComponent(
-                  current,
+                  current2,
                   workInProgress2,
                   renderLanes2
                 );
@@ -6327,28 +6327,28 @@
             else return null;
           case 22:
             return workInProgress2.lanes = 0, updateOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               workInProgress2.pendingProps
             );
           case 24:
-            pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+            pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
         }
-        return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
       }
-      function beginWork(current, workInProgress2, renderLanes2) {
-        if (null !== current)
-          if (current.memoizedProps !== workInProgress2.pendingProps)
+      function beginWork(current2, workInProgress2, renderLanes2) {
+        if (null !== current2)
+          if (current2.memoizedProps !== workInProgress2.pendingProps)
             didReceiveUpdate = true;
           else {
-            if (!checkScheduledUpdateOrContext(current, renderLanes2) && 0 === (workInProgress2.flags & 128))
+            if (!checkScheduledUpdateOrContext(current2, renderLanes2) && 0 === (workInProgress2.flags & 128))
               return didReceiveUpdate = false, attemptEarlyBailoutIfNoScheduledUpdate(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
-            didReceiveUpdate = 0 !== (current.flags & 131072) ? true : false;
+            didReceiveUpdate = 0 !== (current2.flags & 131072) ? true : false;
           }
         else
           didReceiveUpdate = false, isHydrating && 0 !== (workInProgress2.flags & 1048576) && pushTreeId(workInProgress2, treeForkCount, workInProgress2.index);
@@ -6357,31 +6357,31 @@
           case 16:
             a: {
               var props = workInProgress2.pendingProps;
-              current = resolveLazy(workInProgress2.elementType);
-              workInProgress2.type = current;
-              if ("function" === typeof current)
-                shouldConstruct(current) ? (props = resolveClassComponentProps(current, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
+              current2 = resolveLazy(workInProgress2.elementType);
+              workInProgress2.type = current2;
+              if ("function" === typeof current2)
+                shouldConstruct(current2) ? (props = resolveClassComponentProps(current2, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 )) : (workInProgress2.tag = 0, workInProgress2 = updateFunctionComponent(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 ));
               else {
-                if (void 0 !== current && null !== current) {
-                  var $$typeof = current.$$typeof;
+                if (void 0 !== current2 && null !== current2) {
+                  var $$typeof = current2.$$typeof;
                   if ($$typeof === REACT_FORWARD_REF_TYPE) {
                     workInProgress2.tag = 11;
                     workInProgress2 = updateForwardRef(
                       null,
                       workInProgress2,
-                      current,
+                      current2,
                       props,
                       renderLanes2
                     );
@@ -6391,21 +6391,21 @@
                     workInProgress2 = updateMemoComponent(
                       null,
                       workInProgress2,
-                      current,
+                      current2,
                       props,
                       renderLanes2
                     );
                     break a;
                   }
                 }
-                workInProgress2 = getComponentNameFromType(current) || current;
+                workInProgress2 = getComponentNameFromType(current2) || current2;
                 throw Error(formatProdErrorMessage(306, workInProgress2, ""));
               }
             }
             return workInProgress2;
           case 0:
             return updateFunctionComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
@@ -6416,7 +6416,7 @@
               props,
               workInProgress2.pendingProps
             ), updateClassComponent(
-              current,
+              current2,
               workInProgress2,
               props,
               $$typeof,
@@ -6428,11 +6428,11 @@
                 workInProgress2,
                 workInProgress2.stateNode.containerInfo
               );
-              if (null === current) throw Error(formatProdErrorMessage(387));
+              if (null === current2) throw Error(formatProdErrorMessage(387));
               props = workInProgress2.pendingProps;
               var prevState = workInProgress2.memoizedState;
               $$typeof = prevState.element;
-              cloneUpdateQueue(current, workInProgress2);
+              cloneUpdateQueue(current2, workInProgress2);
               processUpdateQueue(workInProgress2, props, null, renderLanes2);
               var nextState = workInProgress2.memoizedState;
               props = nextState.cache;
@@ -6452,7 +6452,7 @@
                   cache: nextState.cache
                 }, workInProgress2.updateQueue.baseState = prevState, workInProgress2.memoizedState = prevState, workInProgress2.flags & 256) {
                   workInProgress2 = mountHostRootWithoutHydrating(
-                    current,
+                    current2,
                     workInProgress2,
                     props,
                     renderLanes2
@@ -6465,22 +6465,22 @@
                   );
                   queueHydrationError($$typeof);
                   workInProgress2 = mountHostRootWithoutHydrating(
-                    current,
+                    current2,
                     workInProgress2,
                     props,
                     renderLanes2
                   );
                   break a;
                 } else {
-                  current = workInProgress2.stateNode.containerInfo;
-                  switch (current.nodeType) {
+                  current2 = workInProgress2.stateNode.containerInfo;
+                  switch (current2.nodeType) {
                     case 9:
-                      current = current.body;
+                      current2 = current2.body;
                       break;
                     default:
-                      current = "HTML" === current.nodeName ? current.ownerDocument.body : current;
+                      current2 = "HTML" === current2.nodeName ? current2.ownerDocument.body : current2;
                   }
-                  nextHydratableInstance = getNextHydratable(current.firstChild);
+                  nextHydratableInstance = getNextHydratable(current2.firstChild);
                   hydrationParentFiber = workInProgress2;
                   isHydrating = true;
                   hydrationErrors = null;
@@ -6498,44 +6498,44 @@
                 resetHydrationState();
                 if (props === $$typeof) {
                   workInProgress2 = bailoutOnAlreadyFinishedWork(
-                    current,
+                    current2,
                     workInProgress2,
                     renderLanes2
                   );
                   break a;
                 }
-                reconcileChildren(current, workInProgress2, props, renderLanes2);
+                reconcileChildren(current2, workInProgress2, props, renderLanes2);
               }
               workInProgress2 = workInProgress2.child;
             }
             return workInProgress2;
           case 26:
-            return markRef(current, workInProgress2), null === current ? (renderLanes2 = getResource(
+            return markRef(current2, workInProgress2), null === current2 ? (renderLanes2 = getResource(
               workInProgress2.type,
               null,
               workInProgress2.pendingProps,
               null
-            )) ? workInProgress2.memoizedState = renderLanes2 : isHydrating || (renderLanes2 = workInProgress2.type, current = workInProgress2.pendingProps, props = getOwnerDocumentFromRootContainer(
+            )) ? workInProgress2.memoizedState = renderLanes2 : isHydrating || (renderLanes2 = workInProgress2.type, current2 = workInProgress2.pendingProps, props = getOwnerDocumentFromRootContainer(
               rootInstanceStackCursor.current
-            ).createElement(renderLanes2), props[internalInstanceKey] = workInProgress2, props[internalPropsKey] = current, setInitialProperties(props, renderLanes2, current), markNodeAsHoistable(props), workInProgress2.stateNode = props) : workInProgress2.memoizedState = getResource(
+            ).createElement(renderLanes2), props[internalInstanceKey] = workInProgress2, props[internalPropsKey] = current2, setInitialProperties(props, renderLanes2, current2), markNodeAsHoistable(props), workInProgress2.stateNode = props) : workInProgress2.memoizedState = getResource(
               workInProgress2.type,
-              current.memoizedProps,
+              current2.memoizedProps,
               workInProgress2.pendingProps,
-              current.memoizedState
+              current2.memoizedState
             ), null;
           case 27:
-            return pushHostContext(workInProgress2), null === current && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
+            return pushHostContext(workInProgress2), null === current2 && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
               workInProgress2.type,
               workInProgress2.pendingProps,
               rootInstanceStackCursor.current
             ), hydrationParentFiber = workInProgress2, rootOrSingletonContext = true, $$typeof = nextHydratableInstance, isSingletonScope(workInProgress2.type) ? (previousHydratableOnEnteringScopedSingleton = $$typeof, nextHydratableInstance = getNextHydratable(props.firstChild)) : nextHydratableInstance = $$typeof), reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
-            ), markRef(current, workInProgress2), null === current && (workInProgress2.flags |= 4194304), workInProgress2.child;
+            ), markRef(current2, workInProgress2), null === current2 && (workInProgress2.flags |= 4194304), workInProgress2.child;
           case 5:
-            if (null === current && isHydrating) {
+            if (null === current2 && isHydrating) {
               if ($$typeof = props = nextHydratableInstance)
                 props = canHydrateInstance(
                   props,
@@ -6548,46 +6548,46 @@
             pushHostContext(workInProgress2);
             $$typeof = workInProgress2.type;
             prevState = workInProgress2.pendingProps;
-            nextState = null !== current ? current.memoizedProps : null;
+            nextState = null !== current2 ? current2.memoizedProps : null;
             props = prevState.children;
             shouldSetTextContent($$typeof, prevState) ? props = null : null !== nextState && shouldSetTextContent($$typeof, nextState) && (workInProgress2.flags |= 32);
             null !== workInProgress2.memoizedState && ($$typeof = renderWithHooks(
-              current,
+              current2,
               workInProgress2,
               TransitionAwareHostComponent,
               null,
               null,
               renderLanes2
             ), HostTransitionContext._currentValue = $$typeof);
-            markRef(current, workInProgress2);
-            reconcileChildren(current, workInProgress2, props, renderLanes2);
+            markRef(current2, workInProgress2);
+            reconcileChildren(current2, workInProgress2, props, renderLanes2);
             return workInProgress2.child;
           case 6:
-            if (null === current && isHydrating) {
-              if (current = renderLanes2 = nextHydratableInstance)
+            if (null === current2 && isHydrating) {
+              if (current2 = renderLanes2 = nextHydratableInstance)
                 renderLanes2 = canHydrateTextInstance(
                   renderLanes2,
                   workInProgress2.pendingProps,
                   rootOrSingletonContext
-                ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current = true) : current = false;
-              current || throwOnHydrationMismatch(workInProgress2);
+                ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current2 = true) : current2 = false;
+              current2 || throwOnHydrationMismatch(workInProgress2);
             }
             return null;
           case 13:
-            return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+            return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
           case 4:
             return pushHostContainer(
               workInProgress2,
               workInProgress2.stateNode.containerInfo
-            ), props = workInProgress2.pendingProps, null === current ? workInProgress2.child = reconcileChildFibers(
+            ), props = workInProgress2.pendingProps, null === current2 ? workInProgress2.child = reconcileChildFibers(
               workInProgress2,
               null,
               props,
               renderLanes2
-            ) : reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+            ) : reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
           case 11:
             return updateForwardRef(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
@@ -6595,32 +6595,32 @@
             );
           case 7:
             return reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps,
               renderLanes2
             ), workInProgress2.child;
           case 8:
             return reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
             ), workInProgress2.child;
           case 12:
             return reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
             ), workInProgress2.child;
           case 10:
-            return props = workInProgress2.pendingProps, pushProvider(workInProgress2, workInProgress2.type, props.value), reconcileChildren(current, workInProgress2, props.children, renderLanes2), workInProgress2.child;
+            return props = workInProgress2.pendingProps, pushProvider(workInProgress2, workInProgress2.type, props.value), reconcileChildren(current2, workInProgress2, props.children, renderLanes2), workInProgress2.child;
           case 9:
-            return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+            return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
           case 14:
             return updateMemoComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
@@ -6628,31 +6628,31 @@
             );
           case 15:
             return updateSimpleMemoComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
               renderLanes2
             );
           case 19:
-            return updateSuspenseListComponent(current, workInProgress2, renderLanes2);
+            return updateSuspenseListComponent(current2, workInProgress2, renderLanes2);
           case 31:
-            return updateActivityComponent(current, workInProgress2, renderLanes2);
+            return updateActivityComponent(current2, workInProgress2, renderLanes2);
           case 22:
             return updateOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               workInProgress2.pendingProps
             );
           case 24:
-            return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current.lanes & renderLanes2) && (cloneUpdateQueue(current, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
+            return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current2 ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current2.lanes & renderLanes2) && (cloneUpdateQueue(current2, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current2.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
               workInProgress2,
               [CacheContext],
               renderLanes2,
               true
             ))), reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
@@ -6715,7 +6715,7 @@
         completedWork.childLanes = newChildLanes;
         return didBailout;
       }
-      function completeWork(current, workInProgress2, renderLanes2) {
+      function completeWork(current2, workInProgress2, renderLanes2) {
         var newProps = workInProgress2.pendingProps;
         popTreeContext(workInProgress2);
         switch (workInProgress2.tag) {
@@ -6734,27 +6734,27 @@
           case 3:
             renderLanes2 = workInProgress2.stateNode;
             newProps = null;
-            null !== current && (newProps = current.memoizedState.cache);
+            null !== current2 && (newProps = current2.memoizedState.cache);
             workInProgress2.memoizedState.cache !== newProps && (workInProgress2.flags |= 2048);
             popProvider(CacheContext);
             popHostContainer();
             renderLanes2.pendingContext && (renderLanes2.context = renderLanes2.pendingContext, renderLanes2.pendingContext = null);
-            if (null === current || null === current.child)
-              popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current || current.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
+            if (null === current2 || null === current2.child)
+              popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current2 || current2.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
             bubbleProperties(workInProgress2);
             return null;
           case 26:
             var type = workInProgress2.type, nextResource = workInProgress2.memoizedState;
-            null === current ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            null === current2 ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               type,
               null,
               newProps,
               renderLanes2
-            ))) : nextResource ? nextResource !== current.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current = current.memoizedProps, current !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            ))) : nextResource ? nextResource !== current2.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current2 = current2.memoizedProps, current2 !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               type,
-              current,
+              current2,
               newProps,
               renderLanes2
             ));
@@ -6763,8 +6763,8 @@
             popHostContext(workInProgress2);
             renderLanes2 = rootInstanceStackCursor.current;
             type = workInProgress2.type;
-            if (null !== current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (null !== current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if (!newProps) {
                 if (null === workInProgress2.stateNode)
@@ -6772,16 +6772,16 @@
                 bubbleProperties(workInProgress2);
                 return null;
               }
-              current = contextStackCursor.current;
-              popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2, current) : (current = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current, markUpdate(workInProgress2));
+              current2 = contextStackCursor.current;
+              popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2, current2) : (current2 = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current2, markUpdate(workInProgress2));
             }
             bubbleProperties(workInProgress2);
             return null;
           case 5:
             popHostContext(workInProgress2);
             type = workInProgress2.type;
-            if (null !== current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (null !== current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if (!newProps) {
                 if (null === workInProgress2.stateNode)
@@ -6880,20 +6880,20 @@
             preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               workInProgress2.type,
-              null === current ? null : current.memoizedProps,
+              null === current2 ? null : current2.memoizedProps,
               workInProgress2.pendingProps,
               renderLanes2
             );
             return null;
           case 6:
-            if (current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if ("string" !== typeof newProps && null === workInProgress2.stateNode)
                 throw Error(formatProdErrorMessage(166));
-              current = rootInstanceStackCursor.current;
+              current2 = rootInstanceStackCursor.current;
               if (popHydrationState(workInProgress2)) {
-                current = workInProgress2.stateNode;
+                current2 = workInProgress2.stateNode;
                 renderLanes2 = workInProgress2.memoizedProps;
                 newProps = null;
                 type = hydrationParentFiber;
@@ -6903,34 +6903,34 @@
                     case 5:
                       newProps = type.memoizedProps;
                   }
-                current[internalInstanceKey] = workInProgress2;
-                current = current.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current.nodeValue, renderLanes2) ? true : false;
-                current || throwOnHydrationMismatch(workInProgress2, true);
+                current2[internalInstanceKey] = workInProgress2;
+                current2 = current2.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current2.nodeValue, renderLanes2) ? true : false;
+                current2 || throwOnHydrationMismatch(workInProgress2, true);
               } else
-                current = getOwnerDocumentFromRootContainer(current).createTextNode(
+                current2 = getOwnerDocumentFromRootContainer(current2).createTextNode(
                   newProps
-                ), current[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current;
+                ), current2[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current2;
             }
             bubbleProperties(workInProgress2);
             return null;
           case 31:
             renderLanes2 = workInProgress2.memoizedState;
-            if (null === current || null !== current.memoizedState) {
+            if (null === current2 || null !== current2.memoizedState) {
               newProps = popHydrationState(workInProgress2);
               if (null !== renderLanes2) {
-                if (null === current) {
+                if (null === current2) {
                   if (!newProps) throw Error(formatProdErrorMessage(318));
-                  current = workInProgress2.memoizedState;
-                  current = null !== current ? current.dehydrated : null;
-                  if (!current) throw Error(formatProdErrorMessage(557));
-                  current[internalInstanceKey] = workInProgress2;
+                  current2 = workInProgress2.memoizedState;
+                  current2 = null !== current2 ? current2.dehydrated : null;
+                  if (!current2) throw Error(formatProdErrorMessage(557));
+                  current2[internalInstanceKey] = workInProgress2;
                 } else
                   resetHydrationState(), 0 === (workInProgress2.flags & 128) && (workInProgress2.memoizedState = null), workInProgress2.flags |= 4;
                 bubbleProperties(workInProgress2);
-                current = false;
+                current2 = false;
               } else
-                renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = renderLanes2), current = true;
-              if (!current) {
+                renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = renderLanes2), current2 = true;
+              if (!current2) {
                 if (workInProgress2.flags & 256)
                   return popSuspenseHandler(workInProgress2), workInProgress2;
                 popSuspenseHandler(workInProgress2);
@@ -6943,10 +6943,10 @@
             return null;
           case 13:
             newProps = workInProgress2.memoizedState;
-            if (null === current || null !== current.memoizedState && null !== current.memoizedState.dehydrated) {
+            if (null === current2 || null !== current2.memoizedState && null !== current2.memoizedState.dehydrated) {
               type = popHydrationState(workInProgress2);
               if (null !== newProps && null !== newProps.dehydrated) {
-                if (null === current) {
+                if (null === current2) {
                   if (!type) throw Error(formatProdErrorMessage(318));
                   type = workInProgress2.memoizedState;
                   type = null !== type ? type.dehydrated : null;
@@ -6957,7 +6957,7 @@
                 bubbleProperties(workInProgress2);
                 type = false;
               } else
-                type = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = type), type = true;
+                type = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = type), type = true;
               if (!type) {
                 if (workInProgress2.flags & 256)
                   return popSuspenseHandler(workInProgress2), workInProgress2;
@@ -6969,14 +6969,14 @@
             if (0 !== (workInProgress2.flags & 128))
               return workInProgress2.lanes = renderLanes2, workInProgress2;
             renderLanes2 = null !== newProps;
-            current = null !== current && null !== current.memoizedState;
+            current2 = null !== current2 && null !== current2.memoizedState;
             renderLanes2 && (newProps = workInProgress2.child, type = null, null !== newProps.alternate && null !== newProps.alternate.memoizedState && null !== newProps.alternate.memoizedState.cachePool && (type = newProps.alternate.memoizedState.cachePool.pool), nextResource = null, null !== newProps.memoizedState && null !== newProps.memoizedState.cachePool && (nextResource = newProps.memoizedState.cachePool.pool), nextResource !== type && (newProps.flags |= 2048));
-            renderLanes2 !== current && renderLanes2 && (workInProgress2.child.flags |= 8192);
+            renderLanes2 !== current2 && renderLanes2 && (workInProgress2.child.flags |= 8192);
             scheduleRetryEffect(workInProgress2, workInProgress2.updateQueue);
             bubbleProperties(workInProgress2);
             return null;
           case 4:
-            return popHostContainer(), null === current && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), bubbleProperties(workInProgress2), null;
+            return popHostContainer(), null === current2 && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), bubbleProperties(workInProgress2), null;
           case 10:
             return popProvider(workInProgress2.type), bubbleProperties(workInProgress2), null;
           case 19:
@@ -6988,19 +6988,19 @@
             if (null === nextResource)
               if (type) cutOffTailIfNeeded(newProps, false);
               else {
-                if (0 !== workInProgressRootExitStatus || null !== current && 0 !== (current.flags & 128))
-                  for (current = workInProgress2.child; null !== current; ) {
-                    nextResource = findFirstSuspended(current);
+                if (0 !== workInProgressRootExitStatus || null !== current2 && 0 !== (current2.flags & 128))
+                  for (current2 = workInProgress2.child; null !== current2; ) {
+                    nextResource = findFirstSuspended(current2);
                     if (null !== nextResource) {
                       workInProgress2.flags |= 128;
                       cutOffTailIfNeeded(newProps, false);
-                      current = nextResource.updateQueue;
-                      workInProgress2.updateQueue = current;
-                      scheduleRetryEffect(workInProgress2, current);
+                      current2 = nextResource.updateQueue;
+                      workInProgress2.updateQueue = current2;
+                      scheduleRetryEffect(workInProgress2, current2);
                       workInProgress2.subtreeFlags = 0;
-                      current = renderLanes2;
+                      current2 = renderLanes2;
                       for (renderLanes2 = workInProgress2.child; null !== renderLanes2; )
-                        resetWorkInProgress(renderLanes2, current), renderLanes2 = renderLanes2.sibling;
+                        resetWorkInProgress(renderLanes2, current2), renderLanes2 = renderLanes2.sibling;
                       push(
                         suspenseStackCursor,
                         suspenseStackCursor.current & 1 | 2
@@ -7008,31 +7008,31 @@
                       isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
                       return workInProgress2.child;
                     }
-                    current = current.sibling;
+                    current2 = current2.sibling;
                   }
                 null !== newProps.tail && now() > workInProgressRootRenderTargetTime && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
               }
             else {
               if (!type)
-                if (current = findFirstSuspended(nextResource), null !== current) {
-                  if (workInProgress2.flags |= 128, type = true, current = current.updateQueue, workInProgress2.updateQueue = current, scheduleRetryEffect(workInProgress2, current), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "hidden" === newProps.tailMode && !nextResource.alternate && !isHydrating)
+                if (current2 = findFirstSuspended(nextResource), null !== current2) {
+                  if (workInProgress2.flags |= 128, type = true, current2 = current2.updateQueue, workInProgress2.updateQueue = current2, scheduleRetryEffect(workInProgress2, current2), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "hidden" === newProps.tailMode && !nextResource.alternate && !isHydrating)
                     return bubbleProperties(workInProgress2), null;
                 } else
                   2 * now() - newProps.renderingStartTime > workInProgressRootRenderTargetTime && 536870912 !== renderLanes2 && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
-              newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current = newProps.last, null !== current ? current.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
+              newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current2 = newProps.last, null !== current2 ? current2.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
             }
             if (null !== newProps.tail)
-              return current = newProps.tail, newProps.rendering = current, newProps.tail = current.sibling, newProps.renderingStartTime = now(), current.sibling = null, renderLanes2 = suspenseStackCursor.current, push(
+              return current2 = newProps.tail, newProps.rendering = current2, newProps.tail = current2.sibling, newProps.renderingStartTime = now(), current2.sibling = null, renderLanes2 = suspenseStackCursor.current, push(
                 suspenseStackCursor,
                 type ? renderLanes2 & 1 | 2 : renderLanes2 & 1
-              ), isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount), current;
+              ), isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount), current2;
             bubbleProperties(workInProgress2);
             return null;
           case 22:
           case 23:
-            return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current ? null !== current.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (renderLanes2 = current.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current && pop(resumedCache), null;
+            return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current2 ? null !== current2.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (renderLanes2 = current2.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current2 && pop(resumedCache), null;
           case 24:
-            return renderLanes2 = null, null !== current && (renderLanes2 = current.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
+            return renderLanes2 = null, null !== current2 && (renderLanes2 = current2.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
           case 25:
             return null;
           case 30:
@@ -7040,13 +7040,13 @@
         }
         throw Error(formatProdErrorMessage(156, workInProgress2.tag));
       }
-      function unwindWork(current, workInProgress2) {
+      function unwindWork(current2, workInProgress2) {
         popTreeContext(workInProgress2);
         switch (workInProgress2.tag) {
           case 1:
-            return current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 3:
-            return popProvider(CacheContext), popHostContainer(), current = workInProgress2.flags, 0 !== (current & 65536) && 0 === (current & 128) ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return popProvider(CacheContext), popHostContainer(), current2 = workInProgress2.flags, 0 !== (current2 & 65536) && 0 === (current2 & 128) ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 26:
           case 27:
           case 5:
@@ -7058,18 +7058,18 @@
                 throw Error(formatProdErrorMessage(340));
               resetHydrationState();
             }
-            current = workInProgress2.flags;
-            return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            current2 = workInProgress2.flags;
+            return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 13:
             popSuspenseHandler(workInProgress2);
-            current = workInProgress2.memoizedState;
-            if (null !== current && null !== current.dehydrated) {
+            current2 = workInProgress2.memoizedState;
+            if (null !== current2 && null !== current2.dehydrated) {
               if (null === workInProgress2.alternate)
                 throw Error(formatProdErrorMessage(340));
               resetHydrationState();
             }
-            current = workInProgress2.flags;
-            return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            current2 = workInProgress2.flags;
+            return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 19:
             return pop(suspenseStackCursor), null;
           case 4:
@@ -7078,7 +7078,7 @@
             return popProvider(workInProgress2.type), null;
           case 22:
           case 23:
-            return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current && pop(resumedCache), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current2 && pop(resumedCache), current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 24:
             return popProvider(CacheContext), null;
           case 25:
@@ -7087,7 +7087,7 @@
             return null;
         }
       }
-      function unwindInterruptedWork(current, interruptedWork) {
+      function unwindInterruptedWork(current2, interruptedWork) {
         popTreeContext(interruptedWork);
         switch (interruptedWork.tag) {
           case 3:
@@ -7118,7 +7118,7 @@
           case 23:
             popSuspenseHandler(interruptedWork);
             popHiddenContext();
-            null !== current && pop(resumedCache);
+            null !== current2 && pop(resumedCache);
             break;
           case 24:
             popProvider(CacheContext);
@@ -7186,56 +7186,56 @@
           }
         }
       }
-      function safelyCallComponentWillUnmount(current, nearestMountedAncestor, instance) {
+      function safelyCallComponentWillUnmount(current2, nearestMountedAncestor, instance) {
         instance.props = resolveClassComponentProps(
-          current.type,
-          current.memoizedProps
+          current2.type,
+          current2.memoizedProps
         );
-        instance.state = current.memoizedState;
+        instance.state = current2.memoizedState;
         try {
           instance.componentWillUnmount();
         } catch (error) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error);
         }
       }
-      function safelyAttachRef(current, nearestMountedAncestor) {
+      function safelyAttachRef(current2, nearestMountedAncestor) {
         try {
-          var ref = current.ref;
+          var ref = current2.ref;
           if (null !== ref) {
-            switch (current.tag) {
+            switch (current2.tag) {
               case 26:
               case 27:
               case 5:
-                var instanceToUse = current.stateNode;
+                var instanceToUse = current2.stateNode;
                 break;
               case 30:
-                instanceToUse = current.stateNode;
+                instanceToUse = current2.stateNode;
                 break;
               default:
-                instanceToUse = current.stateNode;
+                instanceToUse = current2.stateNode;
             }
-            "function" === typeof ref ? current.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
+            "function" === typeof ref ? current2.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
           }
         } catch (error) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error);
         }
       }
-      function safelyDetachRef(current, nearestMountedAncestor) {
-        var ref = current.ref, refCleanup = current.refCleanup;
+      function safelyDetachRef(current2, nearestMountedAncestor) {
+        var ref = current2.ref, refCleanup = current2.refCleanup;
         if (null !== ref)
           if ("function" === typeof refCleanup)
             try {
               refCleanup();
             } catch (error) {
-              captureCommitPhaseError(current, nearestMountedAncestor, error);
+              captureCommitPhaseError(current2, nearestMountedAncestor, error);
             } finally {
-              current.refCleanup = null, current = current.alternate, null != current && (current.refCleanup = null);
+              current2.refCleanup = null, current2 = current2.alternate, null != current2 && (current2.refCleanup = null);
             }
           else if ("function" === typeof ref)
             try {
               ref(null);
             } catch (error$140) {
-              captureCommitPhaseError(current, nearestMountedAncestor, error$140);
+              captureCommitPhaseError(current2, nearestMountedAncestor, error$140);
             }
           else ref.current = null;
       }
@@ -7446,7 +7446,7 @@
               nextEffect = firstChild.return;
             }
       }
-      function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {
+      function commitLayoutEffectOnFiber(finishedRoot, current2, finishedWork) {
         var flags = finishedWork.flags;
         switch (finishedWork.tag) {
           case 0:
@@ -7458,7 +7458,7 @@
           case 1:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
             if (flags & 4)
-              if (finishedRoot = finishedWork.stateNode, null === current)
+              if (finishedRoot = finishedWork.stateNode, null === current2)
                 try {
                   finishedRoot.componentDidMount();
                 } catch (error) {
@@ -7467,13 +7467,13 @@
               else {
                 var prevProps = resolveClassComponentProps(
                   finishedWork.type,
-                  current.memoizedProps
+                  current2.memoizedProps
                 );
-                current = current.memoizedState;
+                current2 = current2.memoizedState;
                 try {
                   finishedRoot.componentDidUpdate(
                     prevProps,
-                    current,
+                    current2,
                     finishedRoot.__reactInternalSnapshotBeforeUpdate
                   );
                 } catch (error$139) {
@@ -7490,29 +7490,29 @@
           case 3:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
             if (flags & 64 && (finishedRoot = finishedWork.updateQueue, null !== finishedRoot)) {
-              current = null;
+              current2 = null;
               if (null !== finishedWork.child)
                 switch (finishedWork.child.tag) {
                   case 27:
                   case 5:
-                    current = finishedWork.child.stateNode;
+                    current2 = finishedWork.child.stateNode;
                     break;
                   case 1:
-                    current = finishedWork.child.stateNode;
+                    current2 = finishedWork.child.stateNode;
                 }
               try {
-                commitCallbacks(finishedRoot, current);
+                commitCallbacks(finishedRoot, current2);
               } catch (error) {
                 captureCommitPhaseError(finishedWork, finishedWork.return, error);
               }
             }
             break;
           case 27:
-            null === current && flags & 4 && commitHostSingletonAcquisition(finishedWork);
+            null === current2 && flags & 4 && commitHostSingletonAcquisition(finishedWork);
           case 26:
           case 5:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
-            null === current && flags & 4 && commitHostMount(finishedWork);
+            null === current2 && flags & 4 && commitHostMount(finishedWork);
             flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
             break;
           case 12:
@@ -7533,11 +7533,11 @@
           case 22:
             flags = null !== finishedWork.memoizedState || offscreenSubtreeIsHidden;
             if (!flags) {
-              current = null !== current && null !== current.memoizedState || offscreenSubtreeWasHidden;
+              current2 = null !== current2 && null !== current2.memoizedState || offscreenSubtreeWasHidden;
               prevProps = offscreenSubtreeIsHidden;
               var prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
               offscreenSubtreeIsHidden = flags;
-              (offscreenSubtreeWasHidden = current) && !prevOffscreenSubtreeWasHidden ? recursivelyTraverseReappearLayoutEffects(
+              (offscreenSubtreeWasHidden = current2) && !prevOffscreenSubtreeWasHidden ? recursivelyTraverseReappearLayoutEffects(
                 finishedRoot,
                 finishedWork,
                 0 !== (finishedWork.subtreeFlags & 8772)
@@ -7787,7 +7787,7 @@
       }
       var currentHoistableRoot = null;
       function commitMutationEffectsOnFiber(finishedWork, root2) {
-        var current = finishedWork.alternate, flags = finishedWork.flags;
+        var current2 = finishedWork.alternate, flags = finishedWork.flags;
         switch (finishedWork.tag) {
           case 0:
           case 11:
@@ -7800,23 +7800,23 @@
           case 1:
             recursivelyTraverseMutationEffects(root2, finishedWork);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
-            flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (flags = finishedWork.callbacks, null !== flags && (current = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === current ? flags : current.concat(flags))));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
+            flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (flags = finishedWork.callbacks, null !== flags && (current2 = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === current2 ? flags : current2.concat(flags))));
             break;
           case 26:
             var hoistableRoot = currentHoistableRoot;
             recursivelyTraverseMutationEffects(root2, finishedWork);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             if (flags & 4) {
-              var currentResource = null !== current ? current.memoizedState : null;
+              var currentResource = null !== current2 ? current2.memoizedState : null;
               flags = finishedWork.memoizedState;
-              if (null === current)
+              if (null === current2)
                 if (null === flags)
                   if (null === finishedWork.stateNode) {
                     a: {
                       flags = finishedWork.type;
-                      current = finishedWork.memoizedProps;
+                      current2 = finishedWork.memoizedProps;
                       hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
                       b: switch (flags) {
                         case "title":
@@ -7826,7 +7826,7 @@
                               currentResource,
                               hoistableRoot.querySelector("head > title")
                             );
-                          setInitialProperties(currentResource, flags, current);
+                          setInitialProperties(currentResource, flags, current2);
                           currentResource[internalInstanceKey] = finishedWork;
                           markNodeAsHoistable(currentResource);
                           flags = currentResource;
@@ -7836,16 +7836,16 @@
                             "link",
                             "href",
                             hoistableRoot
-                          ).get(flags + (current.href || ""));
+                          ).get(flags + (current2.href || ""));
                           if (maybeNodes) {
                             for (var i = 0; i < maybeNodes.length; i++)
-                              if (currentResource = maybeNodes[i], currentResource.getAttribute("href") === (null == current.href || "" === current.href ? null : current.href) && currentResource.getAttribute("rel") === (null == current.rel ? null : current.rel) && currentResource.getAttribute("title") === (null == current.title ? null : current.title) && currentResource.getAttribute("crossorigin") === (null == current.crossOrigin ? null : current.crossOrigin)) {
+                              if (currentResource = maybeNodes[i], currentResource.getAttribute("href") === (null == current2.href || "" === current2.href ? null : current2.href) && currentResource.getAttribute("rel") === (null == current2.rel ? null : current2.rel) && currentResource.getAttribute("title") === (null == current2.title ? null : current2.title) && currentResource.getAttribute("crossorigin") === (null == current2.crossOrigin ? null : current2.crossOrigin)) {
                                 maybeNodes.splice(i, 1);
                                 break b;
                               }
                           }
                           currentResource = hoistableRoot.createElement(flags);
-                          setInitialProperties(currentResource, flags, current);
+                          setInitialProperties(currentResource, flags, current2);
                           hoistableRoot.head.appendChild(currentResource);
                           break;
                         case "meta":
@@ -7853,15 +7853,15 @@
                             "meta",
                             "content",
                             hoistableRoot
-                          ).get(flags + (current.content || ""))) {
+                          ).get(flags + (current2.content || ""))) {
                             for (i = 0; i < maybeNodes.length; i++)
-                              if (currentResource = maybeNodes[i], currentResource.getAttribute("content") === (null == current.content ? null : "" + current.content) && currentResource.getAttribute("name") === (null == current.name ? null : current.name) && currentResource.getAttribute("property") === (null == current.property ? null : current.property) && currentResource.getAttribute("http-equiv") === (null == current.httpEquiv ? null : current.httpEquiv) && currentResource.getAttribute("charset") === (null == current.charSet ? null : current.charSet)) {
+                              if (currentResource = maybeNodes[i], currentResource.getAttribute("content") === (null == current2.content ? null : "" + current2.content) && currentResource.getAttribute("name") === (null == current2.name ? null : current2.name) && currentResource.getAttribute("property") === (null == current2.property ? null : current2.property) && currentResource.getAttribute("http-equiv") === (null == current2.httpEquiv ? null : current2.httpEquiv) && currentResource.getAttribute("charset") === (null == current2.charSet ? null : current2.charSet)) {
                                 maybeNodes.splice(i, 1);
                                 break b;
                               }
                           }
                           currentResource = hoistableRoot.createElement(flags);
-                          setInitialProperties(currentResource, flags, current);
+                          setInitialProperties(currentResource, flags, current2);
                           hoistableRoot.head.appendChild(currentResource);
                           break;
                         default:
@@ -7885,7 +7885,7 @@
                     finishedWork.memoizedProps
                   );
               else
-                currentResource !== flags ? (null === currentResource ? null !== current.stateNode && (current = current.stateNode, current.parentNode.removeChild(current)) : currentResource.count--, null === flags ? mountHoistable(
+                currentResource !== flags ? (null === currentResource ? null !== current2.stateNode && (current2 = current2.stateNode, current2.parentNode.removeChild(current2)) : currentResource.count--, null === flags ? mountHoistable(
                   hoistableRoot,
                   finishedWork.type,
                   finishedWork.stateNode
@@ -7896,24 +7896,24 @@
                 )) : null === flags && null !== finishedWork.stateNode && commitHostUpdate(
                   finishedWork,
                   finishedWork.memoizedProps,
-                  current.memoizedProps
+                  current2.memoizedProps
                 );
             }
             break;
           case 27:
             recursivelyTraverseMutationEffects(root2, finishedWork);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
-            null !== current && flags & 4 && commitHostUpdate(
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
+            null !== current2 && flags & 4 && commitHostUpdate(
               finishedWork,
               finishedWork.memoizedProps,
-              current.memoizedProps
+              current2.memoizedProps
             );
             break;
           case 5:
             recursivelyTraverseMutationEffects(root2, finishedWork);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             if (finishedWork.flags & 32) {
               hoistableRoot = finishedWork.stateNode;
               try {
@@ -7925,7 +7925,7 @@
             flags & 4 && null != finishedWork.stateNode && (hoistableRoot = finishedWork.memoizedProps, commitHostUpdate(
               finishedWork,
               hoistableRoot,
-              null !== current ? current.memoizedProps : hoistableRoot
+              null !== current2 ? current2.memoizedProps : hoistableRoot
             ));
             flags & 1024 && (needsFormReset = true);
             break;
@@ -7936,9 +7936,9 @@
               if (null === finishedWork.stateNode)
                 throw Error(formatProdErrorMessage(162));
               flags = finishedWork.memoizedProps;
-              current = finishedWork.stateNode;
+              current2 = finishedWork.stateNode;
               try {
-                current.nodeValue = flags;
+                current2.nodeValue = flags;
               } catch (error) {
                 captureCommitPhaseError(finishedWork, finishedWork.return, error);
               }
@@ -7951,7 +7951,7 @@
             recursivelyTraverseMutationEffects(root2, finishedWork);
             currentHoistableRoot = hoistableRoot;
             commitReconciliationEffects(finishedWork);
-            if (flags & 4 && null !== current && current.memoizedState.isDehydrated)
+            if (flags & 4 && null !== current2 && current2.memoizedState.isDehydrated)
               try {
                 retryIfBlockedOn(root2.containerInfo);
               } catch (error) {
@@ -7980,12 +7980,12 @@
           case 13:
             recursivelyTraverseMutationEffects(root2, finishedWork);
             commitReconciliationEffects(finishedWork);
-            finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current && null !== current.memoizedState) && (globalMostRecentFallbackTime = now());
+            finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current2 && null !== current2.memoizedState) && (globalMostRecentFallbackTime = now());
             flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, flags)));
             break;
           case 22:
             hoistableRoot = null !== finishedWork.memoizedState;
-            var wasHidden = null !== current && null !== current.memoizedState, prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
+            var wasHidden = null !== current2 && null !== current2.memoizedState, prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
             offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden || hoistableRoot;
             offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden || wasHidden;
             recursivelyTraverseMutationEffects(root2, finishedWork);
@@ -7993,10 +7993,10 @@
             offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden;
             commitReconciliationEffects(finishedWork);
             if (flags & 8192)
-              a: for (root2 = finishedWork.stateNode, root2._visibility = hoistableRoot ? root2._visibility & -2 : root2._visibility | 1, hoistableRoot && (null === current || wasHidden || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || recursivelyTraverseDisappearLayoutEffects(finishedWork)), current = null, root2 = finishedWork; ; ) {
+              a: for (root2 = finishedWork.stateNode, root2._visibility = hoistableRoot ? root2._visibility & -2 : root2._visibility | 1, hoistableRoot && (null === current2 || wasHidden || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || recursivelyTraverseDisappearLayoutEffects(finishedWork)), current2 = null, root2 = finishedWork; ; ) {
                 if (5 === root2.tag || 26 === root2.tag) {
-                  if (null === current) {
-                    wasHidden = current = root2;
+                  if (null === current2) {
+                    wasHidden = current2 = root2;
                     try {
                       if (currentResource = wasHidden.stateNode, hoistableRoot)
                         maybeNodes = currentResource.style, "function" === typeof maybeNodes.setProperty ? maybeNodes.setProperty("display", "none", "important") : maybeNodes.display = "none";
@@ -8010,7 +8010,7 @@
                     }
                   }
                 } else if (6 === root2.tag) {
-                  if (null === current) {
+                  if (null === current2) {
                     wasHidden = root2;
                     try {
                       wasHidden.stateNode.nodeValue = hoistableRoot ? "" : wasHidden.memoizedProps;
@@ -8019,7 +8019,7 @@
                     }
                   }
                 } else if (18 === root2.tag) {
-                  if (null === current) {
+                  if (null === current2) {
                     wasHidden = root2;
                     try {
                       var instance = wasHidden.stateNode;
@@ -8036,14 +8036,14 @@
                 if (root2 === finishedWork) break a;
                 for (; null === root2.sibling; ) {
                   if (null === root2.return || root2.return === finishedWork) break a;
-                  current === root2 && (current = null);
+                  current2 === root2 && (current2 = null);
                   root2 = root2.return;
                 }
-                current === root2 && (current = null);
+                current2 === root2 && (current2 = null);
                 root2.sibling.return = root2.return;
                 root2 = root2.sibling;
               }
-            flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (current = flags.retryQueue, null !== current && (flags.retryQueue = null, attachSuspenseRetryListeners(finishedWork, current))));
+            flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (current2 = flags.retryQueue, null !== current2 && (flags.retryQueue = null, attachSuspenseRetryListeners(finishedWork, current2))));
             break;
           case 19:
             recursivelyTraverseMutationEffects(root2, finishedWork);
@@ -8157,7 +8157,7 @@
       function recursivelyTraverseReappearLayoutEffects(finishedRoot$jscomp$0, parentFiber, includeWorkInProgressEffects) {
         includeWorkInProgressEffects = includeWorkInProgressEffects && 0 !== (parentFiber.subtreeFlags & 8772);
         for (parentFiber = parentFiber.child; null !== parentFiber; ) {
-          var current = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags;
+          var current2 = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags;
           switch (finishedWork.tag) {
             case 0:
             case 11:
@@ -8175,25 +8175,25 @@
                 finishedWork,
                 includeWorkInProgressEffects
               );
-              current = finishedWork;
-              finishedRoot = current.stateNode;
+              current2 = finishedWork;
+              finishedRoot = current2.stateNode;
               if ("function" === typeof finishedRoot.componentDidMount)
                 try {
                   finishedRoot.componentDidMount();
                 } catch (error) {
-                  captureCommitPhaseError(current, current.return, error);
+                  captureCommitPhaseError(current2, current2.return, error);
                 }
-              current = finishedWork;
-              finishedRoot = current.updateQueue;
+              current2 = finishedWork;
+              finishedRoot = current2.updateQueue;
               if (null !== finishedRoot) {
-                var instance = current.stateNode;
+                var instance = current2.stateNode;
                 try {
                   var hiddenCallbacks = finishedRoot.shared.hiddenCallbacks;
                   if (null !== hiddenCallbacks)
                     for (finishedRoot.shared.hiddenCallbacks = null, finishedRoot = 0; finishedRoot < hiddenCallbacks.length; finishedRoot++)
                       callCallback(hiddenCallbacks[finishedRoot], instance);
                 } catch (error) {
-                  captureCommitPhaseError(current, current.return, error);
+                  captureCommitPhaseError(current2, current2.return, error);
                 }
               }
               includeWorkInProgressEffects && flags & 64 && commitClassCallbacks(finishedWork);
@@ -8208,7 +8208,7 @@
                 finishedWork,
                 includeWorkInProgressEffects
               );
-              includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+              includeWorkInProgressEffects && null === current2 && flags & 4 && commitHostMount(finishedWork);
               safelyAttachRef(finishedWork, finishedWork.return);
               break;
             case 12:
@@ -8254,18 +8254,18 @@
           parentFiber = parentFiber.sibling;
         }
       }
-      function commitOffscreenPassiveMountEffects(current, finishedWork) {
+      function commitOffscreenPassiveMountEffects(current2, finishedWork) {
         var previousCache = null;
-        null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (previousCache = current.memoizedState.cachePool.pool);
-        current = null;
-        null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current = finishedWork.memoizedState.cachePool.pool);
-        current !== previousCache && (null != current && current.refCount++, null != previousCache && releaseCache(previousCache));
+        null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (previousCache = current2.memoizedState.cachePool.pool);
+        current2 = null;
+        null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current2 = finishedWork.memoizedState.cachePool.pool);
+        current2 !== previousCache && (null != current2 && current2.refCount++, null != previousCache && releaseCache(previousCache));
       }
-      function commitCachePassiveMountEffect(current, finishedWork) {
-        current = null;
-        null !== finishedWork.alternate && (current = finishedWork.alternate.memoizedState.cache);
+      function commitCachePassiveMountEffect(current2, finishedWork) {
+        current2 = null;
+        null !== finishedWork.alternate && (current2 = finishedWork.alternate.memoizedState.cache);
         finishedWork = finishedWork.memoizedState.cache;
-        finishedWork !== current && (finishedWork.refCount++, null != current && releaseCache(current));
+        finishedWork !== current2 && (finishedWork.refCount++, null != current2 && releaseCache(current2));
       }
       function recursivelyTraversePassiveMountEffects(root2, parentFiber, committedLanes, committedTransitions) {
         if (parentFiber.subtreeFlags & 10256)
@@ -9215,12 +9215,12 @@
       }
       function replaySuspendedUnitOfWork(unitOfWork) {
         var next = unitOfWork;
-        var current = next.alternate;
+        var current2 = next.alternate;
         switch (next.tag) {
           case 15:
           case 0:
             next = replayFunctionComponent(
-              current,
+              current2,
               next,
               next.pendingProps,
               next.type,
@@ -9230,7 +9230,7 @@
             break;
           case 11:
             next = replayFunctionComponent(
-              current,
+              current2,
               next,
               next.pendingProps,
               next.type.render,
@@ -9241,7 +9241,7 @@
           case 5:
             resetHooksOnUnwind(next);
           default:
-            unwindInterruptedWork(current, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current, next, entangledRenderLanes);
+            unwindInterruptedWork(current2, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current2, next, entangledRenderLanes);
         }
         unitOfWork.memoizedProps = unitOfWork.pendingProps;
         null === next ? completeUnitOfWork(unitOfWork) : workInProgress = next;
@@ -12559,8 +12559,8 @@
       ReactDOMHydrationRoot.prototype.render = ReactDOMRoot.prototype.render = function(children) {
         var root2 = this._internalRoot;
         if (null === root2) throw Error(formatProdErrorMessage(409));
-        var current = root2.current, lane = requestUpdateLane();
-        updateContainerImpl(current, lane, children, root2, null, null);
+        var current2 = root2.current, lane = requestUpdateLane();
+        updateContainerImpl(current2, lane, children, root2, null, null);
       };
       ReactDOMHydrationRoot.prototype.unmount = ReactDOMRoot.prototype.unmount = function() {
         var root2 = this._internalRoot;
@@ -12584,7 +12584,7 @@
           0 === i && attemptExplicitHydrationTarget(target);
         }
       };
-      var isomorphicReactPackageVersion$jscomp$inline_1840 = React15.version;
+      var isomorphicReactPackageVersion$jscomp$inline_1840 = React17.version;
       if ("19.2.8" !== isomorphicReactPackageVersion$jscomp$inline_1840)
         throw Error(
           formatProdErrorMessage(
@@ -12770,7 +12770,7 @@
   var import_react = __toESM(require_react());
 
   // src/model/defaults.ts
-  var APP_VERSION = "0.9.0";
+  var APP_VERSION = "1.0.0";
   var FORMAT_PRESETS = [
     { id: "tiktok", label: "TikTok", width: 1080, height: 1920, ratio: "9:16" },
     { id: "shorts", label: "YouTube Shorts", width: 1080, height: 1920, ratio: "9:16" },
@@ -12805,7 +12805,7 @@
     const p = FORMAT_PRESETS.find((f) => f.id === presetId) || FORMAT_PRESETS[0];
     return {
       format: "rafa-studio-project",
-      version: 2,
+      version: 3,
       id: uid("prj_"),
       name: "Projeto sem t\xEDtulo",
       settings: { presetId: p.id, width: p.width, height: p.height, fps },
@@ -12826,6 +12826,7 @@
       assetFolders: [],
       characters: [],
       aiHistory: [],
+      markers: [],
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
       metadata: { app: "Rafa Studio AI", appVersion: APP_VERSION }
     };
@@ -13025,6 +13026,9 @@
     canUndo: false,
     canRedo: false,
     ready: false,
+    layout: "classic",
+    notifications: [],
+    historyDepth: 0,
     chat: [],
     aiBusy: false,
     settings: null
@@ -13053,7 +13057,7 @@
     }
     lastMergeKey = opts.merge || null;
     future = [];
-    setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false });
+    setState({ project: draft, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: false, historyDepth: past.length });
   }
   function endMerge() {
     lastMergeKey = null;
@@ -13063,7 +13067,7 @@
     if (!prev) return null;
     future.push({ project: state.project, label: prev.label });
     lastMergeKey = null;
-    setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true });
+    setState({ project: prev.project, dirty: true, lastChangeAt: Date.now(), canUndo: past.length > 0, canRedo: true, historyDepth: past.length });
     return prev.label;
   }
   function redo() {
@@ -13071,24 +13075,33 @@
     if (!next) return null;
     past.push({ project: state.project, label: next.label });
     lastMergeKey = null;
-    setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0 });
+    setState({ project: next.project, dirty: true, lastChangeAt: Date.now(), canUndo: true, canRedo: future.length > 0, historyDepth: past.length });
     return next.label;
   }
   function resetHistory() {
     past = [];
     future = [];
     lastMergeKey = null;
-    setState({ canUndo: false, canRedo: false });
+    setState({ canUndo: false, canRedo: false, historyDepth: 0 });
+  }
+  function undoTo(depth) {
+    let n = 0;
+    while (past.length > depth && undo()) n++;
+    return n;
   }
   var toastId = 1;
   function toast(text, kind = "info", ms = 3500) {
-    const t = { id: toastId++, text, kind };
-    setState({ toasts: [...state.toasts, t].slice(-4) });
-    setTimeout(() => setState({ toasts: state.toasts.filter((x) => x.id !== t.id) }), ms);
+    const t = { id: toastId++, text, kind, expires: Date.now() + ms };
+    setState({ toasts: [...state.toasts, t].slice(-4), notifications: [{ id: t.id, text, kind, at: Date.now(), read: false }, ...state.notifications].slice(0, 200) });
+    setTimeout(pruneToasts, ms + 20);
+  }
+  function pruneToasts() {
+    const now = Date.now();
+    if (state.toasts.some((x) => (x.expires || 0) <= now)) setState({ toasts: state.toasts.filter((x) => (x.expires || 0) > now) });
   }
 
   // src/ui/App.tsx
-  var import_react16 = __toESM(require_react());
+  var import_react18 = __toESM(require_react());
 
   // src/host/host.ts
   function joinPath(dir, file) {
@@ -13137,6 +13150,11 @@
       librarySave: (o) => svc("librarySave", o),
       libraryLoad: (o) => svc("libraryLoad", o),
       libraryRemove: (o) => svc("libraryRemove", o),
+      pluginsList: () => svc("pluginsList"),
+      pluginsSetEnabled: (o) => svc("pluginsSetEnabled", o),
+      log: (o) => svc("log", o),
+      logsTail: (o) => svc("logsTail", o || {}),
+      diagnostics: () => svc("diagnostics"),
       revealFile: (p) => n.invoke("shell:reveal", p),
       systemInfo: () => n.invoke("system:info"),
       setDirty: (d) => {
@@ -13196,6 +13214,11 @@
       librarySave: (o) => call("librarySave", o),
       libraryLoad: (o) => call("libraryLoad", o),
       libraryRemove: (o) => call("libraryRemove", o),
+      pluginsList: () => call("pluginsList"),
+      pluginsSetEnabled: (o) => call("pluginsSetEnabled", o),
+      log: (o) => call("log", o),
+      logsTail: (o) => call("logsTail", o || {}),
+      diagnostics: () => call("diagnostics"),
       revealFile: (p) => call("revealFile", p),
       systemInfo: () => call("systemInfo"),
       setDirty: () => {
@@ -13203,82 +13226,6 @@
     };
   }
   var host = typeof window !== "undefined" && window.rafaNative ? electronHost() : webHost();
-
-  // src/engine/assets.ts
-  var cache = /* @__PURE__ */ new Map();
-  var listeners2 = /* @__PURE__ */ new Set();
-  function onAssetLoaded(l) {
-    listeners2.add(l);
-    return () => {
-      listeners2.delete(l);
-    };
-  }
-  function notifyAssetChange() {
-    listeners2.forEach((l) => l());
-  }
-  function load(url) {
-    let e = cache.get(url);
-    if (e) return e;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.decoding = "async";
-    const entry = { img, ready: false, failed: false, promise: Promise.resolve() };
-    entry.promise = new Promise((resolve) => {
-      img.onload = () => {
-        entry.ready = true;
-        resolve();
-        listeners2.forEach((l) => l());
-      };
-      img.onerror = () => {
-        entry.failed = true;
-        resolve();
-        listeners2.forEach((l) => l());
-      };
-    });
-    img.src = url;
-    cache.set(url, entry);
-    return entry;
-  }
-  function sized(img) {
-    if (!img.naturalWidth || !img.naturalHeight) {
-      img.width = 1e3;
-      img.height = 1e3;
-    } else {
-      img.width = img.naturalWidth;
-      img.height = img.naturalHeight;
-    }
-    return img;
-  }
-  function makeGetter(assets, assetsDir) {
-    return (assetId) => {
-      const a = assets.find((x) => x.id === assetId);
-      if (!a || a.kind !== "image" || !assetsDir) return null;
-      const e = load(host.assetUrl(assetsDir, a.file));
-      return e.ready ? sized(e.img) : null;
-    };
-  }
-  async function preloadAll(assets, assetsDir) {
-    const entries = assets.filter((a) => a.kind === "image").map((a) => load(host.assetUrl(assetsDir, a.file)));
-    await Promise.all(entries.map((e) => e.promise));
-    const failed = assets.filter((a, i) => a.kind === "image" && entries[i]?.failed).map((a) => a.name);
-    return failed;
-  }
-  function probeMedia(url, kind) {
-    return new Promise((resolve) => {
-      const done = (v) => resolve(v);
-      setTimeout(() => done({}), 8e3);
-      if (kind === "image") {
-        const e = load(url);
-        e.promise.then(() => done(e.ready ? { width: e.img.naturalWidth || 1e3, height: e.img.naturalHeight || 1e3 } : {}));
-      } else {
-        const el = document.createElement(kind === "video" ? "video" : "audio");
-        el.preload = "metadata";
-        el.onloadedmetadata = () => done({ duration: el.duration, width: el.videoWidth || void 0, height: el.videoHeight || void 0 });
-        el.onerror = () => done({});
-        el.src = url;
-      }
-    });
-  }
 
   // src/model/easing.ts
   var EASINGS = [
@@ -13506,6 +13453,112 @@
       return `${fx ? fx.type : "efeito"} \xB7 ${key}`;
     }
     return path;
+  }
+
+  // src/projects/migrations.ts
+  var CURRENT_VERSION = 3;
+  var MIGRATIONS = [
+    {
+      from: 1,
+      to: 2,
+      run: (p) => {
+        p.characters ||= [];
+        p.aiHistory ||= [];
+        for (const t of p.tracks || []) {
+          t.opacity ??= 100;
+          t.blend ||= "normal";
+        }
+        if (!(p.tracks || []).some((t) => t.kind === "particles")) {
+          const idx = Math.max(0, p.tracks.findIndex((t) => t.kind === "image"));
+          p.tracks.splice(idx, 0, createTrack("particles", 1));
+        }
+        for (const s of p.scenes || []) {
+          s.camera ||= defaultCamera();
+          s.effects ||= [];
+          s.transition ||= { type: "none", duration: 0.5 };
+          for (const c of s.clips || []) {
+            c.effects ||= [];
+            c.transform = { ...baseTransform(), ...c.transform || {} };
+            if (c.type === "text") c.style = { ...DEFAULT_TEXT_STYLE, ...c.style, weight: c.style?.weight ?? (c.style?.bold ? 700 : 400), gradient: { ...DEFAULT_TEXT_STYLE.gradient } };
+            if (c.type === "image") c.crop ||= { ...NO_CROP };
+          }
+        }
+      }
+    },
+    {
+      from: 2,
+      to: 3,
+      run: (p) => {
+        p.markers ||= [];
+      }
+    }
+  ];
+  function normalizeProject(raw) {
+    if (!raw || raw.format !== "rafa-studio-project") throw new Error("Arquivo inv\xE1lido: n\xE3o \xE9 um projeto Rafa Studio.");
+    const v0 = Number(raw.version) || 1;
+    if (v0 > CURRENT_VERSION) throw new Error(`Este projeto foi criado por uma vers\xE3o mais nova do Rafa Studio (formato v${raw.version}).`);
+    const p = raw;
+    p.metadata = { ...p.metadata || {}, app: "Rafa Studio AI", appVersion: APP_VERSION };
+    p.metadata.formatHistory ||= [];
+    for (let v = v0; v < CURRENT_VERSION; v++) {
+      const m = MIGRATIONS.find((x) => x.from === v);
+      if (!m) throw new Error(`Sem migra\xE7\xE3o do formato v${v}.`);
+      m.run(p);
+      p.metadata.formatHistory.push({ version: m.to, at: (/* @__PURE__ */ new Date()).toISOString() });
+    }
+    p.version = CURRENT_VERSION;
+    p.tracks ||= [];
+    p.assets ||= [];
+    p.assetFolders ||= [];
+    p.characters ||= [];
+    p.aiHistory ||= [];
+    p.markers ||= [];
+    for (const t of p.tracks) {
+      t.opacity ??= 100;
+      t.blend ||= "normal";
+      if (t.kind === "audio") {
+        t.role ||= "music";
+        t.volume ??= 100;
+        t.muted ??= false;
+      }
+    }
+    p.scenes = (p.scenes || []).length ? p.scenes : [createScene(1)];
+    for (const s of p.scenes) {
+      s.clips ||= [];
+      s.camera ||= defaultCamera();
+      s.camera.keyframes ||= {};
+      s.camera.shakeSpeed ??= 10;
+      s.effects ||= [];
+      s.transition ||= { type: "none", duration: 0.5 };
+      for (const c of s.clips) {
+        c.keyframes ||= {};
+        c.effects ||= [];
+        c.anim ||= { in: "none", inDuration: 0.4, out: "none", outDuration: 0.4 };
+        c.transform = { ...baseTransform(), ...c.transform || {} };
+        if (c.type === "image" || c.type === "video") c.crop ||= { ...NO_CROP };
+        if (c.type === "text" || c.type === "subtitle") {
+          c.style = { ...DEFAULT_TEXT_STYLE, ...c.style, gradient: { ...DEFAULT_TEXT_STYLE.gradient, ...c.style?.gradient || {} } };
+          if (c.style.weight == null) c.style.weight = c.style.bold ? 700 : 400;
+        }
+        if (!p.tracks.find((t) => t.id === c.trackId && t.kind === c.type)) {
+          let tr = p.tracks.find((t) => t.kind === c.type);
+          if (!tr) {
+            tr = createTrack(c.type, 1);
+            p.tracks.push(tr);
+          }
+          c.trackId = tr.id;
+        }
+      }
+    }
+    return p;
+  }
+  function projectStats(p) {
+    return {
+      duration: Math.round(p.scenes.reduce((a, s) => a + s.duration, 0) * 100) / 100,
+      scenes: p.scenes.length,
+      clips: p.scenes.reduce((a, s) => a + s.clips.length, 0),
+      assets: p.assets.length
+    };
   }
 
   // src/model/project.ts
@@ -13739,59 +13792,725 @@
   function cameraOf(scene) {
     return { keyframes: scene.camera.keyframes, transform: scene.camera.transform, effects: scene.effects, duration: scene.duration };
   }
-  function normalizeProject(raw) {
-    if (!raw || raw.format !== "rafa-studio-project") throw new Error("Arquivo inv\xE1lido: n\xE3o \xE9 um projeto Rafa Studio.");
-    if (raw.version > 2) throw new Error(`Este projeto foi criado por uma vers\xE3o mais nova do Rafa Studio (formato v${raw.version}).`);
-    const p = raw;
-    p.version = 2;
-    p.tracks ||= [];
-    p.assets ||= [];
-    p.assetFolders ||= [];
-    p.characters ||= [];
-    p.aiHistory ||= [];
-    p.metadata = { ...p.metadata || {}, app: "Rafa Studio AI", appVersion: APP_VERSION };
-    for (const t of p.tracks) {
-      t.opacity ??= 100;
-      t.blend ||= "normal";
-      if (t.kind === "audio") {
-        t.role ||= "music";
-        t.volume ??= 100;
-        t.muted ??= false;
-      }
-    }
-    if (!p.tracks.some((t) => t.kind === "particles")) {
-      const idx = Math.max(0, p.tracks.findIndex((t) => t.kind === "image"));
-      p.tracks.splice(idx, 0, createTrack("particles", 1));
-    }
-    p.scenes = (p.scenes || []).length ? p.scenes : [createScene(1)];
-    for (const s of p.scenes) {
-      s.clips ||= [];
-      s.camera ||= defaultCamera();
-      s.camera.keyframes ||= {};
-      s.camera.shakeSpeed ??= 10;
-      s.effects ||= [];
-      s.transition ||= { type: "none", duration: 0.5 };
+
+  // src/audio/mix.ts
+  function audioEvents(p) {
+    const starts = sceneStarts(p);
+    const out = [];
+    p.scenes.forEach((s, si) => {
       for (const c of s.clips) {
-        c.keyframes ||= {};
-        c.effects ||= [];
-        c.anim ||= { in: "none", inDuration: 0.4, out: "none", outDuration: 0.4 };
-        c.transform = { ...baseTransform(), ...c.transform || {} };
-        if (c.type === "image" || c.type === "video") c.crop ||= { ...NO_CROP };
-        if (c.type === "text" || c.type === "subtitle") {
-          c.style = { ...DEFAULT_TEXT_STYLE, ...c.style, gradient: { ...DEFAULT_TEXT_STYLE.gradient, ...c.style?.gradient || {} } };
-          if (c.style.weight == null) c.style.weight = c.style.bold ? 700 : 400;
-        }
-        if (!p.tracks.find((t) => t.id === c.trackId && t.kind === c.type)) {
-          let tr = p.tracks.find((t) => t.kind === c.type);
-          if (!tr) {
-            tr = createTrack(c.type, 1);
-            p.tracks.push(tr);
-          }
-          c.trackId = tr.id;
+        const track2 = p.tracks.find((t) => t.id === c.trackId);
+        if (!track2) continue;
+        if (c.type === "audio") {
+          if (c.muted || track2.muted) continue;
+          const tv = (track2.volume ?? 100) / 100;
+          const clip = c;
+          out.push({
+            clipId: c.id,
+            assetId: c.assetId,
+            globalStart: starts[si] + c.start,
+            duration: c.duration,
+            offset: c.trimIn,
+            rate: 1,
+            gain: (lt) => {
+              let g = valueAt(clip, "volume", lt) / 100 * tv;
+              if (clip.fadeIn > 0 && lt < clip.fadeIn) g *= Math.max(0, lt / clip.fadeIn);
+              if (clip.fadeOut > 0 && lt > clip.duration - clip.fadeOut) g *= Math.max(0, (clip.duration - lt) / clip.fadeOut);
+              return Math.max(0, g);
+            }
+          });
+        } else if (c.type === "video") {
+          const asset = p.assets.find((a) => a.id === c.assetId);
+          if (c.muted || c.reverse || asset?.hasAudio === false) continue;
+          const clip = c;
+          out.push({
+            clipId: c.id,
+            assetId: c.assetId,
+            globalStart: starts[si] + c.start,
+            duration: c.duration,
+            offset: c.trimIn,
+            rate: c.speed,
+            gain: (lt) => Math.max(0, valueAt(clip, "volume", lt) / 100)
+          });
         }
       }
+    });
+    return out;
+  }
+  function gainCurve(ev, fromLt, toLt, rate = 60) {
+    const n = Math.max(2, Math.ceil((toLt - fromLt) * rate) + 1);
+    const arr = new Float32Array(n);
+    for (let i = 0; i < n; i++) arr[i] = ev.gain(fromLt + (toLt - fromLt) * i / (n - 1));
+    return arr;
+  }
+
+  // src/audio/engine.ts
+  var ctx = null;
+  var cache = /* @__PURE__ */ new Map();
+  var MAX_AUDIO_SECONDS = 60 * 60;
+  function evictAudio(keep) {
+    let total = 0;
+    for (const e of cache.values()) total += e.buffer?.duration || 0;
+    for (const [k, e] of cache) {
+      if (total <= MAX_AUDIO_SECONDS) break;
+      if (k !== keep) {
+        total -= e.buffer?.duration || 0;
+        cache.delete(k);
+      }
     }
-    return p;
+  }
+  var listeners2 = /* @__PURE__ */ new Set();
+  var playing = null;
+  var master = null;
+  var masterVolume = 1;
+  function setMasterVolume(v) {
+    masterVolume = Math.max(0, Math.min(2, v));
+    if (master) master.gain.value = masterVolume;
+  }
+  function masterNode(c) {
+    if (!master) {
+      master = c.createGain();
+      master.connect(c.destination);
+    }
+    master.gain.value = masterVolume;
+    return master;
+  }
+  function onAudioLoaded(l) {
+    listeners2.add(l);
+    return () => {
+      listeners2.delete(l);
+    };
+  }
+  function audioContext() {
+    if (!ctx) ctx = new AudioContext({ latencyHint: "interactive" });
+    return ctx;
+  }
+  var PEAKS_PER_SEC = 100;
+  function computePeaks(buf) {
+    const n = Math.ceil(buf.duration * PEAKS_PER_SEC);
+    const out = new Float32Array(n);
+    const step = buf.sampleRate / PEAKS_PER_SEC;
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < n; i++) {
+        let m = 0;
+        const a = Math.floor(i * step), b = Math.min(d.length, Math.floor((i + 1) * step));
+        for (let j = a; j < b; j += 4) {
+          const v = Math.abs(d[j]);
+          if (v > m) m = v;
+        }
+        if (m > out[i]) out[i] = m;
+      }
+    }
+    return out;
+  }
+  function loadAudio(url) {
+    let e = cache.get(url);
+    if (e) return e;
+    const entry = { buffer: null, peaks: null, failed: false, promise: Promise.resolve(null) };
+    entry.promise = (async () => {
+      try {
+        const data = await (await fetch(url)).arrayBuffer();
+        const buf = await audioContext().decodeAudioData(data);
+        entry.buffer = buf;
+        entry.peaks = computePeaks(buf);
+        evictAudio(url);
+        return buf;
+      } catch {
+        entry.failed = true;
+        return null;
+      } finally {
+        listeners2.forEach((l) => l());
+      }
+    })();
+    cache.set(url, entry);
+    return entry;
+  }
+  function assetAudioUrl(assetsDir, a) {
+    return host.assetUrl(assetsDir, a.file);
+  }
+  function peaksFor(assetsDir, a) {
+    return loadAudio(assetAudioUrl(assetsDir, a)).peaks;
+  }
+  async function preloadProjectAudio(p, assetsDir) {
+    const ids = new Set(audioEvents(p).map((e) => e.assetId));
+    const list = p.assets.filter((a) => ids.has(a.id));
+    return Promise.all(list.map((a) => loadAudio(assetAudioUrl(assetsDir, a)).promise));
+  }
+  function schedule(c, ev, buf, from, when0, dest) {
+    const end = ev.globalStart + ev.duration;
+    if (end <= from) return null;
+    const startLt = Math.max(0, from - ev.globalStart);
+    const offset = ev.offset + startLt * ev.rate;
+    if (offset >= buf.duration) return null;
+    const dur = Math.min(ev.duration - startLt, (buf.duration - offset) / ev.rate);
+    if (dur <= 1e-3) return null;
+    const when = when0 + Math.max(0, ev.globalStart - from);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = ev.rate;
+    const g = c.createGain();
+    g.gain.setValueAtTime(ev.gain(startLt), when);
+    if (dur > 0.02) g.gain.setValueCurveAtTime(gainCurve(ev, startLt, startLt + dur), when, dur);
+    src.connect(g).connect(dest);
+    src.start(when, offset, dur);
+    return src;
+  }
+  async function startPlayback(p, assetsDir, from) {
+    stopPlayback();
+    const c = audioContext();
+    if (c.state === "suspended") await c.resume().catch(() => {
+    });
+    const events = audioEvents(p);
+    const sources = [];
+    const when0 = c.currentTime + 0.05;
+    for (const ev of events) {
+      const a = p.assets.find((x) => x.id === ev.assetId);
+      if (!a) continue;
+      const e = loadAudio(assetAudioUrl(assetsDir, a));
+      if (!e.buffer) continue;
+      const s = schedule(c, ev, e.buffer, from, when0, masterNode(c));
+      if (s) sources.push(s);
+    }
+    playing = { sources, ctxStart: when0, from };
+    return { now: () => from + Math.max(0, c.currentTime - when0) };
+  }
+  function stopPlayback() {
+    if (!playing) return;
+    for (const s of playing.sources) {
+      try {
+        s.stop();
+      } catch {
+      }
+    }
+    playing = null;
+  }
+  async function renderMixdown(p, assetsDir, duration, sampleRate = 48e3) {
+    const events = audioEvents(p);
+    if (!events.length) return null;
+    await preloadProjectAudio(p, assetsDir);
+    const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * sampleRate)), sampleRate);
+    let n = 0;
+    for (const ev of events) {
+      const a = p.assets.find((x) => x.id === ev.assetId);
+      if (!a) continue;
+      const e = loadAudio(assetAudioUrl(assetsDir, a));
+      if (!e.buffer) continue;
+      if (schedule(oc, ev, e.buffer, 0, 0, oc.destination)) n++;
+    }
+    if (!n) return null;
+    return oc.startRendering();
+  }
+
+  // src/text/text.ts
+  var hasNativeSpacing = typeof CanvasRenderingContext2D !== "undefined" && "letterSpacing" in CanvasRenderingContext2D.prototype;
+  function fontString(s, size = s.size) {
+    const fam = /\s/.test(s.font) ? `"${s.font}"` : s.font;
+    const w = s.weight || (s.bold ? 700 : 400);
+    return `${s.italic ? "italic " : ""}${w} ${size}px ${fam}, Arial, sans-serif`;
+  }
+  function setFont(ctx2, s, size, spacing) {
+    ctx2.font = fontString(s, size);
+    if (hasNativeSpacing) ctx2.letterSpacing = `${spacing}px`;
+  }
+  function measure(ctx2, text, spacing) {
+    const w = ctx2.measureText(text).width;
+    return hasNativeSpacing ? w : w + spacing * Math.max(0, text.length - 1);
+  }
+  function layoutText(ctx2, text, s, W, size = s.size, spacing = s.letterSpacing || 0) {
+    setFont(ctx2, s, size, spacing);
+    const maxW = W * s.maxWidth / 100;
+    const spaceW = measure(ctx2, " ", 0) + spacing;
+    const lines = [];
+    let idx = 0;
+    for (const para of text.split("\n")) {
+      const words = para.split(/ +/).filter((w, i, a) => w || a.length === 1);
+      let line = [];
+      let lw = 0;
+      for (const w of words) {
+        const ww = measure(ctx2, w, spacing);
+        if (line.length && lw + spaceW + ww > maxW) {
+          lines.push(line);
+          line = [];
+          lw = 0;
+        }
+        line.push({ text: w, index: idx++, x: lw + (line.length ? spaceW : 0), y: 0, w: ww, line: lines.length });
+        lw += (line.length > 1 ? spaceW : 0) + ww;
+      }
+      lines.push(line);
+    }
+    const lineH = size * s.lineHeight;
+    let width = 0;
+    for (const l of lines) {
+      const last = l[l.length - 1];
+      width = Math.max(width, last ? last.x + last.w : 0);
+    }
+    const pad = s.boxColor ? size * 0.35 : 0;
+    const innerW = width;
+    const top = -(lines.length * lineH) / 2 + lineH / 2;
+    lines.forEach((l, li) => {
+      const last = l[l.length - 1];
+      const lwid = last ? last.x + last.w : 0;
+      const off = s.align === "left" ? -innerW / 2 : s.align === "right" ? innerW / 2 - lwid : -lwid / 2;
+      for (const b of l) {
+        b.x += off;
+        b.y = top + li * lineH;
+      }
+    });
+    return { lines, width: width + pad * 2 + s.strokeWidth, height: lines.length * lineH + pad * 2, lineH, pad, innerW, spaceW };
+  }
+  function roundRect(ctx2, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx2.beginPath();
+    ctx2.moveTo(x + r, y);
+    ctx2.arcTo(x + w, y, x + w, y + h, r);
+    ctx2.arcTo(x + w, y + h, x, y + h, r);
+    ctx2.arcTo(x, y + h, x, y, r);
+    ctx2.arcTo(x, y, x + w, y, r);
+    ctx2.closePath();
+  }
+  function drawRun(ctx2, text, x, y, spacing, stroke) {
+    if (hasNativeSpacing || !spacing) {
+      stroke ? ctx2.strokeText(text, x, y) : ctx2.fillText(text, x, y);
+      return;
+    }
+    let cx = x;
+    for (const ch of text) {
+      stroke ? ctx2.strokeText(ch, cx, y) : ctx2.fillText(ch, cx, y);
+      cx += ctx2.measureText(ch).width + spacing;
+    }
+  }
+  function drawText(ctx2, text, s, W, opts = {}) {
+    const size = opts.size ?? s.size;
+    const spacing = opts.spacing ?? s.letterSpacing ?? 0;
+    const lay = layoutText(ctx2, text, s, W, size, spacing);
+    if (s.boxColor) {
+      ctx2.fillStyle = s.boxColor;
+      roundRect(ctx2, -lay.width / 2, -lay.height / 2, lay.width, lay.height, size * 0.2);
+      ctx2.fill();
+    }
+    setFont(ctx2, s, size, spacing);
+    ctx2.textAlign = "left";
+    ctx2.textBaseline = "middle";
+    ctx2.lineJoin = "round";
+    let fill = s.color;
+    if (s.gradient?.enabled) {
+      const a = s.gradient.angle * Math.PI / 180;
+      const rx = Math.cos(a) * lay.width / 2, ry = Math.sin(a) * lay.height / 2;
+      const g = ctx2.createLinearGradient(-rx, -ry, rx, ry);
+      g.addColorStop(0, s.color);
+      g.addColorStop(1, s.gradient.color2);
+      fill = g;
+    }
+    const total = lay.lines.reduce((n, l) => n + l.reduce((m, w) => m + w.text.length, 0), 0);
+    let budget = opts.chars == null ? Infinity : Math.floor(total * Math.min(1, Math.max(0, opts.chars)) + 1e-6);
+    const baseAlpha = ctx2.globalAlpha;
+    for (const line of lay.lines) {
+      for (const w of line) {
+        if (budget <= 0) break;
+        if (opts.visibleWords != null && w.index >= opts.visibleWords) {
+          budget = 0;
+          break;
+        }
+        const visible = w.text.slice(0, budget);
+        budget -= w.text.length;
+        const ws = opts.wordStyle?.(w.index) || null;
+        ctx2.save();
+        const sc = ws?.scale ?? 1;
+        const cx = w.x + w.w / 2, cy = w.y + (ws?.dy || 0);
+        if (sc !== 1) {
+          ctx2.translate(cx, cy);
+          ctx2.scale(sc, sc);
+          ctx2.translate(-cx, -cy);
+        }
+        if (ws?.alpha != null) ctx2.globalAlpha = baseAlpha * ws.alpha;
+        if (ws?.box) {
+          ctx2.fillStyle = ws.box;
+          roundRect(ctx2, w.x - size * 0.12, cy - lay.lineH * 0.46, w.w + size * 0.24, lay.lineH * 0.92, size * 0.14);
+          ctx2.fill();
+        }
+        if (s.shadow) {
+          ctx2.shadowColor = s.shadowColor;
+          ctx2.shadowBlur = s.shadowBlur;
+          ctx2.shadowOffsetY = s.shadowBlur / 3;
+        }
+        if (s.strokeWidth > 0) {
+          ctx2.strokeStyle = s.strokeColor;
+          ctx2.lineWidth = s.strokeWidth;
+          drawRun(ctx2, visible, w.x, cy, spacing, true);
+          ctx2.shadowColor = "transparent";
+        }
+        ctx2.fillStyle = ws?.color || fill;
+        drawRun(ctx2, visible, w.x, cy, spacing, false);
+        ctx2.restore();
+      }
+    }
+    ctx2.shadowColor = "transparent";
+    return lay;
+  }
+
+  // src/engine/captions.ts
+  var CAPTION_ANIMS = [
+    { id: "none", label: "Est\xE1tica" },
+    { id: "wordByWord", label: "Palavra por palavra" },
+    { id: "letterByLetter", label: "Letra por letra" },
+    { id: "highlight", label: "Destaque da palavra" },
+    { id: "karaoke", label: "Karaok\xEA" },
+    { id: "bounce", label: "Bounce" },
+    { id: "pop", label: "Pop" },
+    { id: "zoom", label: "Zoom na palavra" },
+    { id: "colorChange", label: "Mudan\xE7a de cor" }
+  ];
+  var CAPTION_STYLES = [
+    { id: "classico", label: "Cl\xE1ssico", style: { font: "Arial", size: 54, weight: 600, color: "#ffffff", strokeWidth: 0, shadow: true, shadowBlur: 8, boxColor: "rgba(0,0,0,0.6)", italic: false }, highlight: "#ffffff", anim: "none" },
+    { id: "moderno", label: "Moderno", style: { font: "Arial", size: 66, weight: 800, color: "#ffffff", strokeWidth: 0, shadow: true, shadowBlur: 24, boxColor: null }, highlight: "#2ee6d6", anim: "highlight" },
+    { id: "shorts", label: "Shorts", style: { font: "Impact", size: 86, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 12, shadow: false, boxColor: null }, highlight: "#ffe14d", anim: "highlight" },
+    { id: "tiktok", label: "TikTok", style: { font: "Arial", size: 76, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 8, shadow: true, shadowBlur: 10, boxColor: null }, highlight: "#fe2c55", anim: "pop" },
+    { id: "cinema", label: "Cinema", style: { font: "Georgia", size: 48, weight: 400, color: "#f3efe2", strokeWidth: 0, shadow: true, shadowBlur: 6, boxColor: null, italic: true }, highlight: "#f3efe2", anim: "none" },
+    { id: "destaque", label: "Destaque de palavra", style: { font: "Arial", size: 78, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 6, shadow: false, boxColor: null }, highlight: "#7c5cff", anim: "karaoke" }
+  ];
+  function distributeWords(text, duration) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const weights2 = words.map((w) => 0.35 + w.length);
+    const total = weights2.reduce((a, b) => a + b, 0);
+    let t = 0;
+    return words.map((w, i) => {
+      const d = weights2[i] / total * duration;
+      const out = { text: w, start: Math.round(t * 1e3) / 1e3, end: Math.round((t + d) * 1e3) / 1e3 };
+      t += d;
+      return out;
+    });
+  }
+  function currentWordIndex(words, lt) {
+    for (let i = 0; i < words.length; i++) if (lt >= words[i].start && lt < words[i].end) return i;
+    return lt >= (words[words.length - 1]?.end ?? 0) ? words.length - 1 : -1;
+  }
+  function drawCaption(ctx2, clip, lt, W) {
+    const words = clip.words.length ? clip.words : distributeWords(clip.text, clip.duration);
+    const text = words.map((w) => w.text).join(" ");
+    const cur = currentWordIndex(words, lt);
+    const hl = clip.highlightColor;
+    const anim = clip.captionAnim;
+    let visibleWords;
+    let chars;
+    let wordStyle;
+    const prog = (i) => {
+      const w = words[i];
+      return w ? Math.min(1, Math.max(0, (lt - w.start) / Math.max(0.05, Math.min(0.25, w.end - w.start)))) : 0;
+    };
+    switch (anim) {
+      case "wordByWord":
+        visibleWords = cur + 1;
+        break;
+      case "letterByLetter": {
+        const total = words.reduce((n, w) => n + w.text.length, 0) || 1;
+        let shown = 0;
+        for (const w of words) {
+          if (lt >= w.end) shown += w.text.length;
+          else if (lt > w.start) shown += Math.floor((lt - w.start) / (w.end - w.start) * w.text.length);
+        }
+        chars = shown / total;
+        break;
+      }
+      case "highlight":
+        wordStyle = (i) => i === cur ? { color: hl, scale: 1.08 } : null;
+        break;
+      case "karaoke":
+        wordStyle = (i) => i === cur ? { box: hl } : i < cur ? { color: hl } : null;
+        break;
+      case "bounce":
+        visibleWords = cur + 1;
+        wordStyle = (i) => i === cur ? { dy: -Math.sin(prog(i) * Math.PI) * clip.style.size * 0.25, color: hl } : null;
+        break;
+      case "pop":
+        visibleWords = cur + 1;
+        wordStyle = (i) => i === cur ? { scale: Math.max(0.01, backOut(prog(i))), color: hl } : null;
+        break;
+      case "zoom":
+        wordStyle = (i) => i === cur ? { scale: 1 + 0.25 * Math.sin(prog(i) * Math.PI / 2), color: hl } : null;
+        break;
+      case "colorChange":
+        wordStyle = (i) => i <= cur ? { color: hl } : null;
+        break;
+    }
+    const lay = drawText(ctx2, text, clip.style, W, { chars, visibleWords, wordStyle });
+    return { w: lay.width, h: lay.height };
+  }
+
+  // src/effects/registry.ts
+  var EFFECTS = [
+    { type: "blur", label: "Desfoque", pipeline: "filter", params: [{ key: "amount", label: "Intensidade", kind: "number", default: 8, min: 0, max: 200, unit: "px" }] },
+    { type: "brightness", label: "Brilho", pipeline: "filter", params: [{ key: "amount", label: "Brilho", kind: "number", default: 120, min: 0, max: 300, unit: "%" }] },
+    { type: "contrast", label: "Contraste", pipeline: "filter", params: [{ key: "amount", label: "Contraste", kind: "number", default: 125, min: 0, max: 300, unit: "%" }] },
+    { type: "saturation", label: "Satura\xE7\xE3o", pipeline: "filter", params: [{ key: "amount", label: "Satura\xE7\xE3o", kind: "number", default: 140, min: 0, max: 400, unit: "%" }] },
+    {
+      type: "shadow",
+      label: "Sombra",
+      pipeline: "filter",
+      params: [
+        { key: "x", label: "Desloc. X", kind: "number", default: 0, min: -200, max: 200, unit: "px" },
+        { key: "y", label: "Desloc. Y", kind: "number", default: 18, min: -200, max: 200, unit: "px" },
+        { key: "blur", label: "Suavidade", kind: "number", default: 30, min: 0, max: 200, unit: "px" },
+        { key: "opacity", label: "Opacidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
+        { key: "color", label: "Cor", kind: "color", default: "#000000" }
+      ]
+    },
+    {
+      type: "glow",
+      label: "Glow / Bloom",
+      pipeline: "layer",
+      params: [
+        { key: "radius", label: "Raio", kind: "number", default: 24, min: 0, max: 200, unit: "px" },
+        { key: "intensity", label: "Intensidade", kind: "number", default: 80, min: 0, max: 300, unit: "%" },
+        { key: "color", label: "Cor", kind: "color", default: "#ffffff" }
+      ]
+    },
+    {
+      type: "rgbSplit",
+      label: "RGB Split",
+      pipeline: "layer",
+      params: [
+        { key: "amount", label: "Dist\xE2ncia", kind: "number", default: 10, min: 0, max: 120, unit: "px" },
+        { key: "angle", label: "\xC2ngulo", kind: "number", default: 0, min: -180, max: 180, unit: "\xB0" }
+      ]
+    },
+    {
+      type: "glitch",
+      label: "Glitch",
+      pipeline: "layer",
+      params: [
+        { key: "intensity", label: "Intensidade", kind: "number", default: 50, min: 0, max: 100, unit: "%" },
+        { key: "speed", label: "Velocidade", kind: "number", default: 12, min: 1, max: 60, unit: "Hz" }
+      ]
+    },
+    {
+      type: "shake",
+      label: "Tremor",
+      pipeline: "filter",
+      params: [
+        { key: "amount", label: "Amplitude", kind: "number", default: 12, min: 0, max: 200, unit: "px" },
+        { key: "speed", label: "Velocidade", kind: "number", default: 14, min: 1, max: 60, unit: "Hz" }
+      ]
+    },
+    {
+      type: "vignette",
+      label: "Vinheta",
+      pipeline: "post",
+      params: [
+        { key: "intensity", label: "Intensidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
+        { key: "size", label: "Tamanho", kind: "number", default: 55, min: 10, max: 100, unit: "%" }
+      ]
+    },
+    {
+      type: "noise",
+      label: "Ru\xEDdo / Gr\xE3o",
+      pipeline: "post",
+      params: [
+        { key: "amount", label: "Quantidade", kind: "number", default: 20, min: 0, max: 100, unit: "%" }
+      ]
+    }
+  ];
+  function effectDef(type) {
+    return EFFECTS.find((e) => e.type === type);
+  }
+  function registerEffect(def) {
+    const i = EFFECTS.findIndex((e) => e.type === def.type);
+    if (i >= 0) EFFECTS[i] = def;
+    else EFFECTS.push(def);
+  }
+  function unregisterPluginEffects() {
+    for (let i = EFFECTS.length - 1; i >= 0; i--) if (EFFECTS[i].custom) EFFECTS.splice(i, 1);
+  }
+  function createEffect(type) {
+    const def = effectDef(type);
+    const params = {};
+    for (const p of def.params) params[p.key] = p.default;
+    return { id: uid("fx_"), type, enabled: true, params };
+  }
+
+  // src/utils/log.ts
+  var ring = [];
+  function log(level, source, message, extra) {
+    const e = { t: (/* @__PURE__ */ new Date()).toISOString(), level, source, message: String(message).slice(0, 2e3), extra };
+    ring.push(e);
+    if (ring.length > 300) ring.shift();
+    if (level === "error") console.error(`[${source}]`, message, extra ?? "");
+    host.log({ level, source, message: e.message, extra: extra instanceof Error ? { stack: extra.stack } : extra }).catch(() => {
+    });
+  }
+  function recentLogs() {
+    return [...ring].reverse();
+  }
+  function friendly(err) {
+    const m = err instanceof Error ? err.message : String(err);
+    if (/Failed to fetch|NetworkError|ECONNREFUSED/i.test(m)) return "O servi\xE7o local n\xE3o respondeu. Feche e abra o Rafa Studio novamente.";
+    if (/QuotaExceeded|out of memory/i.test(m)) return "Mem\xF3ria insuficiente. Feche outros programas ou reduza a qualidade da pr\xE9via (Configura\xE7\xF5es \u2192 Desempenho).";
+    return m;
+  }
+
+  // src/plugins/registry.ts
+  var pluginTemplates = [];
+  var exportFormats = [{ id: "", label: "MP4 (H.264 + AAC)", ext: "mp4" }];
+  var loaded = [];
+  async function loadPlugins() {
+    try {
+      loaded = await host.pluginsList();
+    } catch (e) {
+      log("error", "plugins", "Falha ao listar plugins", e);
+      loaded = [];
+    }
+    unregisterPluginEffects();
+    for (let i = TEXT_STYLE_PRESETS.length - 1; i >= 0; i--) if (TEXT_STYLE_PRESETS[i].plugin) TEXT_STYLE_PRESETS.splice(i, 1);
+    for (let i = CAPTION_STYLES.length - 1; i >= 0; i--) if (CAPTION_STYLES[i].plugin) CAPTION_STYLES.splice(i, 1);
+    pluginTemplates = [];
+    exportFormats = [{ id: "", label: "MP4 (H.264 + AAC)", ext: "mp4" }];
+    for (const p of loaded) {
+      if (p.error) {
+        log("warn", "plugins", `Plugin "${p.name}" desativado: ${p.error}`);
+        continue;
+      }
+      if (!p.enabled) continue;
+      try {
+        for (const e of p.contributes.effects) {
+          registerEffect({ type: e.type, label: e.label, pipeline: e.tint ? "layer" : "filter", params: e.params, custom: { filters: e.filters, tint: e.tint, plugin: p.id } });
+        }
+        for (const t of p.contributes.textPresets) TEXT_STYLE_PRESETS.push({ id: `${p.id}/${t.id}`, label: t.label, style: t.style, plugin: p.id });
+        for (const c of p.contributes.captionStyles) CAPTION_STYLES.push({ id: `${p.id}/${c.id}`, label: c.label, style: c.style, highlight: c.highlight, anim: c.anim, plugin: p.id });
+        for (const t of p.contributes.templates) pluginTemplates.push({ ...t, id: `${p.id}/${t.id}`, plugin: p.id });
+        for (const x of p.contributes.exportPresets) exportFormats.push({ id: `${p.id}/${x.id}`, label: x.label, ext: x.ext, plugin: p.id });
+      } catch (e) {
+        log("error", "plugins", `Plugin "${p.name}" falhou ao registrar`, e);
+      }
+    }
+    return loaded;
+  }
+  function fillOps(ops, values) {
+    return JSON.parse(JSON.stringify(ops).replace(/\{\{\s*([\p{L}\w-]+)\s*\}\}/gu, (_, k) => (values[k] ?? "").replace(/["\\]/g, (c) => "\\" + c)));
+  }
+
+  // src/utils/perf.ts
+  var PERF_MODES = [
+    { id: "economy", label: "Econ\xF4mico", desc: "Pr\xE9via em baixa resolu\xE7\xE3o, efeitos pesados desligados durante a reprodu\xE7\xE3o. Para notebooks simples." },
+    { id: "balanced", label: "Balanceado", desc: "Pr\xE9via na resolu\xE7\xE3o da tela, reduz durante a reprodu\xE7\xE3o. Uso normal." },
+    { id: "performance", label: "Performance", desc: "Pr\xE9via sempre em resolu\xE7\xE3o cheia, exporta\xE7\xE3o com 2 quadros em paralelo." },
+    { id: "max", label: "M\xE1ximo", desc: "Prioridade total para renderiza\xE7\xE3o: pr\xE9via em alta densidade (HiDPI) e exporta\xE7\xE3o com 4 quadros em paralelo." }
+  ];
+  var PROFILES = {
+    economy: { previewCap: 0.5, playingScale: 0.5, dprCap: 1, lowQualityPlaying: true, exportPipeline: 1, imageCacheMax: 60 },
+    balanced: { previewCap: 1, playingScale: 0.75, dprCap: 2, lowQualityPlaying: false, exportPipeline: 1, imageCacheMax: 150 },
+    performance: { previewCap: 1, playingScale: 1, dprCap: 2, lowQualityPlaying: false, exportPipeline: 2, imageCacheMax: 300 },
+    max: { previewCap: 1, playingScale: 1, dprCap: 3, lowQualityPlaying: false, exportPipeline: 4, imageCacheMax: 500 }
+  };
+  function recommendMode(info) {
+    if (!info) return "balanced";
+    const ramGB = info.ramTotalMB / 1024;
+    const gpu = (info.gpu || info.electronGpu || "").toLowerCase();
+    const discrete = /nvidia|geforce|rtx|gtx|radeon rx|radeon pro|arc a/.test(gpu);
+    if (info.cores <= 4 || ramGB < 8) return "economy";
+    if (discrete && info.cores >= 12 && ramGB >= 32) return "max";
+    if (discrete && info.cores >= 8 && ramGB >= 16) return "performance";
+    return "balanced";
+  }
+  var current = PROFILES.balanced;
+  var currentId = "balanced";
+  function setPerfMode(mode, info) {
+    currentId = mode === "auto" ? recommendMode(info) : mode;
+    current = PROFILES[currentId];
+    return currentId;
+  }
+  function perf() {
+    return current;
+  }
+  function perfId() {
+    return currentId;
+  }
+
+  // src/engine/assets.ts
+  var cache2 = /* @__PURE__ */ new Map();
+  var listeners3 = /* @__PURE__ */ new Set();
+  function onAssetLoaded(l) {
+    listeners3.add(l);
+    return () => {
+      listeners3.delete(l);
+    };
+  }
+  function notifyAssetChange() {
+    listeners3.forEach((l) => l());
+  }
+  function load(url) {
+    let e = cache2.get(url);
+    if (e) {
+      cache2.delete(url);
+      cache2.set(url, e);
+      return e;
+    }
+    const max = perf().imageCacheMax;
+    while (cache2.size >= max) {
+      const k = cache2.keys().next().value;
+      const old = cache2.get(k);
+      if (old) old.img.src = "";
+      cache2.delete(k);
+    }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    const entry = { img, ready: false, failed: false, promise: Promise.resolve() };
+    entry.promise = new Promise((resolve) => {
+      img.onload = () => {
+        entry.ready = true;
+        resolve();
+        listeners3.forEach((l) => l());
+      };
+      img.onerror = () => {
+        entry.failed = true;
+        resolve();
+        listeners3.forEach((l) => l());
+      };
+    });
+    img.src = url;
+    cache2.set(url, entry);
+    return entry;
+  }
+  function sized(img) {
+    if (!img.naturalWidth || !img.naturalHeight) {
+      img.width = 1e3;
+      img.height = 1e3;
+    } else {
+      img.width = img.naturalWidth;
+      img.height = img.naturalHeight;
+    }
+    return img;
+  }
+  function makeGetter(assets, assetsDir) {
+    return (assetId) => {
+      const a = assets.find((x) => x.id === assetId);
+      if (!a || a.kind !== "image" || !assetsDir) return null;
+      const e = load(host.assetUrl(assetsDir, a.file));
+      return e.ready ? sized(e.img) : null;
+    };
+  }
+  async function preloadAll(assets, assetsDir) {
+    const entries = assets.filter((a) => a.kind === "image").map((a) => load(host.assetUrl(assetsDir, a.file)));
+    await Promise.all(entries.map((e) => e.promise));
+    const failed = assets.filter((a, i) => a.kind === "image" && entries[i]?.failed).map((a) => a.name);
+    return failed;
+  }
+  function probeMedia(url, kind) {
+    return new Promise((resolve) => {
+      const done = (v) => resolve(v);
+      setTimeout(() => done({}), 8e3);
+      if (kind === "image") {
+        const e = load(url);
+        e.promise.then(() => done(e.ready ? { width: e.img.naturalWidth || 1e3, height: e.img.naturalHeight || 1e3 } : {}));
+      } else {
+        const el = document.createElement(kind === "video" ? "video" : "audio");
+        el.preload = "metadata";
+        el.onloadedmetadata = () => done({ duration: el.duration, width: el.videoWidth || void 0, height: el.videoHeight || void 0 });
+        el.onerror = () => done({});
+        el.src = url;
+      }
+    });
   }
 
   // src/camera/camera.ts
@@ -13900,89 +14619,6 @@
     }
   }
 
-  // src/effects/registry.ts
-  var EFFECTS = [
-    { type: "blur", label: "Desfoque", pipeline: "filter", params: [{ key: "amount", label: "Intensidade", kind: "number", default: 8, min: 0, max: 200, unit: "px" }] },
-    { type: "brightness", label: "Brilho", pipeline: "filter", params: [{ key: "amount", label: "Brilho", kind: "number", default: 120, min: 0, max: 300, unit: "%" }] },
-    { type: "contrast", label: "Contraste", pipeline: "filter", params: [{ key: "amount", label: "Contraste", kind: "number", default: 125, min: 0, max: 300, unit: "%" }] },
-    { type: "saturation", label: "Satura\xE7\xE3o", pipeline: "filter", params: [{ key: "amount", label: "Satura\xE7\xE3o", kind: "number", default: 140, min: 0, max: 400, unit: "%" }] },
-    {
-      type: "shadow",
-      label: "Sombra",
-      pipeline: "filter",
-      params: [
-        { key: "x", label: "Desloc. X", kind: "number", default: 0, min: -200, max: 200, unit: "px" },
-        { key: "y", label: "Desloc. Y", kind: "number", default: 18, min: -200, max: 200, unit: "px" },
-        { key: "blur", label: "Suavidade", kind: "number", default: 30, min: 0, max: 200, unit: "px" },
-        { key: "opacity", label: "Opacidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
-        { key: "color", label: "Cor", kind: "color", default: "#000000" }
-      ]
-    },
-    {
-      type: "glow",
-      label: "Glow / Bloom",
-      pipeline: "layer",
-      params: [
-        { key: "radius", label: "Raio", kind: "number", default: 24, min: 0, max: 200, unit: "px" },
-        { key: "intensity", label: "Intensidade", kind: "number", default: 80, min: 0, max: 300, unit: "%" },
-        { key: "color", label: "Cor", kind: "color", default: "#ffffff" }
-      ]
-    },
-    {
-      type: "rgbSplit",
-      label: "RGB Split",
-      pipeline: "layer",
-      params: [
-        { key: "amount", label: "Dist\xE2ncia", kind: "number", default: 10, min: 0, max: 120, unit: "px" },
-        { key: "angle", label: "\xC2ngulo", kind: "number", default: 0, min: -180, max: 180, unit: "\xB0" }
-      ]
-    },
-    {
-      type: "glitch",
-      label: "Glitch",
-      pipeline: "layer",
-      params: [
-        { key: "intensity", label: "Intensidade", kind: "number", default: 50, min: 0, max: 100, unit: "%" },
-        { key: "speed", label: "Velocidade", kind: "number", default: 12, min: 1, max: 60, unit: "Hz" }
-      ]
-    },
-    {
-      type: "shake",
-      label: "Tremor",
-      pipeline: "filter",
-      params: [
-        { key: "amount", label: "Amplitude", kind: "number", default: 12, min: 0, max: 200, unit: "px" },
-        { key: "speed", label: "Velocidade", kind: "number", default: 14, min: 1, max: 60, unit: "Hz" }
-      ]
-    },
-    {
-      type: "vignette",
-      label: "Vinheta",
-      pipeline: "post",
-      params: [
-        { key: "intensity", label: "Intensidade", kind: "number", default: 60, min: 0, max: 100, unit: "%" },
-        { key: "size", label: "Tamanho", kind: "number", default: 55, min: 10, max: 100, unit: "%" }
-      ]
-    },
-    {
-      type: "noise",
-      label: "Ru\xEDdo / Gr\xE3o",
-      pipeline: "post",
-      params: [
-        { key: "amount", label: "Quantidade", kind: "number", default: 20, min: 0, max: 100, unit: "%" }
-      ]
-    }
-  ];
-  function effectDef(type) {
-    return EFFECTS.find((e) => e.type === type);
-  }
-  function createEffect(type) {
-    const def = effectDef(type);
-    const params = {};
-    for (const p of def.params) params[p.key] = p.default;
-    return { id: uid("fx_"), type, enabled: true, params };
-  }
-
   // src/engine/canvas.ts
   function makeCanvas(w, h) {
     w = Math.max(1, Math.ceil(w));
@@ -14034,14 +14670,22 @@
   }
   function needsLayer(effects) {
     return effects.some((e) => {
-      const p = effectDef(e.type).pipeline;
-      return p === "layer" || p === "post";
+      const d = effectDef(e.type);
+      return d.pipeline === "layer" || d.pipeline === "post" || !!d.custom?.tint;
     });
   }
   function filterString(effects, val, k, extraBlur = 0) {
     const parts = [];
     let blur = extraBlur;
     for (const fx of effects) {
+      const def = effectDef(fx.type);
+      if (def?.custom) {
+        for (const f of def.custom.filters) {
+          const v = f.value.replace(/\{([a-zA-Z0-9]+)\}/g, (_, k2) => String(Math.round(val(fx, k2) * 1e3) / 1e3));
+          parts.push(`${f.fn}(${f.fn === "blur" ? (parseFloat(v) || 0) * k + "px" : v})`);
+        }
+        continue;
+      }
       switch (fx.type) {
         case "blur":
           blur += val(fx, "amount");
@@ -14124,7 +14768,25 @@
     let cur = layer;
     const w = layer.width, h = layer.height;
     for (const fx of effects) {
-      const pipe = effectDef(fx.type).pipeline;
+      const def = effectDef(fx.type);
+      const pipe = def.pipeline;
+      if (def.custom?.tint) {
+        const tint = def.custom.tint;
+        const out = pool.acquire(w, h);
+        const o = ctx2d(out);
+        o.drawImage(cur, 0, 0);
+        o.globalCompositeOperation = tint.blend;
+        o.globalAlpha = tint.amountParam ? Math.max(0, Math.min(1, val(fx, tint.amountParam) / 100)) : 1;
+        o.fillStyle = tint.colorParam ? String(fx.params[tint.colorParam] || tint.color) : tint.color;
+        o.fillRect(0, 0, w, h);
+        o.globalAlpha = 1;
+        o.globalCompositeOperation = "destination-in";
+        o.drawImage(cur, 0, 0);
+        o.globalCompositeOperation = "source-over";
+        if (cur !== layer) pool.release(cur);
+        cur = out;
+        continue;
+      }
       if (pipe === "filter") continue;
       if (fx.type === "glow") {
         const out = pool.acquire(w, h);
@@ -14375,242 +15037,6 @@
     ctx2.globalAlpha = baseAlpha;
     ctx2.globalCompositeOperation = prevOp;
     return { w: p.emitterW, h: p.emitterH };
-  }
-
-  // src/text/text.ts
-  var hasNativeSpacing = typeof CanvasRenderingContext2D !== "undefined" && "letterSpacing" in CanvasRenderingContext2D.prototype;
-  function fontString(s, size = s.size) {
-    const fam = /\s/.test(s.font) ? `"${s.font}"` : s.font;
-    const w = s.weight || (s.bold ? 700 : 400);
-    return `${s.italic ? "italic " : ""}${w} ${size}px ${fam}, Arial, sans-serif`;
-  }
-  function setFont(ctx2, s, size, spacing) {
-    ctx2.font = fontString(s, size);
-    if (hasNativeSpacing) ctx2.letterSpacing = `${spacing}px`;
-  }
-  function measure(ctx2, text, spacing) {
-    const w = ctx2.measureText(text).width;
-    return hasNativeSpacing ? w : w + spacing * Math.max(0, text.length - 1);
-  }
-  function layoutText(ctx2, text, s, W, size = s.size, spacing = s.letterSpacing || 0) {
-    setFont(ctx2, s, size, spacing);
-    const maxW = W * s.maxWidth / 100;
-    const spaceW = measure(ctx2, " ", 0) + spacing;
-    const lines = [];
-    let idx = 0;
-    for (const para of text.split("\n")) {
-      const words = para.split(/ +/).filter((w, i, a) => w || a.length === 1);
-      let line = [];
-      let lw = 0;
-      for (const w of words) {
-        const ww = measure(ctx2, w, spacing);
-        if (line.length && lw + spaceW + ww > maxW) {
-          lines.push(line);
-          line = [];
-          lw = 0;
-        }
-        line.push({ text: w, index: idx++, x: lw + (line.length ? spaceW : 0), y: 0, w: ww, line: lines.length });
-        lw += (line.length > 1 ? spaceW : 0) + ww;
-      }
-      lines.push(line);
-    }
-    const lineH = size * s.lineHeight;
-    let width = 0;
-    for (const l of lines) {
-      const last = l[l.length - 1];
-      width = Math.max(width, last ? last.x + last.w : 0);
-    }
-    const pad = s.boxColor ? size * 0.35 : 0;
-    const innerW = width;
-    const top = -(lines.length * lineH) / 2 + lineH / 2;
-    lines.forEach((l, li) => {
-      const last = l[l.length - 1];
-      const lwid = last ? last.x + last.w : 0;
-      const off = s.align === "left" ? -innerW / 2 : s.align === "right" ? innerW / 2 - lwid : -lwid / 2;
-      for (const b of l) {
-        b.x += off;
-        b.y = top + li * lineH;
-      }
-    });
-    return { lines, width: width + pad * 2 + s.strokeWidth, height: lines.length * lineH + pad * 2, lineH, pad, innerW, spaceW };
-  }
-  function roundRect(ctx2, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx2.beginPath();
-    ctx2.moveTo(x + r, y);
-    ctx2.arcTo(x + w, y, x + w, y + h, r);
-    ctx2.arcTo(x + w, y + h, x, y + h, r);
-    ctx2.arcTo(x, y + h, x, y, r);
-    ctx2.arcTo(x, y, x + w, y, r);
-    ctx2.closePath();
-  }
-  function drawRun(ctx2, text, x, y, spacing, stroke) {
-    if (hasNativeSpacing || !spacing) {
-      stroke ? ctx2.strokeText(text, x, y) : ctx2.fillText(text, x, y);
-      return;
-    }
-    let cx = x;
-    for (const ch of text) {
-      stroke ? ctx2.strokeText(ch, cx, y) : ctx2.fillText(ch, cx, y);
-      cx += ctx2.measureText(ch).width + spacing;
-    }
-  }
-  function drawText(ctx2, text, s, W, opts = {}) {
-    const size = opts.size ?? s.size;
-    const spacing = opts.spacing ?? s.letterSpacing ?? 0;
-    const lay = layoutText(ctx2, text, s, W, size, spacing);
-    if (s.boxColor) {
-      ctx2.fillStyle = s.boxColor;
-      roundRect(ctx2, -lay.width / 2, -lay.height / 2, lay.width, lay.height, size * 0.2);
-      ctx2.fill();
-    }
-    setFont(ctx2, s, size, spacing);
-    ctx2.textAlign = "left";
-    ctx2.textBaseline = "middle";
-    ctx2.lineJoin = "round";
-    let fill = s.color;
-    if (s.gradient?.enabled) {
-      const a = s.gradient.angle * Math.PI / 180;
-      const rx = Math.cos(a) * lay.width / 2, ry = Math.sin(a) * lay.height / 2;
-      const g = ctx2.createLinearGradient(-rx, -ry, rx, ry);
-      g.addColorStop(0, s.color);
-      g.addColorStop(1, s.gradient.color2);
-      fill = g;
-    }
-    const total = lay.lines.reduce((n, l) => n + l.reduce((m, w) => m + w.text.length, 0), 0);
-    let budget = opts.chars == null ? Infinity : Math.floor(total * Math.min(1, Math.max(0, opts.chars)) + 1e-6);
-    const baseAlpha = ctx2.globalAlpha;
-    for (const line of lay.lines) {
-      for (const w of line) {
-        if (budget <= 0) break;
-        if (opts.visibleWords != null && w.index >= opts.visibleWords) {
-          budget = 0;
-          break;
-        }
-        const visible = w.text.slice(0, budget);
-        budget -= w.text.length;
-        const ws = opts.wordStyle?.(w.index) || null;
-        ctx2.save();
-        const sc = ws?.scale ?? 1;
-        const cx = w.x + w.w / 2, cy = w.y + (ws?.dy || 0);
-        if (sc !== 1) {
-          ctx2.translate(cx, cy);
-          ctx2.scale(sc, sc);
-          ctx2.translate(-cx, -cy);
-        }
-        if (ws?.alpha != null) ctx2.globalAlpha = baseAlpha * ws.alpha;
-        if (ws?.box) {
-          ctx2.fillStyle = ws.box;
-          roundRect(ctx2, w.x - size * 0.12, cy - lay.lineH * 0.46, w.w + size * 0.24, lay.lineH * 0.92, size * 0.14);
-          ctx2.fill();
-        }
-        if (s.shadow) {
-          ctx2.shadowColor = s.shadowColor;
-          ctx2.shadowBlur = s.shadowBlur;
-          ctx2.shadowOffsetY = s.shadowBlur / 3;
-        }
-        if (s.strokeWidth > 0) {
-          ctx2.strokeStyle = s.strokeColor;
-          ctx2.lineWidth = s.strokeWidth;
-          drawRun(ctx2, visible, w.x, cy, spacing, true);
-          ctx2.shadowColor = "transparent";
-        }
-        ctx2.fillStyle = ws?.color || fill;
-        drawRun(ctx2, visible, w.x, cy, spacing, false);
-        ctx2.restore();
-      }
-    }
-    ctx2.shadowColor = "transparent";
-    return lay;
-  }
-
-  // src/engine/captions.ts
-  var CAPTION_ANIMS = [
-    { id: "none", label: "Est\xE1tica" },
-    { id: "wordByWord", label: "Palavra por palavra" },
-    { id: "letterByLetter", label: "Letra por letra" },
-    { id: "highlight", label: "Destaque da palavra" },
-    { id: "karaoke", label: "Karaok\xEA" },
-    { id: "bounce", label: "Bounce" },
-    { id: "pop", label: "Pop" },
-    { id: "zoom", label: "Zoom na palavra" },
-    { id: "colorChange", label: "Mudan\xE7a de cor" }
-  ];
-  var CAPTION_STYLES = [
-    { id: "classico", label: "Cl\xE1ssico", style: { font: "Arial", size: 54, weight: 600, color: "#ffffff", strokeWidth: 0, shadow: true, shadowBlur: 8, boxColor: "rgba(0,0,0,0.6)", italic: false }, highlight: "#ffffff", anim: "none" },
-    { id: "moderno", label: "Moderno", style: { font: "Arial", size: 66, weight: 800, color: "#ffffff", strokeWidth: 0, shadow: true, shadowBlur: 24, boxColor: null }, highlight: "#2ee6d6", anim: "highlight" },
-    { id: "shorts", label: "Shorts", style: { font: "Impact", size: 86, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 12, shadow: false, boxColor: null }, highlight: "#ffe14d", anim: "highlight" },
-    { id: "tiktok", label: "TikTok", style: { font: "Arial", size: 76, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 8, shadow: true, shadowBlur: 10, boxColor: null }, highlight: "#fe2c55", anim: "pop" },
-    { id: "cinema", label: "Cinema", style: { font: "Georgia", size: 48, weight: 400, color: "#f3efe2", strokeWidth: 0, shadow: true, shadowBlur: 6, boxColor: null, italic: true }, highlight: "#f3efe2", anim: "none" },
-    { id: "destaque", label: "Destaque de palavra", style: { font: "Arial", size: 78, weight: 900, color: "#ffffff", strokeColor: "#000000", strokeWidth: 6, shadow: false, boxColor: null }, highlight: "#7c5cff", anim: "karaoke" }
-  ];
-  function distributeWords(text, duration) {
-    const words = text.split(/\s+/).filter(Boolean);
-    if (!words.length) return [];
-    const weights2 = words.map((w) => 0.35 + w.length);
-    const total = weights2.reduce((a, b) => a + b, 0);
-    let t = 0;
-    return words.map((w, i) => {
-      const d = weights2[i] / total * duration;
-      const out = { text: w, start: Math.round(t * 1e3) / 1e3, end: Math.round((t + d) * 1e3) / 1e3 };
-      t += d;
-      return out;
-    });
-  }
-  function currentWordIndex(words, lt) {
-    for (let i = 0; i < words.length; i++) if (lt >= words[i].start && lt < words[i].end) return i;
-    return lt >= (words[words.length - 1]?.end ?? 0) ? words.length - 1 : -1;
-  }
-  function drawCaption(ctx2, clip, lt, W) {
-    const words = clip.words.length ? clip.words : distributeWords(clip.text, clip.duration);
-    const text = words.map((w) => w.text).join(" ");
-    const cur = currentWordIndex(words, lt);
-    const hl = clip.highlightColor;
-    const anim = clip.captionAnim;
-    let visibleWords;
-    let chars;
-    let wordStyle;
-    const prog = (i) => {
-      const w = words[i];
-      return w ? Math.min(1, Math.max(0, (lt - w.start) / Math.max(0.05, Math.min(0.25, w.end - w.start)))) : 0;
-    };
-    switch (anim) {
-      case "wordByWord":
-        visibleWords = cur + 1;
-        break;
-      case "letterByLetter": {
-        const total = words.reduce((n, w) => n + w.text.length, 0) || 1;
-        let shown = 0;
-        for (const w of words) {
-          if (lt >= w.end) shown += w.text.length;
-          else if (lt > w.start) shown += Math.floor((lt - w.start) / (w.end - w.start) * w.text.length);
-        }
-        chars = shown / total;
-        break;
-      }
-      case "highlight":
-        wordStyle = (i) => i === cur ? { color: hl, scale: 1.08 } : null;
-        break;
-      case "karaoke":
-        wordStyle = (i) => i === cur ? { box: hl } : i < cur ? { color: hl } : null;
-        break;
-      case "bounce":
-        visibleWords = cur + 1;
-        wordStyle = (i) => i === cur ? { dy: -Math.sin(prog(i) * Math.PI) * clip.style.size * 0.25, color: hl } : null;
-        break;
-      case "pop":
-        visibleWords = cur + 1;
-        wordStyle = (i) => i === cur ? { scale: Math.max(0.01, backOut(prog(i))), color: hl } : null;
-        break;
-      case "zoom":
-        wordStyle = (i) => i === cur ? { scale: 1 + 0.25 * Math.sin(prog(i) * Math.PI / 2), color: hl } : null;
-        break;
-      case "colorChange":
-        wordStyle = (i) => i <= cur ? { color: hl } : null;
-        break;
-    }
-    const lay = drawText(ctx2, text, clip.style, W, { chars, visibleWords, wordStyle });
-    return { w: lay.width, h: lay.height };
   }
 
   // src/engine/transitions.ts
@@ -15496,188 +15922,6 @@ ${it.t}
     return addMediaToTimeline(added[0].id, "voice");
   }
 
-  // src/audio/mix.ts
-  function audioEvents(p) {
-    const starts = sceneStarts(p);
-    const out = [];
-    p.scenes.forEach((s, si) => {
-      for (const c of s.clips) {
-        const track2 = p.tracks.find((t) => t.id === c.trackId);
-        if (!track2) continue;
-        if (c.type === "audio") {
-          if (c.muted || track2.muted) continue;
-          const tv = (track2.volume ?? 100) / 100;
-          const clip = c;
-          out.push({
-            clipId: c.id,
-            assetId: c.assetId,
-            globalStart: starts[si] + c.start,
-            duration: c.duration,
-            offset: c.trimIn,
-            rate: 1,
-            gain: (lt) => {
-              let g = valueAt(clip, "volume", lt) / 100 * tv;
-              if (clip.fadeIn > 0 && lt < clip.fadeIn) g *= Math.max(0, lt / clip.fadeIn);
-              if (clip.fadeOut > 0 && lt > clip.duration - clip.fadeOut) g *= Math.max(0, (clip.duration - lt) / clip.fadeOut);
-              return Math.max(0, g);
-            }
-          });
-        } else if (c.type === "video") {
-          const asset = p.assets.find((a) => a.id === c.assetId);
-          if (c.muted || c.reverse || asset?.hasAudio === false) continue;
-          const clip = c;
-          out.push({
-            clipId: c.id,
-            assetId: c.assetId,
-            globalStart: starts[si] + c.start,
-            duration: c.duration,
-            offset: c.trimIn,
-            rate: c.speed,
-            gain: (lt) => Math.max(0, valueAt(clip, "volume", lt) / 100)
-          });
-        }
-      }
-    });
-    return out;
-  }
-  function gainCurve(ev, fromLt, toLt, rate = 60) {
-    const n = Math.max(2, Math.ceil((toLt - fromLt) * rate) + 1);
-    const arr = new Float32Array(n);
-    for (let i = 0; i < n; i++) arr[i] = ev.gain(fromLt + (toLt - fromLt) * i / (n - 1));
-    return arr;
-  }
-
-  // src/audio/engine.ts
-  var ctx = null;
-  var cache2 = /* @__PURE__ */ new Map();
-  var listeners3 = /* @__PURE__ */ new Set();
-  var playing = null;
-  function onAudioLoaded(l) {
-    listeners3.add(l);
-    return () => {
-      listeners3.delete(l);
-    };
-  }
-  function audioContext() {
-    if (!ctx) ctx = new AudioContext({ latencyHint: "interactive" });
-    return ctx;
-  }
-  var PEAKS_PER_SEC = 100;
-  function computePeaks(buf) {
-    const n = Math.ceil(buf.duration * PEAKS_PER_SEC);
-    const out = new Float32Array(n);
-    const step = buf.sampleRate / PEAKS_PER_SEC;
-    for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-      const d = buf.getChannelData(ch);
-      for (let i = 0; i < n; i++) {
-        let m = 0;
-        const a = Math.floor(i * step), b = Math.min(d.length, Math.floor((i + 1) * step));
-        for (let j = a; j < b; j += 4) {
-          const v = Math.abs(d[j]);
-          if (v > m) m = v;
-        }
-        if (m > out[i]) out[i] = m;
-      }
-    }
-    return out;
-  }
-  function loadAudio(url) {
-    let e = cache2.get(url);
-    if (e) return e;
-    const entry = { buffer: null, peaks: null, failed: false, promise: Promise.resolve(null) };
-    entry.promise = (async () => {
-      try {
-        const data = await (await fetch(url)).arrayBuffer();
-        const buf = await audioContext().decodeAudioData(data);
-        entry.buffer = buf;
-        entry.peaks = computePeaks(buf);
-        return buf;
-      } catch {
-        entry.failed = true;
-        return null;
-      } finally {
-        listeners3.forEach((l) => l());
-      }
-    })();
-    cache2.set(url, entry);
-    return entry;
-  }
-  function assetAudioUrl(assetsDir, a) {
-    return host.assetUrl(assetsDir, a.file);
-  }
-  function peaksFor(assetsDir, a) {
-    return loadAudio(assetAudioUrl(assetsDir, a)).peaks;
-  }
-  async function preloadProjectAudio(p, assetsDir) {
-    const ids = new Set(audioEvents(p).map((e) => e.assetId));
-    const list = p.assets.filter((a) => ids.has(a.id));
-    return Promise.all(list.map((a) => loadAudio(assetAudioUrl(assetsDir, a)).promise));
-  }
-  function schedule(c, ev, buf, from, when0, dest) {
-    const end = ev.globalStart + ev.duration;
-    if (end <= from) return null;
-    const startLt = Math.max(0, from - ev.globalStart);
-    const offset = ev.offset + startLt * ev.rate;
-    if (offset >= buf.duration) return null;
-    const dur = Math.min(ev.duration - startLt, (buf.duration - offset) / ev.rate);
-    if (dur <= 1e-3) return null;
-    const when = when0 + Math.max(0, ev.globalStart - from);
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    src.playbackRate.value = ev.rate;
-    const g = c.createGain();
-    g.gain.setValueAtTime(ev.gain(startLt), when);
-    if (dur > 0.02) g.gain.setValueCurveAtTime(gainCurve(ev, startLt, startLt + dur), when, dur);
-    src.connect(g).connect(dest);
-    src.start(when, offset, dur);
-    return src;
-  }
-  async function startPlayback(p, assetsDir, from) {
-    stopPlayback();
-    const c = audioContext();
-    if (c.state === "suspended") await c.resume().catch(() => {
-    });
-    const events = audioEvents(p);
-    const sources = [];
-    const when0 = c.currentTime + 0.05;
-    for (const ev of events) {
-      const a = p.assets.find((x) => x.id === ev.assetId);
-      if (!a) continue;
-      const e = loadAudio(assetAudioUrl(assetsDir, a));
-      if (!e.buffer) continue;
-      const s = schedule(c, ev, e.buffer, from, when0, c.destination);
-      if (s) sources.push(s);
-    }
-    playing = { sources, ctxStart: when0, from };
-    return { now: () => from + Math.max(0, c.currentTime - when0) };
-  }
-  function stopPlayback() {
-    if (!playing) return;
-    for (const s of playing.sources) {
-      try {
-        s.stop();
-      } catch {
-      }
-    }
-    playing = null;
-  }
-  async function renderMixdown(p, assetsDir, duration, sampleRate = 48e3) {
-    const events = audioEvents(p);
-    if (!events.length) return null;
-    await preloadProjectAudio(p, assetsDir);
-    const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * sampleRate)), sampleRate);
-    let n = 0;
-    for (const ev of events) {
-      const a = p.assets.find((x) => x.id === ev.assetId);
-      if (!a) continue;
-      const e = loadAudio(assetAudioUrl(assetsDir, a));
-      if (!e.buffer) continue;
-      if (schedule(oc, ev, e.buffer, 0, 0, oc.destination)) n++;
-    }
-    if (!n) return null;
-    return oc.startRendering();
-  }
-
   // src/engine/media.ts
   function createVideo(url, onSeeked) {
     const el = document.createElement("video");
@@ -15857,6 +16101,7 @@ ${it.t}
     try {
       const name = path.split(/[\\/]/).pop().replace(/\.rafa$/i, "");
       const json = { ...s.project, name: s.projectPath === path ? s.project.name : name };
+      json.metadata = { ...json.metadata, stats: projectStats(json), modifiedAt: (/* @__PURE__ */ new Date()).toISOString() };
       const r = await host.saveProject(path, json, s.assetsDir);
       const still = getState().project === s.project;
       setState({
@@ -16173,8 +16418,11 @@ ${it.t}
     const s = getState();
     const idx = Math.max(0, s.project.scenes.findIndex((x) => x.id === s.selection.sceneId));
     let id = "";
+    const dur = s.settings?.project?.defaultSceneDuration || 4;
     commit("Nova cena", (p2) => {
-      id = addScene(p2, idx).id;
+      const sc = addScene(p2, idx);
+      sc.duration = dur;
+      id = sc.id;
     });
     select({ sceneId: id, clipId: null });
     const p = getState().project;
@@ -16455,6 +16703,26 @@ ${it.t}
             c.anim.outDuration = round3(c.anim.outDuration * Math.min(k, 3));
             c.duration = finalD;
             res.summary.push(`"${c.name}" com ${finalD}s`);
+            break;
+          }
+          case "replaceAsset": {
+            const c = clip(o.clip);
+            const norm2 = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            if (!c || !("assetId" in c)) {
+              res.warnings.push("Elemento de m\xEDdia n\xE3o encontrado");
+              break;
+            }
+            const kind = c.type === "audio" ? "audio" : c.type === "video" ? "video" : "image";
+            const a = p.assets.find((x) => x.id === o.asset) || p.assets.find((x) => x.kind === kind && norm2(x.name).includes(norm2(o.asset)));
+            if (!a) {
+              res.warnings.push(`"${o.asset}" n\xE3o encontrado nos assets`);
+              break;
+            }
+            c.assetId = a.id;
+            if (c.type === "image") c.swaps = [];
+            if (c.type === "audio" || c.type === "video") c.trimIn = 0;
+            res.summary.push(`"${c.name}" agora usa "${a.name}"`);
+            c.name = a.name;
             break;
           }
           case "deleteClip": {
@@ -16765,6 +17033,9 @@ ${it.t}
     if (/\b(export|renderiz)\w*/.test(t)) return { ops, reply: [...say, "Exportando para MP4 (veja o progresso na fila de exporta\xE7\xE3o)."].join(" "), actions: ["export"], provider: "local" };
     if (/^(toca|toque|play|reproduz|mostra a previa)\b/.test(t)) return { ops, reply: "Reproduzindo.", actions: ["play"], provider: "local" };
     if (ops.length) return { ops, reply: say.join(" "), provider: "local" };
+    if (/^(cri[ae]|criar|faca|faz|gere|gera|monte|monta|quero)\b\s+(uma?|outra|mais uma)\s+(nova\s+)?(cena|cenas|video|short|animacao|sequencia)\s+(de|do|da|com|sobre|mostrando|onde|em|no|na)\b/.test(t)) {
+      return { ops: [], reply: "", provider: "local", route: "director" };
+    }
     if (/(abertura|intro\b|introducao)/.test(t) && wantsAdd) {
       const dur = findSeconds(t) ?? 5;
       const title = quoted(message) || p.name || "Bem-vindo";
@@ -16794,6 +17065,26 @@ ${it.t}
       const target2 = nums.length >= 2 ? Math.max(nums[0], nums[1]) : nums.length === 1 ? nums[0] : curIdx > 1 ? curIdx : 2;
       ops.push({ op: "transition", scene: target2, type, duration: findSeconds(t) ?? 0.6 });
       return { ops, reply: `Coloquei uma transi\xE7\xE3o ${type} entre a cena ${target2 - 1} e a ${target2}.`, provider: "local" };
+    }
+    const swap = /\b(troqu|troca|substitu|mud)\w*\b.*\b(por|pel[ao]|para)\s+(?:a |o |um |uma )?(?:imagem |musica |video |foto |audio )?["“]?([^"”]+?)["”]?\s*$/.exec(t);
+    if (swap && !/\b(cor|fonte|texto|transic|formato|versao)\b/.test(t)) {
+      const wanted = swap[3].trim();
+      const isMusic = /\b(musica|trilha|audio|som)\b/.test(t.slice(0, swap.index + swap[0].indexOf(swap[2])));
+      const asset = p.assets.find((a) => (!isMusic || a.kind === "audio") && norm(a.name.replace(/\.[^.]+$/, "")).includes(wanted));
+      if (!asset) return { ops, reply: `N\xE3o achei "${wanted}" nos assets. Importe o arquivo e tente de novo.`, provider: "local" };
+      const target2 = isMusic ? (() => {
+        const c = p.scenes.flatMap((s) => s.clips).find((c2) => c2.type === "audio" && p.tracks.find((tr) => tr.id === c2.trackId)?.role === "music");
+        return c ? { ref: c.id, name: c.name, type: c.type } : null;
+      })() : resolveClip2(t.slice(0, swap.index + 1 + swap[0].indexOf(swap[2])), p, env2);
+      if (!target2) {
+        if (isMusic) {
+          ops.push({ op: "addAudio", asset: asset.id, role: "music", scene: 1, start: 0 });
+          return { ops, reply: `Coloquei "${asset.name}" como m\xFAsica.`, provider: "local" };
+        }
+        return { ops, reply: "Diga qual elemento trocar (ou selecione-o).", provider: "local" };
+      }
+      ops.push({ op: "replaceAsset", clip: target2.ref, asset: asset.id });
+      return { ops, reply: `Troquei "${target2.name}" por "${asset.name}".`, provider: "local" };
     }
     if (/\b(musica|trilha)/.test(t) && wantsAdd) {
       const q2 = quoted(message);
@@ -17234,6 +17525,7 @@ N\xE3o encontrei imagem para: ${missingVisuals.join(", ")}. Importe uma imagem c
     "setClip",
     "animate",
     "retime",
+    "replaceAsset",
     "deleteClip",
     "duplicateClip",
     "addEffect",
@@ -17255,6 +17547,7 @@ N\xE3o encontrei imagem para: ${missingVisuals.join(", ")}. Importe uma imagem c
 - {"op":"addAudio","asset":"<id, nome ou *>","role":"music|voice|sfx|ambient","scene":1,"start":0,"volume":80}
 - {"op":"setClip","clip":"<id>|selected|@label","x":"+100","y":0,"scale":"*1.3","rotation":15,"opacity":100,"duration":5,"text":"\u2026","size":"*1.2","color":"#ff0000","font":"Impact","animIn":"pop"}
 - {"op":"animate","clip":\u2026,"prop":"x|y|scale|scaleX|scaleY|rotation|opacity|blur","from":0,"to":"+300","start":0,"end":3,"easing":"linear|easeIn|easeOut|easeInOut|cubic|back|elastic|bounce"}
+- {"op":"replaceAsset","clip":\u2026,"asset":"<id ou nome>"} (troca imagem/v\xEDdeo/\xE1udio do elemento)
 - {"op":"retime","clip":\u2026,"duration":5} \xB7 {"op":"deleteClip","clip":\u2026} \xB7 {"op":"duplicateClip","clip":\u2026}
 - {"op":"addEffect","scene":\u2026|"clip":\u2026,"effect":"blur|glow|shadow|brightness|contrast|saturation|vignette|noise|rgbSplit|glitch|shake","params":{\u2026}}
 - {"op":"removeEffects","scene":\u2026|"clip":\u2026,"effect":"\u2026"}
@@ -17350,11 +17643,16 @@ ${prompt}` }];
     const t0 = performance.now();
     onProgress({ frame: 0, total, percent: 0, elapsed: 0, eta: 0, stage: "Mixando \xE1udio\u2026" });
     const mix = await renderMixdown(project, assetsDir, Math.max(duration, totalDuration(project)));
-    const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality });
+    const job = await host.exportBegin({ name: opts.name, outPath: opts.outPath, width: W, height: H, fps, totalFrames: total, quality: opts.quality, presetId: opts.presetId || void 0 });
     try {
       if (mix) await host.exportAudio(job.jobId, encodeWav(mix));
+      const maxInFlight = Math.max(1, Math.min(4, opts.pipeline || perf().exportPipeline));
+      let sending = Promise.resolve();
+      let inFlight = 0;
       for (let f = 0; f < total; f++) {
         if (isCancelled()) {
+          await sending.catch(() => {
+          });
           await host.exportCancel(job.jobId);
           return null;
         }
@@ -17362,11 +17660,17 @@ ${prompt}` }];
         await videos.prepare(t);
         renderFrame(ctx2, project, t, { pixelScale: W / project.settings.width, getImage, getVideoFrame: videos.getter, pool });
         const blob = await new Promise((res, rej) => canvas.toBlob((b) => b ? res(b) : rej(new Error("Falha ao codificar quadro")), "image/jpeg", 0.95));
-        await host.exportFrame(job.jobId, await blob.arrayBuffer());
+        const bytes = await blob.arrayBuffer();
+        while (inFlight >= maxInFlight) await sending;
+        inFlight++;
+        sending = sending.then(() => host.exportFrame(job.jobId, bytes)).finally(() => {
+          inFlight--;
+        });
         const elapsed = (performance.now() - t0) / 1e3;
         const done = f + 1;
         onProgress({ frame: done, total, percent: Math.round(done / total * 100), elapsed, eta: elapsed / done * (total - done), stage: "Renderizando" });
       }
+      await sending;
       onProgress({ frame: total, total, percent: 100, elapsed: (performance.now() - t0) / 1e3, eta: 0, stage: "Finalizando MP4\u2026" });
       const r = await host.exportEnd(job.jobId);
       return { ...r, audio: !!r.audio, encoder: job.encoder, seconds: (performance.now() - t0) / 1e3, width: W, height: H };
@@ -17489,6 +17793,58 @@ ${prompt}` }];
     pump();
   }
 
+  // src/store/polish.ts
+  function addMarker(label) {
+    const s = getState();
+    const t = round3(s.time);
+    if (s.project.markers.some((m) => Math.abs(m.t - t) < 0.5 / s.project.settings.fps)) return;
+    commit("Marcador", (p) => {
+      p.markers.push({ id: uid("mk_"), t, label: label || `M${p.markers.length + 1}`, color: "#ff4fd8" });
+      p.markers.sort((a, b) => a.t - b.t);
+    });
+  }
+  function removeMarker(id) {
+    commit("Remover marcador", (p) => {
+      p.markers = p.markers.filter((m) => m.id !== id);
+    });
+  }
+  function dropAsset(assetId, at) {
+    const s = getState();
+    const a = s.project.assets.find((x) => x.id === assetId);
+    if (!a) return null;
+    if (at?.time != null) seek(at.time);
+    if (a.kind === "image") {
+      addImageToTimeline(a.id);
+      const id = getState().selection.clipId;
+      const tr2 = at?.trackId ? getState().project.tracks.find((t) => t.id === at.trackId) : null;
+      if (id && tr2 && tr2.kind === "image") commit("Mover para faixa", (p) => {
+        const c = p.scenes.flatMap((x) => x.clips).find((x) => x.id === id);
+        if (c) c.trackId = tr2.id;
+      }, { merge: "drop" + id });
+      return id;
+    }
+    const tr = at?.trackId ? s.project.tracks.find((t) => t.id === at.trackId) : null;
+    return addMediaToTimeline(a.id, tr?.kind === "audio" && tr.role ? tr.role : "music");
+  }
+  function markNotificationsRead() {
+    setState({ notifications: getState().notifications.map((n) => ({ ...n, read: true })) });
+  }
+  function clearNotifications() {
+    setState({ notifications: [] });
+  }
+  function revertTo(depthBefore) {
+    const later = getState().historyDepth - depthBefore;
+    if (later <= 0) return 0;
+    return undoTo(depthBefore);
+  }
+  function confirmExternal(title, message, onConfirm) {
+    if (getState().settings?.general?.confirmExternal === false) {
+      onConfirm();
+      return;
+    }
+    setState({ modal: { kind: "confirm", title, message, confirmLabel: "Confirmar", onConfirm } });
+  }
+
   // src/store/ai.ts
   var msgId = 1;
   async function loadSettings() {
@@ -17527,8 +17883,11 @@ ${prompt}` }];
       if (a === "redo") doRedo();
       if (a === "play") play();
       if (a === "export") {
-        const s = getState();
-        enqueue(s.project, s.assetsDir, { name: s.project.name || "video", quality: "alta", resolution: 1 });
+        confirmExternal("A IA quer exportar o v\xEDdeo", `Exportar "${getState().project.name}" para MP4 na pasta de exporta\xE7\xF5es?`, () => {
+          const s = getState();
+          enqueue(s.project, s.assetsDir, { name: s.project.name || "video", quality: "alta", resolution: 1 });
+          setState({ modal: { kind: "queue" } });
+        });
       }
     }
     if (created.length === 1) select({ clipId: created[0] });
@@ -17595,9 +17954,13 @@ ${prompt}` }];
     pushMessage("user", text);
     setState({ aiBusy: true });
     try {
-      const plan = await makePlan("chat", text);
+      let plan = await makePlan("chat", text);
+      if (plan.route === "director" || !plan.ops.length && !plan.actions?.length && plan.provider === "local" && /^(cri[ae]|criar|faca|faz|gere|gera|monte|monta)\b.*\b(video|cena|cenas|short|animacao|sequencia)\b/.test(norm(text))) {
+        plan = planDirector(text, getState().project, { replace: /\b(do zero|novo video|video novo|substitu)/.test(norm(text)) });
+      }
+      const depthBefore = getState().historyDepth;
       const r = applyPlan(plan, text);
-      pushMessage("assistant", plan.reply || r.summary.join("; "), { provider: plan.provider, changed: r.changed || !!plan.actions?.length, warnings: r.warnings });
+      pushMessage("assistant", plan.reply || r.summary.join("; "), { provider: plan.provider, changed: r.changed || !!plan.actions?.length, warnings: r.warnings, depthBefore });
       return { plan, ...r };
     } finally {
       setState({ aiBusy: false });
@@ -17610,11 +17973,127 @@ ${prompt}` }];
     setState({ chat: [] });
   }
 
-  // src/ui/Inspector.tsx
-  var import_react5 = __toESM(require_react());
+  // src/utils/appearance.ts
+  function applyAppearance(a) {
+    if (!a) return;
+    const root = document.documentElement;
+    root.dataset.theme = a.theme || "dark";
+    if (a.accent && /^#[0-9a-f]{6}$/i.test(a.accent)) {
+      root.style.setProperty("--acc", a.accent);
+      const n = parseInt(a.accent.slice(1), 16);
+      root.style.setProperty("--accbg", `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.16)`);
+    }
+    const scale = Math.max(75, Math.min(150, a.uiScale || 100)) / 100;
+    document.body.style.zoom = String(scale);
+    root.classList.toggle("reduce-motion", !!a.reduceMotion);
+  }
 
-  // src/ui/controls.tsx
+  // src/utils/shortcuts.ts
+  var SHORTCUT_ACTIONS = [
+    { id: "playPause", label: "Play / Pause", default: "Space" },
+    { id: "save", label: "Salvar", default: "Ctrl+S" },
+    { id: "undo", label: "Desfazer", default: "Ctrl+Z" },
+    { id: "redo", label: "Refazer", default: "Ctrl+Shift+Z" },
+    { id: "export", label: "Exportar", default: "Ctrl+E" },
+    { id: "delete", label: "Excluir", default: "Delete" },
+    { id: "duplicate", label: "Duplicar", default: "Ctrl+D" },
+    { id: "split", label: "Cortar no cursor", default: "Ctrl+B" },
+    { id: "copy", label: "Copiar", default: "Ctrl+C" },
+    { id: "paste", label: "Colar", default: "Ctrl+V" },
+    { id: "marker", label: "Adicionar marcador", default: "M" },
+    { id: "studio", label: "Alternar Modo Est\xFAdio IA", default: "Ctrl+Shift+I" },
+    { id: "chat", label: "Focar o chat de IA", default: "Ctrl+K" },
+    { id: "prevFrame", label: "Quadro anterior", default: "ArrowLeft" },
+    { id: "nextFrame", label: "Pr\xF3ximo quadro", default: "ArrowRight" },
+    { id: "start", label: "Ir para o in\xEDcio", default: "Home" },
+    { id: "end", label: "Ir para o fim", default: "End" }
+  ];
+  function comboOf(e) {
+    const k = e.key === " " ? "Space" : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (["Control", "Shift", "Alt", "Meta"].includes(k)) return "";
+    return [(e.ctrlKey || e.metaKey) && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", k].filter(Boolean).join("+");
+  }
+  function keymap(overrides) {
+    const m = /* @__PURE__ */ new Map();
+    for (const a of SHORTCUT_ACTIONS) m.set((overrides?.[a.id] || a.default).toUpperCase(), a.id);
+    return m;
+  }
+  function shortcutFor(id, overrides) {
+    return overrides?.[id] || SHORTCUT_ACTIONS.find((a) => a.id === id)?.default || "";
+  }
+
+  // src/ui/AiPanels.tsx
   var import_react3 = __toESM(require_react());
+
+  // src/ai/providers/registry.ts
+  var PROVIDERS = [
+    { id: "local", label: "Interpretador local (regras)", kind: "local", capabilities: ["text"], fields: [], note: "Funciona offline e sem custo. Entende comandos em portugu\xEAs por regras \u2014 n\xE3o \xE9 IA generativa." },
+    { id: "system", label: "Vozes do sistema", kind: "local", capabilities: ["tts"], fields: [], note: "Windows (System.Speech), macOS (say) ou Linux (espeak-ng)." },
+    {
+      id: "ollama",
+      label: "Ollama (modelo local)",
+      kind: "local",
+      capabilities: ["text"],
+      fields: [{ key: "baseUrl", label: "URL", type: "text", placeholder: "http://127.0.0.1:11434" }, { key: "model", label: "Modelo", type: "text", placeholder: "llama3.1" }],
+      note: "LLM rodando no seu computador (CPU/GPU). Instale o Ollama e baixe um modelo."
+    },
+    {
+      id: "whisperLocal",
+      label: "Whisper local (whisper.cpp)",
+      kind: "local",
+      capabilities: ["stt"],
+      fields: [{ key: "binPath", label: "whisper-cli", type: "path", placeholder: "C:\\whisper\\whisper-cli.exe" }, { key: "modelPath", label: "Modelo", type: "path", placeholder: "C:\\whisper\\ggml-base.bin" }],
+      note: "Legendas autom\xE1ticas offline com tempos por palavra."
+    },
+    {
+      id: "openai",
+      label: "OpenAI",
+      kind: "cloud",
+      capabilities: ["text", "image", "tts", "stt"],
+      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo de texto", type: "text" }, { key: "imageModel", label: "Modelo de imagem", type: "text" }, { key: "ttsVoice", label: "Voz (TTS)", type: "text" }],
+      note: "Texto (Director/chat), imagens, narra\xE7\xE3o e transcri\xE7\xE3o."
+    },
+    {
+      id: "anthropic",
+      label: "Anthropic (Claude)",
+      kind: "cloud",
+      capabilities: ["text"],
+      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo", type: "text" }],
+      note: "Texto (Director/chat)."
+    },
+    {
+      id: "google",
+      label: "Google (Gemini)",
+      kind: "cloud",
+      capabilities: ["text"],
+      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo", type: "text" }],
+      note: "Texto (Director/chat)."
+    },
+    {
+      id: "stability",
+      label: "Stability AI",
+      kind: "cloud",
+      capabilities: ["image"],
+      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo (core, ultra, sd3)", type: "text" }],
+      note: "Gera\xE7\xE3o de imagens."
+    },
+    {
+      id: "custom",
+      label: "Personalizado (compat\xEDvel com OpenAI)",
+      kind: "cloud",
+      capabilities: ["text", "image", "tts", "stt"],
+      fields: [{ key: "baseUrl", label: "URL base", type: "text", placeholder: "http://localhost:1234/v1" }, { key: "apiKey", label: "Chave (opcional)", type: "password" }, { key: "model", label: "Modelo de texto", type: "text" }, { key: "imageModel", label: "Modelo de imagem", type: "text" }],
+      note: "LM Studio, vLLM, OpenRouter, Groq e outros servidores compat\xEDveis."
+    }
+  ];
+  var PENDING_CAPABILITIES = [
+    { cap: "music", label: "Gera\xE7\xE3o de m\xFAsica" },
+    { cap: "sfx", label: "Gera\xE7\xE3o de efeitos sonoros" },
+    { cap: "video", label: "Gera\xE7\xE3o de v\xEDdeo" }
+  ];
+  function providersFor(cap) {
+    return PROVIDERS.filter((p) => p.capabilities.includes(cap));
+  }
 
   // src/ui/icons.tsx
   var import_jsx_runtime = __toESM(require_jsx_runtime());
@@ -17812,16 +18291,212 @@ ${prompt}` }];
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 21a8 8 0 0 1 16 0" })
     ] }),
     bolt: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M13 2 4 14h7l-1 8 9-12h-7z" }),
+    bell: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M10.3 21a1.9 1.9 0 0 0 3.4 0" })
+    ] }),
+    marker: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 3h12v13l-6 5-6-5z" }),
     sparkle: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z" })
   };
   function Icon({ name, size = 16, className }) {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { className: "ico " + (className || ""), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, children: P[name] });
   }
 
-  // src/ui/controls.tsx
+  // src/ui/AiPanels.tsx
   var import_jsx_runtime2 = __toESM(require_jsx_runtime());
+  var DIRECTOR_EXAMPLES = [
+    "Crie um v\xEDdeo vertical de 20 segundos sobre um drag\xE3o vermelho voando sobre uma cidade. Comece mostrando o olho do drag\xE3o, fa\xE7a um zoom para tr\xE1s, revele o corpo inteiro, fa\xE7a ele abrir as asas e voar sobre a cidade. Coloque fuma\xE7a, fogo e ilumina\xE7\xE3o cinematogr\xE1fica.",
+    "Crie uma cena de um carro esportivo vermelho correndo \xE0 noite em uma cidade futurista.",
+    "V\xEDdeo de terror de 15 segundos sobre uma casa abandonada. Mostre a porta, aproxime devagar e termine com um susto com tremor.",
+    "Short de 10 segundos sobre neve caindo na floresta \xE0 noite com estrelas e m\xFAsica."
+  ];
+  function ProviderBadge() {
+    const settings = useStore((s) => s.settings);
+    const id = activeProvider("text") || "local";
+    const p = PROVIDERS.find((x) => x.id === id);
+    void settings;
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { className: `provbadge ${id === "local" ? "local" : "llm"}`, onClick: () => setState({ modal: { kind: "settings", tab: "ai" } }), "data-tip": "Trocar provider em Configura\xE7\xF5es \u2192 IA", "data-testid": "provider-badge", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "sparkle", size: 11 }),
+      " ",
+      p?.label || id
+    ] });
+  }
+  function DirectorPanel() {
+    const project = useStore((s) => s.project);
+    const busy = useStore((s) => s.aiBusy);
+    const settings = useStore((s) => s.settings);
+    const empty = project.scenes.length === 1 && project.scenes[0].clips.length === 0;
+    const [prompt, setPrompt] = (0, import_react3.useState)("");
+    const [replace, setReplace] = (0, import_react3.useState)(empty);
+    const [genImages, setGenImages] = (0, import_react3.useState)(false);
+    const [last, setLast] = (0, import_react3.useState)(null);
+    const imageProvider = settings?.ai?.active?.image;
+    (0, import_react3.useEffect)(() => {
+      setReplace(empty);
+    }, [empty]);
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panelhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "AI Director" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ProviderBadge, {})
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("textarea", { className: "textarea", rows: 6, value: prompt, onChange: (e) => setPrompt(e.target.value), placeholder: "Descreva o v\xEDdeo: tema, dura\xE7\xE3o, formato, o que acontece em cada momento, c\xE2mera, efeitos, m\xFAsica\u2026", "data-testid": "director-prompt" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "chips", style: { margin: "6px 0" }, children: DIRECTOR_EXAMPLES.map((e, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { className: "chip", onClick: () => setPrompt(e), title: e, children: [
+          "Exemplo ",
+          i + 1
+        ] }, i)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "checkbox", checked: replace, onChange: (e) => setReplace(e.target.checked), "data-testid": "director-replace" }),
+          " substituir o projeto atual (sen\xE3o, adiciona cenas)"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "check", title: imageProvider ? "" : "Configure um provider de imagem em Configura\xE7\xF5es \u2192 IA", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "checkbox", checked: genImages && !!imageProvider, disabled: !imageProvider, onChange: (e) => setGenImages(e.target.checked) }),
+          " gerar imagens que faltarem ",
+          imageProvider ? `(${imageProvider})` : "(sem provider de imagem)"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "btnrow", style: { marginTop: 8 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { className: "btn primary", disabled: busy || !prompt.trim(), "data-testid": "director-run", onClick: async () => {
+            const r = await runDirector(prompt, { replace, generateImages: genImages });
+            if (r) setLast({ reply: r.plan.reply, warnings: r.warnings });
+          }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "sparkle", size: 14 }),
+            " ",
+            busy ? "Criando\u2026" : "Criar cenas"
+          ] }),
+          last && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn small", onClick: () => {
+            doUndo();
+            setLast(null);
+          }, children: "Desfazer" })
+        ] }),
+        last && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "aireply", "data-testid": "director-reply", children: [
+          last.reply,
+          last.warnings.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "warn", children: last.warnings.join(" \xB7 ") }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "hint", children: 'O Director cria cenas, c\xE2mera, textos, part\xEDculas, efeitos, transi\xE7\xF5es e \xE1udio usando os assets do projeto (imagens com o nome do elemento, ex.: "dragao.png", ou personagens cadastrados). Tudo fica edit\xE1vel e pode ser desfeito.' }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h5", { className: "subhead", children: "Hist\xF3rico de IA do projeto" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "aihist", "data-testid": "ai-history", children: [
+          !project.aiHistory.length && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "muted small", children: "Nenhuma a\xE7\xE3o de IA ainda." }),
+          [...project.aiHistory].reverse().slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "aihitem", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: h.prompt.slice(0, 60) }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "muted small", children: [
+              new Date(h.at).toLocaleTimeString(),
+              " \xB7 ",
+              h.provider,
+              " \xB7 ",
+              h.summary.slice(0, 120)
+            ] })
+          ] }, h.id))
+        ] })
+      ] })
+    ] });
+  }
+  function ChatView({ compact = false }) {
+    const chat = useStore((s) => s.chat);
+    const busy = useStore((s) => s.aiBusy);
+    const [text, setText] = (0, import_react3.useState)("");
+    const listRef = (0, import_react3.useRef)(null);
+    (0, import_react3.useEffect)(() => {
+      listRef.current?.scrollTo(0, listRef.current.scrollHeight);
+    }, [chat.length]);
+    const send = async () => {
+      const t = text.trim();
+      if (!t || busy) return;
+      setText("");
+      await sendChat(t);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: `chatview ${compact ? "compact" : ""}`, "data-testid": "chat", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "chatlist", ref: listRef, children: [
+        !chat.length && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "chatempty", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "muted small", children: "Pe\xE7a altera\xE7\xF5es em portugu\xEAs. O chat altera o projeto de verdade (e tudo pode ser desfeito)." }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "chips", children: CHAT_EXAMPLES.slice(0, compact ? 6 : 10).map((e) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "chip", onClick: () => setText(e), children: e }, e)) })
+        ] }),
+        chat.map((m) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: `msg ${m.role}`, "data-testid": "msg-" + m.role, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "bubble", children: m.text }),
+          m.role === "assistant" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "msgmeta", children: [
+            m.changed ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ok", children: "\u2713 projeto alterado" }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "muted", children: "sem altera\xE7\xF5es" }),
+            m.provider && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "muted", children: [
+              " \xB7 ",
+              m.provider === "local" ? "interpretador local" : m.provider
+            ] }),
+            m.changed && m.depthBefore != null && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "linkbtn", "data-testid": "msg-revert", onClick: () => {
+              const later = getState().historyDepth - m.depthBefore - 1;
+              const go = () => revertTo(m.depthBefore);
+              if (later > 0) setState({ modal: { kind: "confirm", title: "Voltar at\xE9 aqui", message: `Isso desfaz esta a\xE7\xE3o da IA e mais ${later} altera\xE7\xE3o(\xF5es) feitas depois dela.`, confirmLabel: "Voltar", onConfirm: go } });
+              else go();
+            }, children: "voltar at\xE9 aqui" }),
+            m.warnings?.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "warn", children: m.warnings.join(" \xB7 ") }) : null
+          ] })
+        ] }, m.id)),
+        busy && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "msg assistant", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "bubble typing", children: "pensando\u2026" }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "chatinput", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "input",
+          {
+            className: "text",
+            value: text,
+            onChange: (e) => setText(e.target.value),
+            placeholder: "Ex.: deixa o texto maior",
+            "data-testid": "chat-input",
+            onKeyDown: (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                send();
+              }
+              e.stopPropagation();
+            }
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn primary small", disabled: busy || !text.trim(), onClick: send, "data-testid": "chat-send", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "right", size: 13 }) })
+      ] })
+    ] });
+  }
+  function ChatPanel() {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panelhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Chat de edi\xE7\xE3o" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "headbtns", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ProviderBadge, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "mini", "data-tip": "Limpar conversa", onClick: clearChat, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "trash", size: 12 }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ChatView, {})
+    ] });
+  }
+
+  // src/ui/ErrorBoundary.tsx
+  var import_react4 = __toESM(require_react());
+  var import_jsx_runtime3 = __toESM(require_jsx_runtime());
+  var ErrorBoundary = class extends import_react4.default.Component {
+    state = { error: null };
+    static getDerivedStateFromError(error) {
+      return { error };
+    }
+    componentDidCatch(error, info) {
+      log("error", "ui:" + this.props.name, error.message, { stack: error.stack, component: info.componentStack?.slice(0, 1500) });
+    }
+    render() {
+      if (!this.state.error) return this.props.children;
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "panelerror", role: "alert", "data-testid": "panel-error", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("b", { children: [
+          this.props.name,
+          ": ocorreu um erro"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "muted small", children: this.state.error.message }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "muted small", children: "O erro foi registrado em Configura\xE7\xF5es \u2192 Diagn\xF3stico. Seu projeto n\xE3o foi perdido." }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => this.setState({ error: null }), children: "Recarregar painel" })
+      ] });
+    }
+  };
+
+  // src/ui/Inspector.tsx
+  var import_react7 = __toESM(require_react());
+
+  // src/ui/controls.tsx
+  var import_react5 = __toESM(require_react());
+  var import_jsx_runtime4 = __toESM(require_jsx_runtime());
   function IconButton({ icon, tip, onClick, active, disabled, danger, size = 16, label, className, testId }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
       "button",
       {
         type: "button",
@@ -17832,17 +18507,17 @@ ${prompt}` }];
         disabled,
         onClick,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: icon, size }),
-          label && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: label })
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: icon, size }),
+          label && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: label })
         ]
       }
     );
   }
   function NumberField({ label, value, onChange, step = 1, min, max, unit, precision = 0, testId, width }) {
-    const [text, setText] = (0, import_react3.useState)(fmt(value));
-    const [editing, setEditing] = (0, import_react3.useState)(false);
-    const keyRef = (0, import_react3.useRef)("");
-    (0, import_react3.useEffect)(() => {
+    const [text, setText] = (0, import_react5.useState)(fmt(value));
+    const [editing, setEditing] = (0, import_react5.useState)(false);
+    const keyRef = (0, import_react5.useRef)("");
+    (0, import_react5.useEffect)(() => {
       if (!editing) setText(fmt(value));
     }, [value, editing]);
     function fmt(v) {
@@ -17875,9 +18550,9 @@ ${prompt}` }];
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "numfield", style: width ? { width } : void 0, children: [
-      label && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "scrub", onPointerDown: onScrub, "data-tip": "Arraste para ajustar (Shift = r\xE1pido, Alt = fino)", children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "numfield", style: width ? { width } : void 0, children: [
+      label && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "scrub", onPointerDown: onScrub, "data-tip": "Arraste para ajustar (Shift = r\xE1pido, Alt = fino)", children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "input",
         {
           "data-testid": testId,
@@ -17907,39 +18582,39 @@ ${prompt}` }];
           }
         }
       ),
-      unit && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "unit", children: unit })
+      unit && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "unit", children: unit })
     ] });
   }
   function ColorField({ value, onChange, testId }) {
-    const key = (0, import_react3.useRef)("color-" + Math.random());
+    const key = (0, import_react5.useRef)("color-" + Math.random());
     const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000";
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "colorfield", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "color", "data-testid": testId, value: hex, onChange: (e) => onChange(e.target.value, key.current), onBlur: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "colorfield", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { type: "color", "data-testid": testId, value: hex, onChange: (e) => onChange(e.target.value, key.current), onBlur: () => {
         key.current = "color-" + Math.random();
         endMerge();
       } }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "hex", children: hex.toUpperCase() })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "hex", children: hex.toUpperCase() })
     ] });
   }
   function Select({ value, options, onChange, testId }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("select", { className: "select", "data-testid": testId, value: String(value), onChange: (e) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("select", { className: "select", "data-testid": testId, value: String(value), onChange: (e) => {
       const o = options.find((x) => String(x.value) === e.target.value);
       if (o) onChange(o.value);
-    }, children: options.map((o) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: String(o.value), children: o.label }, String(o.value))) });
+    }, children: options.map((o) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: String(o.value), children: o.label }, String(o.value))) });
   }
   function Row({ label, children }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "rowlabel", children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "rowbody", children })
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "rowlabel", children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "rowbody", children })
     ] });
   }
   function Section({ title, children, right }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h4", { children: title }),
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("header", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { children: title }),
         right
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "sectionbody", children })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "sectionbody", children })
     ] });
   }
   function formatTime(t, fps) {
@@ -17955,14 +18630,14 @@ ${prompt}` }];
   }
 
   // src/ui/MediaInspector.tsx
-  var import_jsx_runtime3 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime5 = __toESM(require_jsx_runtime());
   function VolumeRow({ clip, lt, inside }) {
     const fps = useStore((s) => s.project.settings.fps);
     const animated = isAnimated(clip, "volume");
     const onKey = !!keyAt(clip, "volume", lt, fps);
     const mut = (label, fn, merge) => commit(label, (p) => fn(findClip(p, clip.id).clip), { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "proprow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "proprow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
@@ -17972,46 +18647,46 @@ ${prompt}` }];
           onClick: () => mut("Keyframe de volume", (c) => {
             toggleKeyframe(c, "volume", lt, fps);
           }),
-          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
+          children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "proplabel", children: "Volume" }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: valueAt(clip, "volume", lt), min: 0, max: 200, unit: "%", testId: "prop-volume", onChange: (v, k) => mut("Volume", (c) => setPropAt(c, "volume", lt, v, fps), k) })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "proplabel", children: "Volume" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: valueAt(clip, "volume", lt), min: 0, max: 200, unit: "%", testId: "prop-volume", onChange: (v, k) => mut("Volume", (c) => setPropAt(c, "volume", lt, v, fps), k) })
     ] });
   }
   function VideoSection({ clip, upd, lt, inside }) {
     const asset = useStore((s) => s.project.assets.find((a) => a.id === clip.assetId));
     const v = (fn) => (c) => fn(c);
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "V\xEDdeo", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted small", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "V\xEDdeo", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted small", children: [
         asset?.name,
         " \xB7 ",
         asset?.duration?.toFixed(2),
         "s",
         asset?.width ? ` \xB7 ${asset.width}\xD7${asset.height}` : ""
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "In\xEDcio no arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.trimIn, min: 0, max: Math.max(0, (asset?.duration || 0) - 0.1), step: 0.05, precision: 2, unit: "s", testId: "video-trimin", onChange: (x, k) => upd("In\xEDcio no arquivo", v((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "In\xEDcio no arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.trimIn, min: 0, max: Math.max(0, (asset?.duration || 0) - 0.1), step: 0.05, precision: 2, unit: "s", testId: "video-trimin", onChange: (x, k) => upd("In\xEDcio no arquivo", v((c) => {
         c.trimIn = round3(x);
       }), k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Velocidade", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.speed, min: 0.1, max: 8, step: 0.05, precision: 2, unit: "\xD7", testId: "video-speed", onChange: (x, k) => upd("Velocidade", v((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Velocidade", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.speed, min: 0.1, max: 8, step: 0.05, precision: 2, unit: "\xD7", testId: "video-speed", onChange: (x, k) => upd("Velocidade", v((c) => {
         c.speed = x;
       }), k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Op\xE7\xF5es", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: clip.reverse, onChange: (e) => upd("Reverso", v((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Op\xE7\xF5es", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: clip.reverse, onChange: (e) => upd("Reverso", v((c) => {
             c.reverse = e.target.checked;
           })), "data-testid": "video-reverse" }),
           " reverso"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: clip.muted, onChange: (e) => upd("Mudo", v((c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: clip.muted, onChange: (e) => upd("Mudo", v((c) => {
             c.muted = e.target.checked;
           })) }),
           " sem som"
         ] })
       ] }),
-      !clip.muted && !clip.reverse && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(VolumeRow, { clip, lt, inside }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "Velocidade muda o andamento e o tom do som. No modo reverso o som do v\xEDdeo n\xE3o \xE9 usado." })
+      !clip.muted && !clip.reverse && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(VolumeRow, { clip, lt, inside }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: "Velocidade muda o andamento e o tom do som. No modo reverso o som do v\xEDdeo n\xE3o \xE9 usado." })
     ] });
   }
   function AudioSection({ clip, upd, lt, inside }) {
@@ -18019,25 +18694,25 @@ ${prompt}` }];
     const asset = project.assets.find((a2) => a2.id === clip.assetId);
     const track2 = project.tracks.find((t) => t.id === clip.trackId);
     const a = (fn) => (c) => fn(c);
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "\xC1udio", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "muted small", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "\xC1udio", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted small", children: [
         asset?.name,
         " \xB7 ",
         asset?.duration?.toFixed(2),
         "s"
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(VolumeRow, { clip, lt, inside }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "In\xEDcio no arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.trimIn, min: 0, max: Math.max(0, (asset?.duration || 0) - 0.1), step: 0.05, precision: 2, unit: "s", testId: "audio-trimin", onChange: (x, k) => upd("In\xEDcio no arquivo", a((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(VolumeRow, { clip, lt, inside }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "In\xEDcio no arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.trimIn, min: 0, max: Math.max(0, (asset?.duration || 0) - 0.1), step: 0.05, precision: 2, unit: "s", testId: "audio-trimin", onChange: (x, k) => upd("In\xEDcio no arquivo", a((c) => {
         c.trimIn = round3(x);
       }), k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fade in", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.fadeIn, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", testId: "audio-fadein", onChange: (x, k) => upd("Fade in", a((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Fade in", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.fadeIn, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", testId: "audio-fadein", onChange: (x, k) => upd("Fade in", a((c) => {
         c.fadeIn = x;
       }), k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fade out", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: clip.fadeOut, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", testId: "audio-fadeout", onChange: (x, k) => upd("Fade out", a((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Fade out", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.fadeOut, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", testId: "audio-fadeout", onChange: (x, k) => upd("Fade out", a((c) => {
         c.fadeOut = x;
       }), k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Faixa", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Faixa", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Select,
           {
             value: track2?.role || "music",
@@ -18048,15 +18723,15 @@ ${prompt}` }];
             })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: clip.muted, onChange: (e) => upd("Mudo", a((c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: clip.muted, onChange: (e) => upd("Mudo", a((c) => {
             c.muted = e.target.checked;
           })), "data-testid": "audio-mute" }),
           " mudo"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "btn small", onClick: () => setState({ panel: "captions" }), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "captions", size: 12 }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small", onClick: () => setState({ panel: "captions" }), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "captions", size: 12 }),
         " Gerar legendas sincronizadas"
       ] }) })
     ] });
@@ -18066,9 +18741,9 @@ ${prompt}` }];
     const sc = (fn) => (c) => fn(c);
     const st = (label, fn, m) => upd(label, sc((c) => fn(c.style)), m);
     const words = clip.words.length ? clip.words : distributeWords(clip.text, clip.duration);
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Legenda", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Legenda", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           "textarea",
           {
             className: "textarea",
@@ -18082,67 +18757,67 @@ ${prompt}` }];
             }), "cap" + clip.id)
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "chips", children: CAPTION_STYLES.map((cs) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: `chip ${clip.captionStyle === cs.id ? "on" : ""}`, onClick: () => applyCaptionStyle([clip.id], cs.id), "data-testid": "capstyle-" + cs.id, children: cs.label }, cs.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Anima\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: clip.captionAnim, options: CAPTION_ANIMS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => upd("Anima\xE7\xE3o da legenda", sc((c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "chips", children: CAPTION_STYLES.map((cs) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: `chip ${clip.captionStyle === cs.id ? "on" : ""}`, onClick: () => applyCaptionStyle([clip.id], cs.id), "data-testid": "capstyle-" + cs.id, children: cs.label }, cs.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Anima\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: clip.captionAnim, options: CAPTION_ANIMS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => upd("Anima\xE7\xE3o da legenda", sc((c) => {
           c.captionAnim = v;
         })), testId: "caption-anim" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Destaque", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: clip.highlightColor, onChange: (v, k) => upd("Cor de destaque", sc((c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Destaque", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: clip.highlightColor, onChange: (v, k) => upd("Cor de destaque", sc((c) => {
           c.highlightColor = v;
         }), k) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Fonte", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Select, { value: s.font, options: FONTS.map((f) => ({ value: f, label: f })), onChange: (v) => st("Fonte", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Fonte", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: s.font, options: FONTS.map((f) => ({ value: f, label: f })), onChange: (v) => st("Fonte", (x) => {
           x.font = v;
         }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Tamanho", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.size, min: 8, max: 400, unit: "px", onChange: (v, k) => st("Tamanho", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Tamanho", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.size, min: 8, max: 400, unit: "px", onChange: (v, k) => st("Tamanho", (x) => {
           x.size = v;
         }, k), testId: "caption-size" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
           x.color = v;
         }, k) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Contorno", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.strokeColor, onChange: (v, k) => st("Cor do contorno", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Contorno", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.strokeColor, onChange: (v, k) => st("Cor do contorno", (x) => {
             x.strokeColor = v;
           }, k) }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: s.strokeWidth, min: 0, max: 60, unit: "px", width: 80, onChange: (v, k) => st("Contorno", (x) => {
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.strokeWidth, min: 0, max: 60, unit: "px", width: 80, onChange: (v, k) => st("Contorno", (x) => {
             x.strokeWidth = v;
           }, k) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Row, { label: "Sombra", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: s.shadow, onChange: (e) => st("Sombra", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Sombra", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: s.shadow, onChange: (e) => st("Sombra", (x) => {
             x.shadow = e.target.checked;
           }) }),
           " ativa"
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Row, { label: "Fundo", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "check", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { type: "checkbox", checked: !!s.boxColor, onChange: (e) => st("Fundo", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Fundo", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: !!s.boxColor, onChange: (e) => st("Fundo", (x) => {
               x.boxColor = e.target.checked ? "rgba(0,0,0,0.6)" : null;
             }) }),
             " caixa"
           ] }),
-          s.boxColor && /^#/.test(s.boxColor) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ColorField, { value: s.boxColor, onChange: (v, k) => st("Cor do fundo", (x) => {
+          s.boxColor && /^#/.test(s.boxColor) && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.boxColor, onChange: (v, k) => st("Cor do fundo", (x) => {
             x.boxColor = v;
           }, k) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: "Tempo das palavras", right: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => upd("Redistribuir tempos", sc((c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Tempo das palavras", right: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "btn small", onClick: () => upd("Redistribuir tempos", sc((c) => {
         c.words = distributeWords(c.text, c.duration);
       })), children: "Redistribuir" }), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "wordlist", "data-testid": "caption-words", children: words.map((w, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "worditem", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "wtext", children: w.text }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: w.start, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", onChange: (v, k) => upd("Tempo da palavra", sc((c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "wordlist", "data-testid": "caption-words", children: words.map((w, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "worditem", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "wtext", children: w.text }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: w.start, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", onChange: (v, k) => upd("Tempo da palavra", sc((c) => {
             c.words = (c.words.length ? c.words : words).map((x, j) => j === i ? { ...x, start: round3(v) } : x);
           }), k) }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NumberField, { value: w.end, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", onChange: (v, k) => upd("Tempo da palavra", sc((c) => {
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: w.end, min: 0, max: clip.duration, step: 0.05, precision: 2, unit: "s", onChange: (v, k) => upd("Tempo da palavra", sc((c) => {
             c.words = (c.words.length ? c.words : words).map((x, j) => j === i ? { ...x, end: round3(v) } : x);
           }), k) })
         ] }, i)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "hint", children: "Tempos relativos ao in\xEDcio da legenda. Gerados pela detec\xE7\xE3o de fala ou distribu\xEDdos pelo tamanho das palavras; a arquitetura aceita tempos vindos de reconhecimento de fala (Fase 8.1)." })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: "Tempos relativos ao in\xEDcio da legenda. Gerados pela detec\xE7\xE3o de fala ou distribu\xEDdos pelo tamanho das palavras; a arquitetura aceita tempos vindos de reconhecimento de fala (Fase 8.1)." })
       ] })
     ] });
   }
 
   // src/ui/CharacterInspector.tsx
-  var import_react4 = __toESM(require_react());
+  var import_react6 = __toESM(require_react());
 
   // src/characters/characters.ts
   function createCharacter(name, assetId, description = "") {
@@ -18857,6 +19532,23 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     p.metadata.templateId = templateId;
     return p;
   }
+  function buildFromPlugin(templateId, values) {
+    const t = pluginTemplates.find((x) => x.id === templateId);
+    if (!t) throw new Error("Template de plugin n\xE3o encontrado: " + templateId);
+    const vals = Object.fromEntries(t.fields.map((f) => [f.key, values[f.key] ?? f.default ?? ""]));
+    const p = freshProject(getState().project);
+    const r = applyOps(p, fillOps(t.ops, vals), { time: 0, selectedClipId: null });
+    if (r.warnings.length) toast("Template: " + r.warnings.join(" \xB7 "), "error", 7e3);
+    p.metadata.templateId = templateId;
+    return p;
+  }
+  function applyPluginTemplate(templateId, values) {
+    const built = buildFromPlugin(templateId, values);
+    commit("Template: " + templateId, (p) => {
+      Object.assign(p, { ...built, id: p.id, aiHistory: p.aiHistory });
+    });
+    setState({ time: 0 });
+  }
   function applyBuiltinTemplate(templateId, values, opts = {}) {
     const built = buildFromBuiltin(templateId, values, opts);
     commit("Template: " + templateId, (p) => {
@@ -18900,7 +19592,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     if (source.kind === "user") userTpl = (await loadUserTemplate(source.id)).project;
     const ids = [];
     rows.forEach((row, i) => {
-      const p = source.kind === "builtin" ? buildFromBuiltin(source.id, row, opts) : buildFromUser(userTpl, row);
+      const p = source.kind === "builtin" ? buildFromBuiltin(source.id, row, opts) : source.kind === "plugin" ? buildFromPlugin(source.id, row) : buildFromUser(userTpl, row);
       const name = opts.namePattern.replace(/\{\{\s*n\s*\}\}/g, String(i + 1)).replace(/\{\{\s*([\p{L}\w-]+)\s*\}\}/gu, (_, k) => row[k] ?? "").replace(/[\\/:*?"<>|]+/g, "").trim() || `video-${i + 1}`;
       p.name = name;
       ids.push(enqueue(p, s.assetsDir, { name, quality: "alta", resolution: opts.resolution }).id);
@@ -18910,48 +19602,48 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
   }
 
   // src/ui/CharacterInspector.tsx
-  var import_jsx_runtime4 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime6 = __toESM(require_jsx_runtime());
   function CharacterSection({ clip }) {
     const project = useStore((s) => s.project);
     const ch = project.characters.find((c) => c.id === clip.characterId);
     const imgs = ch ? characterImages(ch) : [];
     const voices = project.scenes.flatMap((s) => s.clips.filter((c) => c.type === "audio"));
-    const [voice, setVoice] = (0, import_react4.useState)("");
-    const [open, setOpen] = (0, import_react4.useState)(ch?.expressions[0]?.assetId || "");
-    const [closed, setClosed] = (0, import_react4.useState)(ch?.expressions[1]?.assetId || ch?.assetId || "");
-    const [busy, setBusy] = (0, import_react4.useState)(false);
+    const [voice, setVoice] = (0, import_react6.useState)("");
+    const [open, setOpen] = (0, import_react6.useState)(ch?.expressions[0]?.assetId || "");
+    const [closed, setClosed] = (0, import_react6.useState)(ch?.expressions[1]?.assetId || ch?.assetId || "");
+    const [busy, setBusy] = (0, import_react6.useState)(false);
     if (!ch) return null;
     const opts = imgs.map((x) => ({ value: x.assetId, label: `${x.group}: ${x.name}` }));
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Section, { title: `Personagem \xB7 ${ch.name}`, children: [
-      ch.description && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "muted small", style: { margin: 0 }, children: ch.description }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Row, { label: "Pose/expr.", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Select, { value: clip.assetId, options: opts, onChange: (v) => setClipImage(clip.id, v), testId: "char-pose" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "btnrow", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("select", { className: "select tiny", value: "", onChange: (e) => e.target.value && setClipImage(clip.id, e.target.value, "now"), "data-testid": "char-pose-now", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: "", children: "Trocar a partir do cursor\u2026" }),
-          opts.map((o) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: o.value, children: o.label }, o.value))
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Section, { title: `Personagem \xB7 ${ch.name}`, children: [
+      ch.description && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "muted small", style: { margin: 0 }, children: ch.description }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Row, { label: "Pose/expr.", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Select, { value: clip.assetId, options: opts, onChange: (v) => setClipImage(clip.id, v), testId: "char-pose" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "btnrow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("select", { className: "select tiny", value: "", onChange: (e) => e.target.value && setClipImage(clip.id, e.target.value, "now"), "data-testid": "char-pose-now", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "", children: "Trocar a partir do cursor\u2026" }),
+          opts.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: o.value, children: o.label }, o.value))
         ] }),
-        clip.swaps?.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "muted small", children: [
+        clip.swaps?.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "muted small", children: [
           clip.swaps.length,
           " troca(s) no tempo"
         ] }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "muted small", children: "Anima\xE7\xF5es" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "chips", children: CHARACTER_MOTIONS.map((m) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "chip", onClick: () => characterMotion(clip.id, m.id), "data-testid": "motion-" + m.id, children: m.label }, m.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "muted small", style: { marginTop: 6 }, children: "Lip sync (boca acompanha a voz)" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Select, { value: voice, options: [{ value: "", label: voices.length ? "Escolha o \xE1udio da fala" : "Nenhum \xE1udio na timeline" }, ...voices.map((c) => ({ value: c.id, label: c.name }))], onChange: setVoice, testId: "lip-voice" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Row, { label: "Boca aberta", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Select, { value: open, options: [{ value: "", label: "\u2014" }, ...opts], onChange: setOpen, testId: "lip-open" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Row, { label: "Boca fechada", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Select, { value: closed, options: [{ value: "", label: "\u2014" }, ...opts], onChange: setClosed, testId: "lip-closed" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "btn small", disabled: !voice || !open || !closed || busy, "data-testid": "lip-run", onClick: async () => {
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "muted small", children: "Anima\xE7\xF5es" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "chips", children: CHARACTER_MOTIONS.map((m) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "chip", onClick: () => characterMotion(clip.id, m.id), "data-testid": "motion-" + m.id, children: m.label }, m.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "muted small", style: { marginTop: 6 }, children: "Lip sync (boca acompanha a voz)" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Select, { value: voice, options: [{ value: "", label: voices.length ? "Escolha o \xE1udio da fala" : "Nenhum \xE1udio na timeline" }, ...voices.map((c) => ({ value: c.id, label: c.name }))], onChange: setVoice, testId: "lip-voice" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Row, { label: "Boca aberta", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Select, { value: open, options: [{ value: "", label: "\u2014" }, ...opts], onChange: setOpen, testId: "lip-open" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Row, { label: "Boca fechada", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Select, { value: closed, options: [{ value: "", label: "\u2014" }, ...opts], onChange: setClosed, testId: "lip-closed" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "btn small", disabled: !voice || !open || !closed || busy, "data-testid": "lip-run", onClick: async () => {
         setBusy(true);
         await lipSync(clip.id, voice, open, closed);
         setBusy(false);
       }, children: busy ? "Analisando\u2026" : "Gerar lip sync" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "hint", children: "Cadastre duas express\xF5es (boca aberta e fechada). A troca acompanha o volume real da fala. Lip sync por fonemas e rig com ossos est\xE3o preparados na arquitetura (Fase 7.2)." })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "hint", children: "Cadastre duas express\xF5es (boca aberta e fechada). A troca acompanha o volume real da fala. Lip sync por fonemas e rig com ossos est\xE3o preparados na arquitetura (Fase 7.2)." })
     ] });
   }
 
   // src/ui/Inspector.tsx
-  var import_jsx_runtime5 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime7 = __toESM(require_jsx_runtime());
   var ANIMS = [
     { value: "none", label: "Nenhuma" },
     { value: "fade", label: "Fade" },
@@ -18980,17 +19672,17 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const sel = useStore((s) => s.selection);
     const f = findClip(project, sel.clipId);
     let body;
-    if (f) body = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ClipInspector, { clipId: f.clip.id });
-    else if (sel.cameraSceneId && project.scenes.find((s) => s.id === sel.cameraSceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CameraInspector, { sceneId: sel.cameraSceneId });
-    else if (sel.trackId && project.tracks.find((t) => t.id === sel.trackId)) body = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(LayerInspector, { trackId: sel.trackId });
-    else if (sel.sceneId && project.scenes.find((s) => s.id === sel.sceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SceneInspector, { sceneId: sel.sceneId });
-    else body = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ProjectInspector, {});
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("aside", { className: "inspector", "data-testid": "inspector", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "panelhead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "sparkle", size: 14 }),
+    if (f) body = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ClipInspector, { clipId: f.clip.id });
+    else if (sel.cameraSceneId && project.scenes.find((s) => s.id === sel.cameraSceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CameraInspector, { sceneId: sel.cameraSceneId });
+    else if (sel.trackId && project.tracks.find((t) => t.id === sel.trackId)) body = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(LayerInspector, { trackId: sel.trackId });
+    else if (sel.sceneId && project.scenes.find((s) => s.id === sel.sceneId)) body = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SceneInspector, { sceneId: sel.sceneId });
+    else body = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ProjectInspector, {});
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("aside", { className: "inspector", "data-testid": "inspector", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "panelhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "sparkle", size: 14 }),
         " Inspector"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "inspector-body", children: body })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "inspector-body", children: body })
     ] });
   }
   function useOwnerTime(owner) {
@@ -19017,8 +19709,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       }
     };
     const tid = def.id.replace("text.", "text-");
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "proprow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "proprow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
         "button",
         {
           className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
@@ -19028,12 +19720,12 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           onClick: () => mutate(onKey ? "Remover keyframe" : "Adicionar keyframe", (x) => {
             if (x) toggleKeyframe(x.obj, def.id, lt, fps);
           }),
-          children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
+          children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "proplabel", children: def.label }),
-      animated && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", "data-tip": "Keyframe anterior", onClick: () => jump(-1), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "left", size: 11 }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "proplabel", children: def.label }),
+      animated && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": "Keyframe anterior", onClick: () => jump(-1), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "left", size: 11 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
         NumberField,
         {
           value: valueAt(o.obj, def.id, lt),
@@ -19048,7 +19740,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           }, k)
         }
       ),
-      animated && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", "data-tip": "Pr\xF3ximo keyframe", onClick: () => jump(1), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "right", size: 11 }) })
+      animated && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": "Pr\xF3ximo keyframe", onClick: () => jump(1), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "right", size: 11 }) })
     ] });
   }
   function KeyframeList({ owner }) {
@@ -19062,33 +19754,33 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       const x = resolveOwner(p, owner);
       if (x) fn(x);
     }, { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Section, { title: "Keyframes", right: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "muted small", children: "Ctrl+C / Ctrl+V copia e cola" }), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "kflist", "data-testid": "kf-list", children: paths.map((path) => sortedKeys(o.obj, path).map((k, i, arr) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: "Keyframes", right: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "muted small", children: "Ctrl+C / Ctrl+V copia e cola" }), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "kflist", "data-testid": "kf-list", children: paths.map((path) => sortedKeys(o.obj, path).map((k, i, arr) => {
       const sel = selKey && selKey.owner === owner && Math.abs(selKey.t - k.t) < 0.5 / fps;
-      return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `kfitem2 ${sel ? "sel" : ""}`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "kfjump", onClick: () => {
+      return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: `kfitem2 ${sel ? "sel" : ""}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "kfjump", onClick: () => {
           stop();
           selectKey(owner, k.t);
         }, "data-tip": "Selecionar e ir at\xE9 o keyframe", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "diamondFill", size: 10 }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "diamondFill", size: 10 }),
           " ",
           propLabel(path, o.obj.effects)
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: k.t, step: 1 / fps, precision: 2, min: 0, max: o.duration, unit: "s", onChange: (v, m) => mutate("Tempo do keyframe", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: k.t, step: 1 / fps, precision: 2, min: 0, max: o.duration, unit: "s", onChange: (v, m) => mutate("Tempo do keyframe", (x) => {
           const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
           if (kk) {
             kk.t = round3(Math.round(v * fps) / fps);
             x.obj.keyframes[path].sort((a, b) => a.t - b.t);
           }
         }, m) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: k.value, step: 1, precision: path === "rotation" || path.startsWith("fx.") ? 1 : 0, onChange: (v, m) => mutate("Valor do keyframe", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: k.value, step: 1, precision: path === "rotation" || path.startsWith("fx.") ? 1 : 0, onChange: (v, m) => mutate("Valor do keyframe", (x) => {
           const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
           if (kk) kk.value = v;
         }, m) }),
-        i < arr.length - 1 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: k.easing, options: EASINGS.map((e) => ({ value: e.id, label: e.label })), onChange: (v) => mutate("Easing", (x) => {
+        i < arr.length - 1 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: k.easing, options: EASINGS.map((e) => ({ value: e.id, label: e.label })), onChange: (v) => mutate("Easing", (x) => {
           const kk = x.obj.keyframes[path]?.find((z) => z.id === k.id);
           if (kk) kk.easing = v;
-        }), testId: "kf-easing" }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "muted small center", children: "fim" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", "data-tip": "Excluir keyframe", onClick: () => mutate("Excluir keyframe", (x) => removeKeyframe(x.obj, path, k.id)), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "close", size: 11 }) })
+        }), testId: "kf-easing" }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "muted small center", children: "fim" }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": "Excluir keyframe", onClick: () => mutate("Excluir keyframe", (x) => removeKeyframe(x.obj, path, k.id)), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "close", size: 11 }) })
       ] }, k.id);
     })) }) });
   }
@@ -19097,38 +19789,38 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     if (!ot) return null;
     const { o, lt, inside, fps } = ot;
     const effects = o.obj.effects || [];
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "clipId" in target ? "Efeitos" : "Efeitos da cena (ajuste)", right: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("select", { className: "select tiny", value: "", "data-testid": "add-effect", onChange: (e) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "clipId" in target ? "Efeitos" : "Efeitos da cena (ajuste)", right: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("select", { className: "select tiny", value: "", "data-testid": "add-effect", onChange: (e) => {
       if (e.target.value) addEffect(target, e.target.value);
     }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("option", { value: "", children: "+ Efeito" }),
-      EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("option", { value: d.type, children: d.label }, d.type))
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: "", children: "+ Efeito" }),
+      EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: d.type, children: d.label }, d.type))
     ] }), children: [
-      !effects.length && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "muted small", children: "Nenhum efeito. Os par\xE2metros num\xE9ricos aceitam keyframes (\u25C6)." }),
+      !effects.length && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "muted small", children: "Nenhum efeito. Os par\xE2metros num\xE9ricos aceitam keyframes (\u25C6)." }),
       effects.map((fx, i) => {
         const def = effectDef(fx.type);
-        return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `fxcard ${fx.enabled ? "" : "off"}`, "data-testid": "fx-" + fx.type, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "fxhead", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: fx.enabled, onChange: (e) => updateEffect(target, fx.id, (x) => {
+        return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: `fxcard ${fx.enabled ? "" : "off"}`, "data-testid": "fx-" + fx.type, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "fxhead", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: fx.enabled, onChange: (e) => updateEffect(target, fx.id, (x) => {
                 x.enabled = e.target.checked;
               }) }),
               " ",
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: def.label })
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: def.label })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "grow" }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", disabled: i === 0, "data-tip": "Subir", onClick: () => moveEffect(target, fx.id, -1), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "up", size: 11 }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", disabled: i === effects.length - 1, "data-tip": "Descer", onClick: () => moveEffect(target, fx.id, 1), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "down", size: 11 }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "mini", "data-tip": "Remover efeito", onClick: () => removeEffect(target, fx.id), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "trash", size: 11 }) })
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "grow" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", disabled: i === 0, "data-tip": "Subir", onClick: () => moveEffect(target, fx.id, -1), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "up", size: 11 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", disabled: i === effects.length - 1, "data-tip": "Descer", onClick: () => moveEffect(target, fx.id, 1), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "down", size: 11 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", "data-tip": "Remover efeito", onClick: () => removeEffect(target, fx.id), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "trash", size: 11 }) })
           ] }),
           def.params.map((pd) => {
-            if (pd.kind === "color") return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: pd.label, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: String(fx.params[pd.key]), onChange: (v, k) => updateEffect(target, fx.id, (x) => {
+            if (pd.kind === "color") return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: pd.label, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: String(fx.params[pd.key]), onChange: (v, k) => updateEffect(target, fx.id, (x) => {
               x.params[pd.key] = v;
             }, k) }) }, pd.key);
             const path = `fx.${fx.id}.${pd.key}`;
             const animated = isAnimated(o.obj, path);
             const onKey = !!keyAt(o.obj, path, lt, fps);
-            return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "proprow", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "proprow", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
                 "button",
                 {
                   className: `kfbtn ${animated ? "animated" : ""} ${onKey ? "onkey" : ""}`,
@@ -19138,11 +19830,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                     const x = resolveOwner(p, owner);
                     if (x) toggleKeyframe(x.obj, path, lt, fps);
                   }),
-                  children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: onKey ? "diamondFill" : "diamond", size: 12 })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "proplabel", children: pd.label }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "proplabel", children: pd.label }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
                 NumberField,
                 {
                   value: valueAt(o.obj, path, lt),
@@ -19163,20 +19855,20 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
   function ProjectInspector() {
     const project = useStore((s) => s.project);
     const st = project.settings;
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Projeto", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { className: "text", value: project.name, onChange: (e) => commit("Nome do projeto", (p) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Projeto", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { className: "text", value: project.name, onChange: (e) => commit("Nome do projeto", (p) => {
           p.name = e.target.value;
         }, { merge: "pname" }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Formato", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: st.presetId, options: FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} \xB7 ${f.ratio}` })), onChange: (v) => setProjectSettings(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "FPS", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: st.fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: (v) => setProjectSettings(st.presetId, v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Resolu\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Formato", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: st.presetId, options: FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} \xB7 ${f.ratio}` })), onChange: (v) => setProjectSettings(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "FPS", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: st.fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: (v) => setProjectSettings(st.presetId, v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Resolu\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "muted", children: [
           st.width,
           " \xD7 ",
           st.height
         ] }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: "Selecione um clipe, a c\xE2mera de uma cena ou uma camada para editar. Clique na pr\xE9via para selecionar e use as al\xE7as para mover, redimensionar e girar." })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "hint", children: "Selecione um clipe, a c\xE2mera de uma cena ou uma camada para editar. Clique na pr\xE9via para selecionar e use as al\xE7as para mover, redimensionar e girar." })
     ] });
   }
   function SceneInspector({ sceneId }) {
@@ -19184,66 +19876,66 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const scene = project.scenes.find((s) => s.id === sceneId);
     const idx = project.scenes.indexOf(scene);
     const upd = (label, fn, merge) => commit(label, (p) => fn(p.scenes.find((s) => s.id === sceneId)), { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: `Cena ${idx + 1}`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { className: "text", value: scene.name, onChange: (e) => upd("Nome da cena", (s) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: `Cena ${idx + 1}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { className: "text", value: scene.name, onChange: (e) => upd("Nome da cena", (s) => {
           s.name = e.target.value;
         }, "sname" + sceneId) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: scene.duration, step: 0.1, precision: 2, min: 0.5, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o da cena", (s) => setSceneDuration(s, v), k), testId: "scene-duration" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Fundo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: scene.background, onChange: (v, k) => upd("Fundo da cena", (s) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: scene.duration, step: 0.1, precision: 2, min: 0.5, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o da cena", (s) => setSceneDuration(s, v), k), testId: "scene-duration" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Fundo", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: scene.background, onChange: (v, k) => upd("Fundo da cena", (s) => {
           s.background = v;
         }, k) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "muted", children: [
           sceneStarts(project)[idx].toFixed(2),
           "s"
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Elementos", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Elementos", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "muted", children: [
           scene.clips.length,
           " clipe(s)"
         ] }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Section, { title: "Transi\xE7\xE3o de entrada", children: idx === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o de entrada." }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: scene.transition.type, options: TRANSITIONS.map((t) => ({ value: t.id, label: t.label })), onChange: (v) => setTransition(sceneId, v), testId: "transition-type" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: scene.transition.duration, step: 0.05, precision: 2, min: 0.1, max: scene.duration, unit: "s", onChange: (v, k) => setTransition(sceneId, scene.transition.type, v, k) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: "A cena anterior fica congelada no \xFAltimo quadro enquanto a transi\xE7\xE3o acontece." })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: "Transi\xE7\xE3o de entrada", children: idx === 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o de entrada." }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: scene.transition.type, options: TRANSITIONS.map((t) => ({ value: t.id, label: t.label })), onChange: (v) => setTransition(sceneId, v), testId: "transition-type" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: scene.transition.duration, step: 0.05, precision: 2, min: 0.1, max: scene.duration, unit: "s", onChange: (v, k) => setTransition(sceneId, scene.transition.type, v, k) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "hint", children: "A cena anterior fica congelada no \xFAltimo quadro enquanto a transi\xE7\xE3o acontece." })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Section, { title: "C\xE2mera", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small", "data-testid": "edit-camera", onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Section, { title: "C\xE2mera", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "btn small", "data-testid": "edit-camera", onClick: () => {
         stop();
         seek(sceneStarts(project)[idx]);
         select({ cameraSceneId: sceneId });
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "video", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "video", size: 13 }),
         " Editar c\xE2mera desta cena"
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(EffectsSection, { target: { sceneId }, owner: "cam:" + sceneId })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(EffectsSection, { target: { sceneId }, owner: "cam:" + sceneId })
     ] });
   }
   function CameraInspector({ sceneId }) {
     const project = useStore((s) => s.project);
     const scene = project.scenes.find((s) => s.id === sceneId);
     const owner = "cam:" + sceneId;
-    const [focus, setFocus] = import_react5.default.useState("");
-    const [intensity2, setIntensity] = import_react5.default.useState(100);
+    const [focus, setFocus] = import_react7.default.useState("");
+    const [intensity2, setIntensity] = import_react7.default.useState(100);
     const focusable = scene.clips.filter((c) => c.type !== "audio");
     const applyPreset = (id) => {
       const c = scene.clips.find((x) => x.id === focus);
       cameraPreset(sceneId, id, c ? { x: c.transform.x, y: c.transform.y } : void 0, intensity2 / 100);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: `C\xE2mera \xB7 ${scene.name}`, children: [
-        CAMERA_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PropRow, { owner, def: d, testPrefix: "cam-" }, d.id)),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Freq. tremor", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: scene.camera.shakeSpeed, min: 0.5, max: 60, step: 0.5, precision: 1, unit: "Hz", onChange: (v, k) => commit("Frequ\xEAncia do tremor", (p) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: `C\xE2mera \xB7 ${scene.name}`, children: [
+        CAMERA_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PropRow, { owner, def: d, testPrefix: "cam-" }, d.id)),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Freq. tremor", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: scene.camera.shakeSpeed, min: 0.5, max: 60, step: 0.5, precision: 1, unit: "Hz", onChange: (v, k) => commit("Frequ\xEAncia do tremor", (p) => {
           p.scenes.find((s) => s.id === sceneId).camera.shakeSpeed = v;
         }, { merge: k }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "btn small", onClick: () => resetCamera(sceneId), children: "Redefinir c\xE2mera" }) })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn small", onClick: () => resetCamera(sceneId), children: "Redefinir c\xE2mera" }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Movimentos prontos", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Focar em", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: focus, options: [{ value: "", label: "Centro do quadro" }, ...focusable.map((c) => ({ value: c.id, label: c.name }))], onChange: setFocus }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Intensidade", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: intensity2, min: 10, max: 300, unit: "%", onChange: (v) => setIntensity(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "presetbtns", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "chip", "data-tip": p.hint, onClick: () => applyPreset(p.id), "data-testid": "campreset-" + p.id, children: p.label }, p.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: 'Os movimentos viram keyframes de c\xE2mera que voc\xEA pode ajustar. "Revelar" come\xE7a bem perto do foco e se afasta mostrando tudo.' })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Movimentos prontos", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Focar em", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: focus, options: [{ value: "", label: "Centro do quadro" }, ...focusable.map((c) => ({ value: c.id, label: c.name }))], onChange: setFocus }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Intensidade", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: intensity2, min: 10, max: 300, unit: "%", onChange: (v) => setIntensity(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "presetbtns", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "chip", "data-tip": p.hint, onClick: () => applyPreset(p.id), "data-testid": "campreset-" + p.id, children: p.label }, p.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "hint", children: 'Os movimentos viram keyframes de c\xE2mera que voc\xEA pode ajustar. "Revelar" come\xE7a bem perto do foco e se afasta mostrando tudo.' })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(KeyframeList, { owner })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(KeyframeList, { owner })
     ] });
   }
   function LayerInspector({ trackId }) {
@@ -19252,11 +19944,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const idx = project.tracks.indexOf(tr);
     const count = project.scenes.reduce((n, s) => n + s.clips.filter((c) => c.trackId === trackId).length, 0);
     const upd = (label, fn, merge) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)), { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Camada", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { className: "text", value: tr.name, onChange: (e) => upd("Renomear camada", (t) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Camada", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { className: "text", value: tr.name, onChange: (e) => upd("Renomear camada", (t) => {
         t.name = e.target.value;
       }, "tname" + trackId), "data-testid": "layer-name" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Tipo", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "muted", children: [
         tr.kind,
         " \xB7 ",
         count,
@@ -19265,52 +19957,52 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         " de ",
         project.tracks.length
       ] }) }),
-      tr.kind !== "audio" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Opacidade", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: tr.opacity, min: 0, max: 100, unit: "%", onChange: (v, k) => upd("Opacidade da camada", (t) => {
+      tr.kind !== "audio" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Opacidade", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: tr.opacity, min: 0, max: 100, unit: "%", onChange: (v, k) => upd("Opacidade da camada", (t) => {
           t.opacity = v;
         }, k), testId: "layer-opacity" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Mesclagem", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: tr.blend, options: BLENDS, onChange: (v) => upd("Mesclagem", (t) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Mesclagem", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: tr.blend, options: BLENDS, onChange: (v) => upd("Mesclagem", (t) => {
           t.blend = v;
         }) }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Estado", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: tr.hidden, onChange: (e) => upd("Ocultar camada", (t) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Estado", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: tr.hidden, onChange: (e) => upd("Ocultar camada", (t) => {
             t.hidden = e.target.checked;
           }) }),
           " oculta"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: tr.locked, onChange: (e) => upd("Bloquear camada", (t) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: tr.locked, onChange: (e) => upd("Bloquear camada", (t) => {
             t.locked = e.target.checked;
           }) }),
           " bloqueada"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "btnrow", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small", disabled: idx === 0, onClick: () => commit("Ordem das camadas", (p) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "btnrow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "btn small", disabled: idx === 0, onClick: () => commit("Ordem das camadas", (p) => {
           const [t] = p.tracks.splice(idx, 1);
           p.tracks.splice(idx - 1, 0, t);
         }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "up", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "up", size: 12 }),
           " Para frente"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small", disabled: idx === project.tracks.length - 1, onClick: () => commit("Ordem das camadas", (p) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "btn small", disabled: idx === project.tracks.length - 1, onClick: () => commit("Ordem das camadas", (p) => {
           const [t] = p.tracks.splice(idx, 1);
           p.tracks.splice(idx + 1, 0, t);
         }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "down", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "down", size: 12 }),
           " Para tr\xE1s"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small", onClick: () => duplicateTrack(trackId), "data-testid": "layer-duplicate", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "copy", size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "btn small", onClick: () => duplicateTrack(trackId), "data-testid": "layer-duplicate", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "copy", size: 12 }),
           " Duplicar"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { className: "btn small danger", onClick: () => commit("Excluir camada", (p) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "btn small danger", onClick: () => commit("Excluir camada", (p) => {
           p.tracks = p.tracks.filter((t) => t.id !== trackId);
           for (const s of p.scenes) s.clips = s.clips.filter((c) => c.trackId !== trackId);
         }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "trash", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "trash", size: 12 }),
           " Excluir",
           count ? ` (+${count} clipes)` : ""
         ] })
@@ -19332,11 +20024,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         setPropAt(c, axis, lt, Math.round(px / base * 1e3) / 10, fps);
       }, { merge: k });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "proprow sizerow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "kfspacer" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "proplabel", children: "Tamanho" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { label: "L", value: W, min: 1, onChange: (v, k) => set("scaleX", v, k), testId: "prop-width" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { label: "A", value: H, min: 1, onChange: (v, k) => set("scaleY", v, k), testId: "prop-height" })
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "proprow sizerow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "kfspacer" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "proplabel", children: "Tamanho" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { label: "L", value: W, min: 1, onChange: (v, k) => set("scaleX", v, k), testId: "prop-width" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { label: "A", value: H, min: 1, onChange: (v, k) => set("scaleY", v, k), testId: "prop-height" })
     ] });
   }
   function ClipInspector({ clipId }) {
@@ -19351,70 +20043,70 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const upd = (label, fn, merge) => commit(label, (p) => fn(findClip(p, clipId).clip), { merge });
     const visual = clip.type !== "audio";
     const typeLabel = { image: "Imagem", text: "Texto", particles: "Part\xEDculas", video: "V\xEDdeo", audio: "\xC1udio", subtitle: "Legenda" }[clip.type];
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: typeLabel, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { className: "text", value: clip.name, onChange: (e) => upd("Renomear", (c) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: typeLabel, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Nome", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { className: "text", value: clip.name, onChange: (e) => upd("Renomear", (c) => {
           c.name = e.target.value;
         }, "cname" + clipId) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.start, step: 0.05, precision: 2, min: 0, max: f.scene.duration - clip.duration, unit: "s", onChange: (v, k) => upd("In\xEDcio", (c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "In\xEDcio", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: clip.start, step: 0.05, precision: 2, min: 0, max: f.scene.duration - clip.duration, unit: "s", onChange: (v, k) => upd("In\xEDcio", (c) => {
           c.start = round3(v);
         }, k) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.duration, step: 0.05, precision: 2, min: 0.1, max: f.scene.duration - clip.start, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o", (c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: clip.duration, step: 0.05, precision: 2, min: 0.1, max: f.scene.duration - clip.start, unit: "s", onChange: (v, k) => upd("Dura\xE7\xE3o", (c) => {
           c.duration = round3(v);
         }, k), testId: "clip-duration" }) })
       ] }),
-      visual && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Transforma\xE7\xE3o", right: !inside ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "warn", children: "Cursor fora do clipe" }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "muted small", children: [
+      visual && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Transforma\xE7\xE3o", right: !inside ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "warn", children: "Cursor fora do clipe" }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "muted small", children: [
         "t = ",
         lt.toFixed(2),
         "s"
       ] }), children: [
-        CLIP_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PropRow, { owner, def: d }, d.id)),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SizeRows, { clip, lt }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "alignrow", "data-testid": "align", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignL", tip: "Alinhar \xE0 esquerda", onClick: () => alignSelected("left") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignCH", tip: "Centralizar na horizontal", onClick: () => alignSelected("hcenter"), testId: "align-hcenter" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignR", tip: "Alinhar \xE0 direita", onClick: () => alignSelected("right") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignT", tip: "Alinhar ao topo", onClick: () => alignSelected("top"), testId: "align-top" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignCV", tip: "Centralizar na vertical", onClick: () => alignSelected("vcenter") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconButton, { icon: "alignB", tip: "Alinhar \xE0 base", onClick: () => alignSelected("bottom") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "grow" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "btn small", onClick: () => upd("Redefinir", (c) => {
+        CLIP_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PropRow, { owner, def: d }, d.id)),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SizeRows, { clip, lt }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "alignrow", "data-testid": "align", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignL", tip: "Alinhar \xE0 esquerda", onClick: () => alignSelected("left") }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignCH", tip: "Centralizar na horizontal", onClick: () => alignSelected("hcenter"), testId: "align-hcenter" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignR", tip: "Alinhar \xE0 direita", onClick: () => alignSelected("right") }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignT", tip: "Alinhar ao topo", onClick: () => alignSelected("top"), testId: "align-top" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignCV", tip: "Centralizar na vertical", onClick: () => alignSelected("vcenter") }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IconButton, { icon: "alignB", tip: "Alinhar \xE0 base", onClick: () => alignSelected("bottom") }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "grow" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn small", onClick: () => upd("Redefinir", (c) => {
             c.keyframes = Object.fromEntries(Object.entries(c.keyframes).filter(([k]) => !CLIP_PROPS.some((d) => d.id === k)));
             c.transform = { x: 0, y: 0, scale: 100, scaleX: 100, scaleY: 100, rotation: 0, opacity: 100, blur: 0 };
           }), children: "Redefinir" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "hint", children: "\u25C6 cria um keyframe. Depois mova o cursor e altere o valor: outro keyframe \xE9 criado automaticamente." })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "hint", children: "\u25C6 cria um keyframe. Depois mova o cursor e altere o valor: outro keyframe \xE9 criado automaticamente." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(KeyframeList, { owner }),
-      (clip.type === "image" || clip.type === "video") && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: clip.type === "image" ? "Imagem" : "Enquadramento", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Ajuste", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: clip.fit, options: [{ value: "contain", label: "Caber no quadro" }, { value: "cover", label: "Preencher o quadro" }], onChange: (v) => upd("Ajuste", (c) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(KeyframeList, { owner }),
+      (clip.type === "image" || clip.type === "video") && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: clip.type === "image" ? "Imagem" : "Enquadramento", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Ajuste", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: clip.fit, options: [{ value: "contain", label: "Caber no quadro" }, { value: "cover", label: "Preencher o quadro" }], onChange: (v) => upd("Ajuste", (c) => {
           c.fit = v;
         }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Corte (crop)", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "cropgrid", children: ["left", "right", "top", "bottom"].map((side) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { label: { left: "E", right: "D", top: "T", bottom: "B" }[side], value: clip.crop[side], min: 0, max: 95, unit: "%", onChange: (v, k) => upd("Crop", (c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Corte (crop)", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "cropgrid", children: ["left", "right", "top", "bottom"].map((side) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { label: { left: "E", right: "D", top: "T", bottom: "B" }[side], value: clip.crop[side], min: 0, max: 95, unit: "%", onChange: (v, k) => upd("Crop", (c) => {
           c.crop[side] = v;
         }, k) }, side)) }) })
       ] }),
-      clip.type === "image" && clip.characterId && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CharacterSection, { clip }),
-      clip.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(TextSection, { clipId, owner }),
-      clip.type === "video" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(VideoSection, { clip, upd, lt, inside }),
-      clip.type === "audio" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AudioSection, { clip, upd, lt, inside }),
-      clip.type === "subtitle" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SubtitleSection, { clip, upd }),
-      clip.type === "particles" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ParticleSection, { clip, upd }),
-      visual && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(EffectsSection, { target: { clipId }, owner }),
-      visual && clip.type !== "subtitle" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Anima\xE7\xE3o de entrada / sa\xEDda", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Entrada", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: clip.anim.in, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de entrada", (c) => {
+      clip.type === "image" && clip.characterId && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CharacterSection, { clip }),
+      clip.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(TextSection, { clipId, owner }),
+      clip.type === "video" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(VideoSection, { clip, upd, lt, inside }),
+      clip.type === "audio" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AudioSection, { clip, upd, lt, inside }),
+      clip.type === "subtitle" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SubtitleSection, { clip, upd }),
+      clip.type === "particles" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ParticleSection, { clip, upd }),
+      visual && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(EffectsSection, { target: { clipId }, owner }),
+      visual && clip.type !== "subtitle" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Anima\xE7\xE3o de entrada / sa\xEDda", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Entrada", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: clip.anim.in, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de entrada", (c) => {
             c.anim.in = v;
           }), testId: "anim-in" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.anim.inDuration, step: 0.05, precision: 2, min: 0.05, max: clip.duration, unit: "s", width: 84, onChange: (v, k) => upd("Dura\xE7\xE3o da entrada", (c) => {
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: clip.anim.inDuration, step: 0.05, precision: 2, min: 0.05, max: clip.duration, unit: "s", width: 84, onChange: (v, k) => upd("Dura\xE7\xE3o da entrada", (c) => {
             c.anim.inDuration = v;
           }, k) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Sa\xEDda", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: clip.anim.out, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de sa\xEDda", (c) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Sa\xEDda", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: clip.anim.out, options: ANIMS, onChange: (v) => upd("Anima\xE7\xE3o de sa\xEDda", (c) => {
             c.anim.out = v;
           }), testId: "anim-out" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: clip.anim.outDuration, step: 0.05, precision: 2, min: 0.05, max: clip.duration, unit: "s", width: 84, onChange: (v, k) => upd("Dura\xE7\xE3o da sa\xEDda", (c) => {
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: clip.anim.outDuration, step: 0.05, precision: 2, min: 0.05, max: clip.duration, unit: "s", width: 84, onChange: (v, k) => upd("Dura\xE7\xE3o da sa\xEDda", (c) => {
             c.anim.outDuration = v;
           }, k) })
         ] })
@@ -19427,8 +20119,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const s = clip.style;
     const upd = (label, fn, merge) => commit(label, (p) => fn(findClip(p, clipId).clip), { merge });
     const st = (label, fn, m) => upd(label, (c) => fn(c.style), m);
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Texto", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Texto", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
         "textarea",
         {
           className: "textarea",
@@ -19441,76 +20133,76 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           }, "text" + clip.id)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "chips", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "chip", onClick: () => st("Estilo " + p.label, (x) => Object.assign(x, p.style, { gradient: { ...x.gradient, ...p.style.gradient || { enabled: false } } })), children: p.label }, p.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Fonte", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: s.font, options: FONTS.map((f) => ({ value: f, label: f })), onChange: (v) => st("Fonte", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "chips", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "chip", onClick: () => st("Estilo " + p.label, (x) => Object.assign(x, p.style, { gradient: { ...x.gradient, ...p.style.gradient || { enabled: false } } })), children: p.label }, p.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Fonte", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: s.font, options: FONTS.map((f) => ({ value: f, label: f })), onChange: (v) => st("Fonte", (x) => {
         x.font = v;
       }), testId: "text-font" }) }),
-      TEXT_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PropRow, { owner, def: d }, d.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Peso", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: s.weight, options: WEIGHTS, onChange: (v) => st("Peso", (x) => {
+      TEXT_PROPS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PropRow, { owner, def: d }, d.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Peso", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: s.weight, options: WEIGHTS, onChange: (v) => st("Peso", (x) => {
         x.weight = v;
         x.bold = v >= 600;
       }), testId: "text-weight" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "seg", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: s.italic ? "on" : "", onClick: () => st("It\xE1lico", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "seg", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: s.italic ? "on" : "", onClick: () => st("It\xE1lico", (x) => {
           x.italic = !x.italic;
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("i", { children: "I" }) }),
-        ["left", "center", "right"].map((a) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: s.align === a ? "on" : "", onClick: () => st("Alinhamento", (x) => {
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("i", { children: "I" }) }),
+        ["left", "center", "right"].map((a) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: s.align === a ? "on" : "", onClick: () => st("Alinhamento", (x) => {
           x.align = a;
         }), children: a === "left" ? "Esq" : a === "center" ? "Centro" : "Dir" }, a))
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Cor", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: s.color, onChange: (v, k) => st("Cor", (x) => {
         x.color = v;
       }, k) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Gradiente", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: s.gradient.enabled, onChange: (e) => st("Gradiente", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Gradiente", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: s.gradient.enabled, onChange: (e) => st("Gradiente", (x) => {
             x.gradient.enabled = e.target.checked;
           }), "data-testid": "text-gradient" }),
           " ativo"
         ] }),
-        s.gradient.enabled && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.gradient.color2, onChange: (v, k) => st("Cor do gradiente", (x) => {
+        s.gradient.enabled && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: s.gradient.color2, onChange: (v, k) => st("Cor do gradiente", (x) => {
             x.gradient.color2 = v;
           }, k) }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.gradient.angle, min: -180, max: 180, unit: "\xB0", width: 74, onChange: (v, k) => st("\xC2ngulo do gradiente", (x) => {
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: s.gradient.angle, min: -180, max: 180, unit: "\xB0", width: 74, onChange: (v, k) => st("\xC2ngulo do gradiente", (x) => {
             x.gradient.angle = v;
           }, k) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Contorno", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.strokeColor, onChange: (v, k) => st("Cor do contorno", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Contorno", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: s.strokeColor, onChange: (v, k) => st("Cor do contorno", (x) => {
           x.strokeColor = v;
         }, k) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.strokeWidth, min: 0, max: 60, unit: "px", width: 80, onChange: (v, k) => st("Contorno", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: s.strokeWidth, min: 0, max: 60, unit: "px", width: 80, onChange: (v, k) => st("Contorno", (x) => {
           x.strokeWidth = v;
         }, k) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Sombra", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: s.shadow, onChange: (e) => st("Sombra", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Sombra", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: s.shadow, onChange: (e) => st("Sombra", (x) => {
             x.shadow = e.target.checked;
           }) }),
           " ativa"
         ] }),
-        s.shadow && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.shadowBlur, min: 0, max: 100, unit: "blur", width: 90, onChange: (v, k) => st("Sombra", (x) => {
+        s.shadow && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: s.shadowBlur, min: 0, max: 100, unit: "blur", width: 90, onChange: (v, k) => st("Sombra", (x) => {
           x.shadowBlur = v;
         }, k) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Caixa", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: !!s.boxColor, onChange: (e) => st("Caixa", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Caixa", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: !!s.boxColor, onChange: (e) => st("Caixa", (x) => {
             x.boxColor = e.target.checked ? "#ffffff" : null;
           }) }),
           " fundo"
         ] }),
-        s.boxColor && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: s.boxColor, onChange: (v, k) => st("Cor da caixa", (x) => {
+        s.boxColor && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: s.boxColor, onChange: (v, k) => st("Cor da caixa", (x) => {
           x.boxColor = v;
         }, k) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Largura m\xE1x.", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.maxWidth, min: 10, max: 100, unit: "%", onChange: (v, k) => st("Largura", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Largura m\xE1x.", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: s.maxWidth, min: 10, max: 100, unit: "%", onChange: (v, k) => st("Largura", (x) => {
         x.maxWidth = v;
       }, k), testId: "text-maxwidth" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Entrelinha", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: s.lineHeight, min: 0.6, max: 3, step: 0.05, precision: 2, onChange: (v, k) => st("Entrelinha", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Entrelinha", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: s.lineHeight, min: 0.6, max: 3, step: 0.05, precision: 2, onChange: (v, k) => st("Entrelinha", (x) => {
         x.lineHeight = v;
       }, k) }) })
     ] });
@@ -19519,11 +20211,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const p = clip.params;
     const W = useStore((s) => s.project.settings.width), H = useStore((s) => s.project.settings.height);
     const par = (label, fn, m) => upd(label, (c) => fn(c.params), m);
-    const num = (key, label, min, max, unit = "", step = 1) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NumberField, { value: p[key], min, max, step, precision: step < 1 ? 2 : 0, unit, testId: "pp-" + key, onChange: (v, k) => par(label, (x) => {
+    const num = (key, label, min, max, unit = "", step = 1) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NumberField, { value: p[key], min, max, step, precision: step < 1 ? 2 : 0, unit, testId: "pp-" + key, onChange: (v, k) => par(label, (x) => {
       x[key] = v;
     }, k) }) }, key);
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: "Part\xEDculas", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: "Preset", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: clip.preset, options: PARTICLE_PRESETS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => upd("Preset de part\xEDculas", (c) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Section, { title: "Part\xEDculas", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Preset", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: clip.preset, options: PARTICLE_PRESETS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => upd("Preset de part\xEDculas", (c) => {
         const pc = c;
         pc.preset = v;
         pc.params = { ...presetParams(v, W, H), seed: pc.params.seed };
@@ -19540,160 +20232,419 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       num("grow", "Crescimento", -1, 5, "", 0.05),
       num("emitterW", "Emissor L", 0, 8e3, "px"),
       num("emitterH", "Emissor A", 0, 8e3, "px"),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Cores", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: p.color1, onChange: (v, k) => par("Cor inicial", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Cores", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: p.color1, onChange: (v, k) => par("Cor inicial", (x) => {
           x.color1 = v;
         }, k) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ColorField, { value: p.color2, onChange: (v, k) => par("Cor final", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ColorField, { value: p.color2, onChange: (v, k) => par("Cor final", (x) => {
           x.color2 = v;
         }, k) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Row, { label: "Forma", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Select, { value: p.shape, options: ["soft", "circle", "line", "square", "star"].map((s) => ({ value: s, label: { soft: "Suave", circle: "C\xEDrculo", line: "Risco", square: "Quadrado", star: "Estrela" }[s] })), onChange: (v) => par("Forma", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Row, { label: "Forma", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: p.shape, options: ["soft", "circle", "line", "square", "star"].map((s) => ({ value: s, label: { soft: "Suave", circle: "C\xEDrculo", line: "Risco", square: "Quadrado", star: "Estrela" }[s] })), onChange: (v) => par("Forma", (x) => {
           x.shape = v;
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: p.additive, onChange: (e) => par("Brilho aditivo", (x) => {
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: p.additive, onChange: (e) => par("Brilho aditivo", (x) => {
             x.additive = e.target.checked;
           }) }),
           " brilho"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "btn small", onClick: () => par("Variar part\xEDculas", (x) => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn small", onClick: () => par("Variar part\xEDculas", (x) => {
         x.seed = Math.floor(Math.random() * 1e5);
       }), children: "Variar (nova semente)" }) })
     ] });
   }
 
   // src/ui/Modals.tsx
-  var import_react7 = __toESM(require_react());
+  var import_react10 = __toESM(require_react());
 
   // src/ui/Settings.tsx
-  var import_react6 = __toESM(require_react());
-
-  // src/ai/providers/registry.ts
-  var PROVIDERS = [
-    { id: "local", label: "Interpretador local (regras)", kind: "local", capabilities: ["text"], fields: [], note: "Funciona offline e sem custo. Entende comandos em portugu\xEAs por regras \u2014 n\xE3o \xE9 IA generativa." },
-    { id: "system", label: "Vozes do sistema", kind: "local", capabilities: ["tts"], fields: [], note: "Windows (System.Speech), macOS (say) ou Linux (espeak-ng)." },
-    {
-      id: "ollama",
-      label: "Ollama (modelo local)",
-      kind: "local",
-      capabilities: ["text"],
-      fields: [{ key: "baseUrl", label: "URL", type: "text", placeholder: "http://127.0.0.1:11434" }, { key: "model", label: "Modelo", type: "text", placeholder: "llama3.1" }],
-      note: "LLM rodando no seu computador (CPU/GPU). Instale o Ollama e baixe um modelo."
-    },
-    {
-      id: "whisperLocal",
-      label: "Whisper local (whisper.cpp)",
-      kind: "local",
-      capabilities: ["stt"],
-      fields: [{ key: "binPath", label: "whisper-cli", type: "path", placeholder: "C:\\whisper\\whisper-cli.exe" }, { key: "modelPath", label: "Modelo", type: "path", placeholder: "C:\\whisper\\ggml-base.bin" }],
-      note: "Legendas autom\xE1ticas offline com tempos por palavra."
-    },
-    {
-      id: "openai",
-      label: "OpenAI",
-      kind: "cloud",
-      capabilities: ["text", "image", "tts", "stt"],
-      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo de texto", type: "text" }, { key: "imageModel", label: "Modelo de imagem", type: "text" }, { key: "ttsVoice", label: "Voz (TTS)", type: "text" }],
-      note: "Texto (Director/chat), imagens, narra\xE7\xE3o e transcri\xE7\xE3o."
-    },
-    {
-      id: "anthropic",
-      label: "Anthropic (Claude)",
-      kind: "cloud",
-      capabilities: ["text"],
-      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo", type: "text" }],
-      note: "Texto (Director/chat)."
-    },
-    {
-      id: "google",
-      label: "Google (Gemini)",
-      kind: "cloud",
-      capabilities: ["text"],
-      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo", type: "text" }],
-      note: "Texto (Director/chat)."
-    },
-    {
-      id: "stability",
-      label: "Stability AI",
-      kind: "cloud",
-      capabilities: ["image"],
-      fields: [{ key: "apiKey", label: "Chave de API", type: "password" }, { key: "model", label: "Modelo (core, ultra, sd3)", type: "text" }],
-      note: "Gera\xE7\xE3o de imagens."
-    },
-    {
-      id: "custom",
-      label: "Personalizado (compat\xEDvel com OpenAI)",
-      kind: "cloud",
-      capabilities: ["text", "image", "tts", "stt"],
-      fields: [{ key: "baseUrl", label: "URL base", type: "text", placeholder: "http://localhost:1234/v1" }, { key: "apiKey", label: "Chave (opcional)", type: "password" }, { key: "model", label: "Modelo de texto", type: "text" }, { key: "imageModel", label: "Modelo de imagem", type: "text" }],
-      note: "LM Studio, vLLM, OpenRouter, Groq e outros servidores compat\xEDveis."
-    }
-  ];
-  var PENDING_CAPABILITIES = [
-    { cap: "music", label: "Gera\xE7\xE3o de m\xFAsica" },
-    { cap: "sfx", label: "Gera\xE7\xE3o de efeitos sonoros" },
-    { cap: "video", label: "Gera\xE7\xE3o de v\xEDdeo" }
-  ];
-  function providersFor(cap) {
-    return PROVIDERS.filter((p) => p.capabilities.includes(cap));
-  }
+  var import_react9 = __toESM(require_react());
 
   // src/ui/SettingsTabs.tsx
-  var import_jsx_runtime6 = __toESM(require_jsx_runtime());
+  var import_react8 = __toESM(require_react());
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime());
   var SETTINGS_TABS = [
-    { id: "ai", label: "IA" }
+    { id: "general", label: "Geral" },
+    { id: "project", label: "Projeto" },
+    { id: "preview", label: "Pr\xE9via" },
+    { id: "performance", label: "Desempenho e GPU" },
+    { id: "audio", label: "\xC1udio" },
+    { id: "export", label: "Exporta\xE7\xE3o" },
+    { id: "ai", label: "IA" },
+    { id: "shortcuts", label: "Atalhos" },
+    { id: "appearance", label: "Apar\xEAncia" },
+    { id: "plugins", label: "Plugins" },
+    { id: "diagnostics", label: "Diagn\xF3stico" }
   ];
+  function useSection(key) {
+    const s = useStore((st) => st.settings?.[key]);
+    return [s || {}, (patch) => {
+      saveSettings({ [key]: patch });
+    }];
+  }
   function GeneralTabs({ tab }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { className: "muted", children: [
-      'Categoria "',
-      tab,
-      '" indispon\xEDvel.'
+    switch (tab) {
+      case "general":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(General, {});
+      case "project":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ProjectDefaults, {});
+      case "preview":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PreviewTab, {});
+      case "performance":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PerformanceTab, {});
+      case "audio":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AudioTab, {});
+      case "export":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ExportTab, {});
+      case "shortcuts":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ShortcutsTab, {});
+      case "appearance":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AppearanceTab, {});
+      case "plugins":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PluginsTab, {});
+      case "diagnostics":
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(DiagnosticsTab, {});
+      default:
+        return null;
+    }
+  }
+  function General() {
+    const [g, set] = useSection("general");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Geral" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Idioma", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: g.language || "pt-BR", options: [{ value: "pt-BR", label: "Portugu\xEAs (Brasil)" }], onChange: () => {
+      } }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Salvamento autom\xE1tico", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NumberField, { value: g.autosaveSeconds ?? 2, min: 1, max: 120, unit: "s", onChange: (v) => set({ autosaveSeconds: v }), testId: "set-autosave" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Confirma\xE7\xF5es", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { type: "checkbox", checked: g.confirmExternal !== false, onChange: (e) => set({ confirmExternal: e.target.checked }), "data-testid": "set-confirm" }),
+        " pedir confirma\xE7\xE3o quando a IA fizer opera\xE7\xF5es fora do projeto (ex.: exportar arquivos)"
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "hint", children: "Altera\xE7\xF5es dentro do projeto (feitas por voc\xEA ou pela IA) sempre podem ser desfeitas com Ctrl+Z. A recupera\xE7\xE3o autom\xE1tica guarda o projeto se o programa fechar inesperadamente." })
+    ] });
+  }
+  function ProjectDefaults() {
+    const [p, set] = useSection("project");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Novos projetos" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Formato padr\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: p.defaultPreset || "tiktok", options: FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} \xB7 ${f.width}\xD7${f.height}` })), onChange: (v) => set({ defaultPreset: v }), testId: "set-default-preset" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "FPS padr\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: p.defaultFps || 30, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: (v) => set({ defaultFps: v }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Dura\xE7\xE3o da cena", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NumberField, { value: p.defaultSceneDuration ?? 4, min: 0.5, max: 60, step: 0.5, precision: 1, unit: "s", onChange: (v) => set({ defaultSceneDuration: v }), testId: "set-scene-duration" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Formato do arquivo" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted small", children: "Projetos s\xE3o salvos como .rafa (formato v3, JSON leg\xEDvel) com a pasta _assets ao lado. Ao salvar por cima, a vers\xE3o anterior fica em .rafa.bak. Arquivos de vers\xF5es antigas s\xE3o convertidos ao abrir." })
+    ] });
+  }
+  function PreviewTab() {
+    const [p, set] = useSection("preview");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Pr\xE9via" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Qualidade inicial", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: p.quality || "auto", options: [{ value: "auto", label: "Autom\xE1tica" }, { value: "high", label: "Alta" }, { value: "medium", label: "M\xE9dia" }, { value: "low", label: "Baixa (sem efeitos pesados)" }], onChange: (v) => {
+        set({ quality: v });
+        setState({ previewQuality: v });
+      } }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "hint", children: "A pr\xE9via sempre renderiza na resolu\xE7\xE3o da tela (nunca em 1080p/4K inteiros), o que mant\xE9m a edi\xE7\xE3o fluida. A exporta\xE7\xE3o usa a resolu\xE7\xE3o completa." })
+    ] });
+  }
+  function PerformanceTab() {
+    const [p, set] = useSection("performance");
+    const [info, setInfo] = (0, import_react8.useState)(null);
+    (0, import_react8.useEffect)(() => {
+      host.systemInfo().then(setInfo).catch(() => {
+      });
+    }, []);
+    const rec = recommendMode(info);
+    const gl = (() => {
+      try {
+        const c = document.createElement("canvas").getContext("webgl");
+        const e = c?.getExtension("WEBGL_debug_renderer_info");
+        return c ? String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)) : null;
+      } catch {
+        return null;
+      }
+    })();
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Modo de desempenho" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "perfgrid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: `perfcard ${(p.mode || "auto") === "auto" ? "on" : ""}`, onClick: () => set({ mode: "auto" }), "data-testid": "perf-auto", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "Autom\xE1tico" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+            "Usa o recomendado para este computador: ",
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: PERF_MODES.find((m) => m.id === rec)?.label })
+          ] })
+        ] }),
+        PERF_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: `perfcard ${p.mode === m.id ? "on" : ""}`, onClick: () => set({ mode: m.id }), "data-testid": "perf-" + m.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: m.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: m.desc })
+        ] }, m.id))
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        "Ativo agora: ",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { "data-testid": "perf-active", children: PERF_MODES.find((m) => m.id === perfId())?.label })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Hardware detectado" }),
+      info ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysgrid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "dot ok" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "CPU" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+            info.cpu,
+            " \xB7 ",
+            info.cores,
+            " n\xFAcleos"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "dot ok" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "RAM" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+            (info.ramTotalMB / 1024).toFixed(1),
+            " GB"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: `dot ${info.gpu || info.electronGpu || gl ? "ok" : "no"}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "GPU" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: info.gpu || info.electronGpu || gl || "n\xE3o detectada" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: `dot ${info.vramMB ? "ok" : "no"}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "VRAM" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: info.vramMB ? (info.vramMB / 1024).toFixed(1) + " GB" : "n\xE3o detectada" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: `dot ${info.disk ? "ok" : "no"}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "Disco" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: info.disk ? `${(info.disk.freeMB / 1024).toFixed(1)} GB livres de ${(info.disk.totalMB / 1024).toFixed(0)} GB` : "n\xE3o detectado" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "dot ok" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: "Sistema" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: info.platform })
+        ] })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted", children: "Detectando\u2026" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "hint", children: "A pr\xE9via usa o Canvas 2D do Chromium, que \xE9 acelerado pela GPU quando dispon\xEDvel (acelera\xE7\xE3o por hardware). Os modos ajustam a resolu\xE7\xE3o da pr\xE9via, a densidade de pixels, os efeitos durante a reprodu\xE7\xE3o, o cache de imagens e quantos quadros s\xE3o processados em paralelo na exporta\xE7\xE3o." })
+    ] });
+  }
+  function AudioTab() {
+    const [a, set] = useSection("audio");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "\xC1udio" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Volume da pr\xE9via", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NumberField, { value: a.masterVolume ?? 100, min: 0, max: 200, unit: "%", onChange: (v) => set({ masterVolume: v }), testId: "set-master-volume" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "hint", children: "Afeta s\xF3 o que voc\xEA ouve durante a edi\xE7\xE3o. A exporta\xE7\xE3o usa a mixagem do projeto (volumes, fades e keyframes de cada clipe). Sa\xEDda final: AAC 48 kHz est\xE9reo." })
+    ] });
+  }
+  function ExportTab() {
+    const [x, set] = useSection("export");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Exporta\xE7\xE3o" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Qualidade padr\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: x.quality || "alta", options: [{ value: "alta", label: "Alta (CRF 18)" }, { value: "media", label: "M\xE9dia (CRF 21)" }, { value: "rapida", label: "R\xE1pida (CRF 24)" }], onChange: (v) => set({ quality: v }), testId: "set-export-quality" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Ao terminar", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { type: "checkbox", checked: !!x.openFolderWhenDone, onChange: (e) => set({ openFolderWhenDone: e.target.checked }) }),
+        " abrir a pasta do arquivo"
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "hint", children: "Outros formatos (WebM, GIF\u2026) v\xEAm de plugins de exporta\xE7\xE3o. O FFmpeg \xE9 localizado automaticamente (pacote ffmpeg-static, PATH do sistema ou a vari\xE1vel RAFA_FFMPEG)." })
+    ] });
+  }
+  function ShortcutsTab() {
+    const overrides = useStore((s) => s.settings?.shortcuts) || {};
+    const [capturing, setCapturing] = (0, import_react8.useState)(null);
+    (0, import_react8.useEffect)(() => {
+      if (!capturing) return;
+      const on = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          setCapturing(null);
+          return;
+        }
+        const c = comboOf(e);
+        if (!c) return;
+        const clash = SHORTCUT_ACTIONS.find((a) => a.id !== capturing && shortcutFor(a.id, overrides).toUpperCase() === c.toUpperCase());
+        if (clash) {
+          toast(`"${c}" j\xE1 \xE9 usado por "${clash.label}".`, "error");
+          return;
+        }
+        saveSettings({ shortcuts: { [capturing]: c } });
+        setCapturing(null);
+      };
+      window.addEventListener("keydown", on, true);
+      return () => window.removeEventListener("keydown", on, true);
+    }, [capturing, overrides]);
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Atalhos de teclado" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "shortcutlist", children: SHORTCUT_ACTIONS.map((a) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "shortcut", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: a.label }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: `kbd ${capturing === a.id ? "capturing" : ""}`, onClick: () => setCapturing(a.id), "data-testid": "sc-" + a.id, children: capturing === a.id ? "Pressione\u2026" : shortcutFor(a.id, overrides) }),
+        overrides[a.id] && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "linkbtn", onClick: () => {
+          const next = { ...overrides };
+          delete next[a.id];
+          saveSettings({ shortcuts: { [a.id]: a.default } });
+        }, children: "padr\xE3o" })
+      ] }, a.id)) })
+    ] });
+  }
+  function AppearanceTab() {
+    const [a, set] = useSection("appearance");
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Apar\xEAncia" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Tema", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: a.theme || "dark", options: [{ value: "dark", label: "Escuro" }, { value: "oled", label: "Preto (OLED)" }, { value: "light", label: "Claro" }], onChange: (v) => set({ theme: v }), testId: "set-theme" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Cor de destaque", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ColorField, { value: a.accent || "#7c5cff", onChange: (v) => set({ accent: v }), testId: "set-accent" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Escala da interface", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NumberField, { value: a.uiScale ?? 100, min: 75, max: 150, step: 5, unit: "%", onChange: (v) => set({ uiScale: v }), testId: "set-uiscale" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Row, { label: "Anima\xE7\xF5es", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { type: "checkbox", checked: !!a.reduceMotion, onChange: (e) => set({ reduceMotion: e.target.checked }) }),
+        " reduzir anima\xE7\xF5es da interface"
+      ] }) })
+    ] });
+  }
+  function PluginsTab() {
+    const [list, setList] = (0, import_react8.useState)(null);
+    const [dir, setDir] = (0, import_react8.useState)("");
+    const refresh = async () => {
+      setList(await loadPlugins());
+    };
+    (0, import_react8.useEffect)(() => {
+      refresh();
+      host.defaultPaths().then((p) => setDir(p.plugins)).catch(() => {
+      });
+    }, []);
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Plugins" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        "Pasta de plugins do usu\xE1rio: ",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { children: dir }),
+        ". Cada plugin \xE9 uma pasta com ",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { children: "plugin.json" }),
+        " (veja o exemplo em ",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { children: "plugins/exemplo-rafa" }),
+        " do programa). Plugins s\xE3o declarativos e validados: um plugin com erro fica desativado e n\xE3o afeta o programa."
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn small", onClick: refresh, "data-testid": "plugins-reload", children: "Recarregar plugins" }) }),
+      !list && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted", children: "Carregando\u2026" }),
+      list?.map((p) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "provcard", "data-testid": "plugin-" + p.id, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "provhead", style: { cursor: "default" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: p.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "muted small", children: [
+            p.version,
+            " \xB7 ",
+            p.source
+          ] }),
+          p.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "qstatus error", children: "erro" }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { className: "check", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { type: "checkbox", checked: p.enabled, onChange: async (e) => {
+              await host.pluginsSetEnabled({ id: p.id, enabled: e.target.checked });
+              refresh();
+            }, "data-testid": "plugin-toggle-" + p.id }),
+            " ativo"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "provbody", children: [
+          p.description && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted small", style: { margin: 0 }, children: p.description }),
+          p.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "warn", children: p.error }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "small", style: { margin: 0 }, children: [
+            p.contributes.effects.length,
+            " efeito(s) \xB7 ",
+            p.contributes.templates.length,
+            " template(s) \xB7 ",
+            p.contributes.textPresets.length,
+            " estilo(s) de texto \xB7 ",
+            p.contributes.captionStyles.length,
+            " estilo(s) de legenda \xB7 ",
+            p.contributes.exportPresets.length,
+            " formato(s) de exporta\xE7\xE3o"
+          ] })
+        ] })
+      ] }, p.id))
+    ] });
+  }
+  function DiagnosticsTab() {
+    const [diag, setDiag] = (0, import_react8.useState)(null);
+    const [server, setServer] = (0, import_react8.useState)([]);
+    const [info, setInfo] = (0, import_react8.useState)(null);
+    (0, import_react8.useEffect)(() => {
+      host.diagnostics().then(setDiag).catch(() => {
+      });
+      host.logsTail({ limit: 150 }).then(setServer).catch(() => {
+      });
+      host.systemInfo().then(setInfo).catch(() => {
+      });
+    }, []);
+    const s = getState();
+    const report = JSON.stringify({ app: s.project.metadata.appVersion, host: diag, system: info, project: { name: s.project.name, scenes: s.project.scenes.length, assets: s.project.assets.length }, logs: server.slice(0, 50), ui: recentLogs().slice(0, 50) }, null, 2);
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h4", { children: "Diagn\xF3stico" }),
+      diag && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        "Servi\xE7o local: Node ",
+        diag.node,
+        " \xB7 ",
+        diag.platform,
+        "/",
+        diag.arch,
+        " \xB7 mem\xF3ria ",
+        diag.memoryMB,
+        " MB \xB7 ativo h\xE1 ",
+        diag.uptime,
+        "s \xB7 logs em ",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { children: diag.paths.logs })
+      ] }),
+      info && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        "FFmpeg: ",
+        info.ffmpeg.found ? `${info.ffmpeg.version} (${info.ffmpeg.hasX264 ? "H.264" : "sem H.264"})` : "n\xE3o encontrado \u2014 " + info.ffmpeg.help
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "btnrow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn small", onClick: () => {
+          navigator.clipboard?.writeText(report).then(() => toast("Relat\xF3rio copiado", "success")).catch(() => toast("N\xE3o foi poss\xEDvel copiar", "error"));
+        }, "data-testid": "diag-copy", children: "Copiar relat\xF3rio" }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn small", onClick: () => host.logsTail({ limit: 150 }).then(setServer), children: "Atualizar" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "loglist", "data-testid": "diag-logs", children: [...recentLogs().map((l) => ({ ...l, source: "interface:" + l.source })), ...server].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 150).map((l, i) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: `logline ${l.level}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: l.t.slice(11, 19) }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: l.level }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("em", { children: l.source }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: l.message })
+      ] }, i)) })
     ] });
   }
 
   // src/ui/Settings.tsx
-  var import_jsx_runtime7 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime());
   function SettingsDialog({ tab: initial }) {
     const settings = useStore((s) => s.settings);
-    const [tab, setTab] = (0, import_react6.useState)(initial || SETTINGS_TABS[0].id);
-    (0, import_react6.useEffect)(() => {
+    const [tab, setTab] = (0, import_react9.useState)(initial || SETTINGS_TABS[0].id);
+    (0, import_react9.useEffect)(() => {
       if (!settings) loadSettings();
     }, [settings]);
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "modal-back", onPointerDown: (e) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "modal-back", onPointerDown: (e) => {
       if (e.target === e.currentTarget) setState({ modal: null });
-    }, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "modal settings", role: "dialog", "aria-label": "Configura\xE7\xF5es", "data-testid": "settings-dialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "Configura\xE7\xF5es" }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "mini", onClick: () => setState({ modal: null }), "aria-label": "Fechar", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "close", size: 14 }) })
+    }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "modal settings", role: "dialog", "aria-label": "Configura\xE7\xF5es", "data-testid": "settings-dialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("header", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h3", { children: "Configura\xE7\xF5es" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "mini", onClick: () => setState({ modal: null }), "aria-label": "Fechar", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "close", size: 14 }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "settingsbody", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("nav", { className: "settingsnav", children: SETTINGS_TABS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: tab === t.id ? "on" : "", onClick: () => setTab(t.id), "data-testid": "settings-tab-" + t.id, children: t.label }, t.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "settingspane", children: !settings ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "muted", children: "Carregando\u2026" }) : tab === "ai" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AiSettings, {}) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(GeneralTabs, { tab }) })
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "settingsbody", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("nav", { className: "settingsnav", children: SETTINGS_TABS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: tab === t.id ? "on" : "", onClick: () => setTab(t.id), "data-testid": "settings-tab-" + t.id, children: t.label }, t.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "settingspane", children: !settings ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "muted", children: "Carregando\u2026" }) : tab === "ai" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(AiSettings, {}) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(GeneralTabs, { tab }) })
       ] })
     ] }) });
   }
   function AiSettings() {
     const settings = useStore((s) => s.settings);
     const active = settings.ai.active;
-    const [open, setOpen] = (0, import_react6.useState)(null);
+    const [open, setOpen] = (0, import_react9.useState)(null);
     const setActive = (cap, id) => saveSettings({ ai: { active: { [cap]: id } } });
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h4", { children: "Provider ativo por capacidade" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Texto (Director/chat)", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: active.text || "local", options: providersFor("text").map((p) => ({ value: p.id, label: p.label })), onChange: (v) => setActive("text", v), testId: "active-text" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Imagem", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: active.image || "", options: [{ value: "", label: "Nenhum" }, ...providersFor("image").map((p) => ({ value: p.id, label: p.label }))], onChange: (v) => setActive("image", v || null), testId: "active-image" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Voz (TTS)", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: active.tts || "system", options: providersFor("tts").map((p) => ({ value: p.id, label: p.label })), onChange: (v) => setActive("tts", v) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: "Transcri\xE7\xE3o (STT)", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Select, { value: active.stt || "", options: [{ value: "", label: "Nenhum" }, ...providersFor("stt").map((p) => ({ value: p.id, label: p.label }))], onChange: (v) => setActive("stt", v || null), testId: "active-stt" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "hint", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h4", { children: "Provider ativo por capacidade" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Texto (Director/chat)", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Select, { value: active.text || "local", options: providersFor("text").map((p) => ({ value: p.id, label: p.label })), onChange: (v) => setActive("text", v), testId: "active-text" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Imagem", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Select, { value: active.image || "", options: [{ value: "", label: "Nenhum" }, ...providersFor("image").map((p) => ({ value: p.id, label: p.label }))], onChange: (v) => setActive("image", v || null), testId: "active-image" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Voz (TTS)", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Select, { value: active.tts || "system", options: providersFor("tts").map((p) => ({ value: p.id, label: p.label })), onChange: (v) => setActive("tts", v) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Transcri\xE7\xE3o (STT)", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Select, { value: active.stt || "", options: [{ value: "", label: "Nenhum" }, ...providersFor("stt").map((p) => ({ value: p.id, label: p.label }))], onChange: (v) => setActive("stt", v || null), testId: "active-stt" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint", children: [
         "Sem provider externo, o Director e o chat usam o interpretador local (offline). ",
         settings.secureStorage ? "Chaves de API ficam criptografadas pelo sistema operacional." : "Neste modo as chaves ficam no arquivo de configura\xE7\xF5es local (no app desktop s\xE3o criptografadas pelo sistema)."
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h4", { children: "Providers" }),
-      PROVIDERS.filter((p) => p.fields.length).map((p) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ProviderCard, { id: p.id, open: open === p.id, onToggle: () => setOpen(open === p.id ? null : p.id) }, p.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h4", { children: "Em prepara\xE7\xE3o" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "muted small", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h4", { children: "Providers" }),
+      PROVIDERS.filter((p) => p.fields.length).map((p) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ProviderCard, { id: p.id, open: open === p.id, onToggle: () => setOpen(open === p.id ? null : p.id) }, p.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h4", { children: "Em prepara\xE7\xE3o" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "muted small", children: [
         PENDING_CAPABILITIES.map((c) => c.label).join(", "),
         ": a arquitetura de providers aceita essas capacidades, mas ainda n\xE3o h\xE1 provider integrado."
       ] })
@@ -19702,8 +20653,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
   function ProviderCard({ id, open, onToggle }) {
     const info = PROVIDERS.find((p) => p.id === id);
     const cfg = useStore((s) => s.settings.ai.providers[id] || {});
-    const [draft, setDraft] = (0, import_react6.useState)({});
-    const [testing, setTesting] = (0, import_react6.useState)(false);
+    const [draft, setDraft] = (0, import_react9.useState)({});
+    const [testing, setTesting] = (0, import_react9.useState)(false);
     const val = (k) => draft[k] ?? (k === "apiKey" ? "" : cfg[k] ?? "");
     async function save2() {
       await saveSettings({ ai: { providers: { [id]: { ...draft } } } });
@@ -19725,19 +20676,19 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         setTesting(false);
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "provcard", "data-testid": "prov-" + id, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "provhead", onClick: onToggle, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: info.label }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "muted small", children: info.capabilities.join(" \xB7 ") }),
-        cfg.hasKey && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "qstatus done", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "provcard", "data-testid": "prov-" + id, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { className: "provhead", onClick: onToggle, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: info.label }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "muted small", children: info.capabilities.join(" \xB7 ") }),
+        cfg.hasKey && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "qstatus done", children: [
           "chave salva ",
           cfg.keyHint
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: open ? "up" : "down", size: 12 })
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: open ? "up" : "down", size: 12 })
       ] }),
-      open && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "provbody", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "muted small", children: info.note }),
-        info.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Row, { label: f.label, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      open && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "provbody", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "muted small", children: info.note }),
+        info.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: f.label, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
           "input",
           {
             className: "text",
@@ -19748,24 +20699,24 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             "data-testid": `prov-${id}-${f.key}`
           }
         ) }, f.key)),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "btnrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn primary small", onClick: save2, disabled: !Object.keys(draft).length, "data-testid": `prov-${id}-save`, children: "Salvar" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn small", onClick: test, disabled: testing, children: testing ? "Testando\u2026" : "Testar conex\xE3o" }),
-          cfg.hasKey && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "btn small danger", onClick: () => saveSettings({ ai: { providers: { [id]: { clearKey: true } } } }), children: "Remover chave" })
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "btnrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn primary small", onClick: save2, disabled: !Object.keys(draft).length, "data-testid": `prov-${id}-save`, children: "Salvar" }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn small", onClick: test, disabled: testing, children: testing ? "Testando\u2026" : "Testar conex\xE3o" }),
+          cfg.hasKey && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn small danger", onClick: () => saveSettings({ ai: { providers: { [id]: { clearKey: true } } } }), children: "Remover chave" })
         ] })
       ] })
     ] });
   }
 
   // src/ui/Modals.tsx
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime());
   function Shell({ title, children, onClose, wide, testId }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "modal-back", onPointerDown: (e) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "modal-back", onPointerDown: (e) => {
       if (e.target === e.currentTarget && onClose) onClose();
-    }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: `modal ${wide ? "wide" : ""}`, "data-testid": testId, role: "dialog", "aria-label": title, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("header", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h3", { children: title }),
-        onClose && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "mini", onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "close", size: 14 }) })
+    }, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: `modal ${wide ? "wide" : ""}`, "data-testid": testId, role: "dialog", "aria-label": title, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("header", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: title }),
+        onClose && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "mini", onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "close", size: 14 }) })
       ] }),
       children
     ] }) });
@@ -19776,42 +20727,53 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     if (!modal) return null;
     switch (modal.kind) {
       case "export":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ExportDialog, {});
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ExportDialog, {});
       case "queue":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(QueueDialog, {});
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(QueueDialog, {});
       case "settings":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SettingsDialog, { tab: modal.tab });
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SettingsDialog, { tab: modal.tab });
+      case "about":
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Sobre o Rafa Studio AI", onClose: close, testId: "about-dialog", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "Rafa Studio AI" }),
+            " ",
+            APP_VERSION,
+            " \u2014 est\xFAdio local de v\xEDdeo e anima\xE7\xE3o para TikTok, Shorts, Reels e YouTube."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted small", children: "Editor, motor de renderiza\xE7\xE3o e exporta\xE7\xE3o rodam no seu computador (Electron + React + Canvas + FFmpeg). Recursos de IA usam o interpretador local ou os providers que voc\xEA configurar." }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", onClick: close, children: "Fechar" }) })
+        ] });
       case "open":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(OpenDialog, {});
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(OpenDialog, {});
       case "saveAs":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SaveAsDialog, {});
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SaveAsDialog, {});
       case "new":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NewDialog, {});
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NewDialog, {});
       case "recovery":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Recuperar projeto", testId: "recovery-dialog", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { children: [
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Recuperar projeto", testId: "recovery-dialog", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
             "O Rafa Studio foi fechado com altera\xE7\xF5es n\xE3o salvas",
             modal.data.writtenAt ? ` (${new Date(modal.data.writtenAt).toLocaleString()})` : "",
             "."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "muted", children: [
             "Projeto: ",
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: modal.data.json.name })
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: modal.data.json.name })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: async () => {
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: async () => {
               await host.clearRecovery();
               close();
             }, children: "Descartar" }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", onClick: () => restoreRecovery(modal.data), children: "Recuperar" })
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", onClick: () => restoreRecovery(modal.data), children: "Recuperar" })
           ] })
         ] });
       case "confirm":
-        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: modal.title, onClose: close, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { children: modal.message }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn danger", onClick: () => {
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: modal.title, onClose: close, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: modal.message }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn danger", onClick: () => {
               close();
               modal.onConfirm();
             }, children: modal.confirmLabel })
@@ -19820,21 +20782,22 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     }
   }
   function NewDialog() {
-    const [preset, setPreset] = (0, import_react7.useState)("tiktok");
-    const [fps, setFps] = (0, import_react7.useState)(30);
-    const [name, setName] = (0, import_react7.useState)("Meu v\xEDdeo");
+    const defaults = useStore((s) => s.settings?.project) || {};
+    const [preset, setPreset] = (0, import_react10.useState)(defaults.defaultPreset || "tiktok");
+    const [fps, setFps] = (0, import_react10.useState)(defaults.defaultFps || 30);
+    const [name, setName] = (0, import_react10.useState)("Meu v\xEDdeo");
     const dirty = useStore((s) => s.dirty);
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Novo projeto", onClose: close, testId: "new-dialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "form", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Novo projeto", onClose: close, testId: "new-dialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "form", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
           "Nome",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { className: "text", value: name, onChange: (e) => setName(e.target.value), "data-testid": "new-name" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { className: "text", value: name, onChange: (e) => setName(e.target.value), "data-testid": "new-name" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("label", { children: "Formato" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "presetgrid", children: FORMAT_PRESETS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: `presetcard ${preset === f.id ? "on" : ""}`, onClick: () => setPreset(f.id), "data-testid": "preset-" + f.id, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "ratio", style: { aspectRatio: `${f.width}/${f.height}` } }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: f.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("em", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("label", { children: "Formato" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "presetgrid", children: FORMAT_PRESETS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: `presetcard ${preset === f.id ? "on" : ""}`, onClick: () => setPreset(f.id), "data-testid": "preset-" + f.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "ratio", style: { aspectRatio: `${f.width}/${f.height}` } }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: f.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("em", { children: [
             f.width,
             "\xD7",
             f.height,
@@ -19842,104 +20805,115 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             f.ratio
           ] })
         ] }, f.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
           "FPS",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: setFps })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: setFps })
         ] }),
-        dirty && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "warn", children: "O projeto atual tem altera\xE7\xF5es n\xE3o salvas." })
+        dirty && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "warn", children: "O projeto atual tem altera\xE7\xF5es n\xE3o salvas." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", "data-testid": "create-project", onClick: () => newProject(preset, fps, name || "Projeto sem t\xEDtulo"), children: "Criar projeto" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", "data-testid": "create-project", onClick: () => newProject(preset, fps, name || "Projeto sem t\xEDtulo"), children: "Criar projeto" })
       ] })
     ] });
   }
   function OpenDialog() {
-    const [items2, setItems] = (0, import_react7.useState)(null);
-    const [manual, setManual] = (0, import_react7.useState)("");
-    (0, import_react7.useEffect)(() => {
+    const [items2, setItems] = (0, import_react10.useState)(null);
+    const [manual, setManual] = (0, import_react10.useState)("");
+    (0, import_react10.useEffect)(() => {
       host.listProjects().then(setItems).catch((e) => toast(e.message, "error"));
     }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Abrir projeto", onClose: close, testId: "open-dialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "openlist", children: [
-        items2 === null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted", children: "Carregando\u2026" }),
-        items2?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted", children: "Nenhum projeto salvo ainda na pasta de projetos." }),
-        items2?.map((it) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "openitem", onClick: () => openPath(it.path), "data-testid": "open-item", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "scenes", size: 16 }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: it.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "muted small", children: new Date(it.mtime).toLocaleString() })
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Abrir projeto", onClose: close, testId: "open-dialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "openlist", children: [
+        items2 === null && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted", children: "Carregando\u2026" }),
+        items2?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted", children: "Nenhum projeto salvo ainda na pasta de projetos." }),
+        items2?.map((it) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "openitem", onClick: () => openPath(it.path), "data-testid": "open-item", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "scenes", size: 16 }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: it.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "muted small", children: new Date(it.mtime).toLocaleString() })
         ] }, it.path))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "form", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "form", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
         "Ou informe o caminho de um arquivo .rafa",
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { className: "text", value: manual, placeholder: "/caminho/Projeto.rafa", onChange: (e) => setManual(e.target.value), onKeyDown: (e) => e.key === "Enter" && manual && openPath(manual) })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { className: "text", value: manual, placeholder: "/caminho/Projeto.rafa", onChange: (e) => setManual(e.target.value), onKeyDown: (e) => e.key === "Enter" && manual && openPath(manual) })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", disabled: !manual, onClick: () => openPath(manual), children: "Abrir" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", disabled: !manual, onClick: () => openPath(manual), children: "Abrir" })
       ] })
     ] });
   }
   function SaveAsDialog() {
     const project = useStore((s) => s.project);
-    const [name, setName] = (0, import_react7.useState)(project.name);
-    const [dir, setDir] = (0, import_react7.useState)("");
-    (0, import_react7.useEffect)(() => {
+    const [name, setName] = (0, import_react10.useState)(project.name);
+    const [dir, setDir] = (0, import_react10.useState)("");
+    (0, import_react10.useEffect)(() => {
       host.defaultPaths().then((p) => setDir(p.projects));
     }, []);
     const clean = name.replace(/[\\/:*?"<>|]+/g, "").trim();
     const doSave = () => clean && dir && saveTo(`${dir}/${clean}.rafa`);
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Salvar projeto como", onClose: close, testId: "saveas-dialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "form", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Salvar projeto como", onClose: close, testId: "saveas-dialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "form", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
           "Nome do arquivo",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { className: "text", autoFocus: true, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => e.key === "Enter" && doSave(), "data-testid": "saveas-name" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { className: "text", autoFocus: true, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => e.key === "Enter" && doSave(), "data-testid": "saveas-name" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "muted small", children: [
           "Ser\xE1 salvo em: ",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("code", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("code", { children: [
             dir,
             "/",
             clean || "\u2026",
             ".rafa"
           ] }),
           " (assets em ",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("code", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("code", { children: [
             clean,
             "_assets"
           ] }),
           ")"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", disabled: !clean, onClick: doSave, "data-testid": "saveas-confirm", children: "Salvar" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", disabled: !clean, onClick: doSave, "data-testid": "saveas-confirm", children: "Salvar" })
       ] })
     ] });
   }
   function ExportDialog() {
     const project = useStore((s) => s.project);
     const assetsDir = useStore((s) => s.assetsDir);
-    const [quality, setQuality] = (0, import_react7.useState)("alta");
-    const [resolution, setResolution] = (0, import_react7.useState)(1);
-    const [name, setName] = (0, import_react7.useState)(project.name);
-    const [outPath, setOutPath] = (0, import_react7.useState)();
-    const [jobId, setJobId] = (0, import_react7.useState)(null);
-    const [ffmpeg, setFfmpeg] = (0, import_react7.useState)(null);
+    const exportDefaults = useStore((s) => s.settings?.export) || {};
+    const [quality, setQuality] = (0, import_react10.useState)(exportDefaults.quality || "alta");
+    const [formatId, setFormatId] = (0, import_react10.useState)("");
+    const fmt = exportFormats.find((f) => f.id === formatId) || exportFormats[0];
+    const [resolution, setResolution] = (0, import_react10.useState)(1);
+    const [name, setName] = (0, import_react10.useState)(project.name);
+    const [outPath, setOutPath] = (0, import_react10.useState)();
+    const [jobId, setJobId] = (0, import_react10.useState)(null);
+    const [ffmpeg, setFfmpeg] = (0, import_react10.useState)(null);
     const { jobs: jobs2 } = useQueue();
     const job = jobs2.find((j) => j.id === jobId);
     const st = project.settings;
     const preset = FORMAT_PRESETS.find((f) => f.id === st.presetId);
-    (0, import_react7.useEffect)(() => {
+    (0, import_react10.useEffect)(() => {
       host.systemInfo().then((i) => setFfmpeg(i.ffmpeg)).catch(() => setFfmpeg(null));
     }, []);
     const phase = !job ? "setup" : job.status === "queued" || job.status === "running" ? "running" : job.status === "done" ? "done" : job.status === "error" ? "error" : "setup";
     const prog = job?.progress;
     const result = job?.result;
+    const revealed = (0, import_react10.useRef)(false);
+    (0, import_react10.useEffect)(() => {
+      if (result && exportDefaults.openFolderWhenDone && !revealed.current) {
+        revealed.current = true;
+        host.revealFile(result.outPath).catch(() => {
+        });
+      }
+    }, [result, exportDefaults.openFolderWhenDone]);
     const big = st.width * st.height * resolution * resolution > 3840 * 2160 * 0.99;
     function start(background2) {
       stop();
-      const j = enqueue(project, assetsDir, { name: name || "video", outPath, quality, resolution });
+      const j = enqueue(project, assetsDir, { name: name || "video", outPath, quality, resolution, presetId: formatId || void 0 });
       if (background2) {
         toast("Adicionado \xE0 fila de exporta\xE7\xE3o.");
         close();
@@ -19947,46 +20921,51 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       }
       setJobId(j.id);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Exportar v\xEDdeo", onClose: phase === "running" ? void 0 : close, wide: true, testId: "export-dialog", children: [
-      phase === "setup" && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "form", children: [
-          ffmpeg && !ffmpeg.found && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "errbox", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Exportar v\xEDdeo", onClose: phase === "running" ? void 0 : close, wide: true, testId: "export-dialog", children: [
+      phase === "setup" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "form", children: [
+          ffmpeg && !ffmpeg.found && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "errbox", children: [
             "FFmpeg n\xE3o encontrado \u2014 a exporta\xE7\xE3o n\xE3o vai funcionar. ",
             ffmpeg.help
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("label", { children: "Formato do projeto" }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "presetgrid six", children: FORMAT_PRESETS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: `presetcard ${st.presetId === f.id ? "on" : ""}`, onClick: () => setProjectSettings(f.id), "data-testid": "export-preset-" + f.id, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "ratio", style: { aspectRatio: `${f.width}/${f.height}` } }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: f.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("em", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("label", { children: "Formato do projeto" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "presetgrid six", children: FORMAT_PRESETS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: `presetcard ${st.presetId === f.id ? "on" : ""}`, onClick: () => setProjectSettings(f.id), "data-testid": "export-preset-" + f.id, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "ratio", style: { aspectRatio: `${f.width}/${f.height}` } }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: f.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("em", { children: [
               f.width,
               "\xD7",
               f.height
             ] })
           ] }, f.id)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "formrow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "formrow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
               "Nome do arquivo",
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("input", { className: "text", value: name, onChange: (e) => setName(e.target.value), "data-testid": "export-name" })
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { className: "text", value: name, onChange: (e) => setName(e.target.value), "data-testid": "export-name" })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
               "FPS",
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: st.fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: (v) => setProjectSettings(st.presetId, v) })
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: st.fps, options: FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` })), onChange: (v) => setProjectSettings(st.presetId, v) })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "formrow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "formrow", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
+            "Formato",
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: formatId, options: exportFormats.map((f) => ({ value: f.id, label: f.label })), onChange: setFormatId, testId: "export-format" })
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "formrow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
               "Qualidade",
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: quality, options: [{ value: "alta", label: "Alta (CRF 18)" }, { value: "media", label: "M\xE9dia (CRF 21)" }, { value: "rapida", label: "R\xE1pida (CRF 24)" }], onChange: setQuality })
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: quality, options: [{ value: "alta", label: "Alta (CRF 18)" }, { value: "media", label: "M\xE9dia (CRF 21)" }, { value: "rapida", label: "R\xE1pida (CRF 24)" }], onChange: setQuality })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
               "Resolu\xE7\xE3o",
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Select, { value: resolution, options: [{ value: 1, label: `${st.width}\xD7${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}\xD7${st.height / 2} (rascunho)` }], onChange: setResolution, testId: "export-resolution" })
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: resolution, options: [{ value: 1, label: `${st.width}\xD7${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}\xD7${st.height / 2} (rascunho)` }], onChange: setResolution, testId: "export-resolution" })
             ] })
           ] }),
-          big && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted small", children: "4K usa bastante mem\xF3ria e leva mais tempo; o editor continua utiliz\xE1vel enquanto exporta." }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
-            "MP4 \xB7 H.264 \xB7 yuv420p \xB7 AAC 48 kHz \xB7 faststart \u2014 compat\xEDvel com ",
+          big && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted small", children: "4K usa bastante mem\xF3ria e leva mais tempo; o editor continua utiliz\xE1vel enquanto exporta." }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "muted small", children: [
+            fmt.ext === "mp4" ? "MP4 \xB7 H.264 \xB7 yuv420p \xB7 AAC 48 kHz \xB7 faststart" : `${fmt.label} (formato de plugin)`,
+            " \u2014 ",
             preset?.label || "redes sociais",
             ". Dura\xE7\xE3o: ",
             totalDuration(project).toFixed(2),
@@ -19994,58 +20973,58 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             totalFrames(project),
             " quadros."
           ] }),
-          host.nativeDialogs ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "formrow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "btn small", onClick: async () => {
+          host.nativeDialogs ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "formrow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn small", onClick: async () => {
               const p = await host.pickExportPath(name);
               if (p) setOutPath(p);
             }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "folder", size: 13 }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "folder", size: 13 }),
               " Escolher local\u2026"
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { className: "small", children: outPath || "Pasta padr\xE3o: RafaStudio/Exportacoes" })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { className: "small", children: outPath || "Pasta padr\xE3o: RafaStudio/Exportacoes" })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "muted small", children: [
             "Destino: pasta ",
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { children: "RafaStudio/Exportacoes" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: "RafaStudio/Exportacoes" }),
             " na sua pasta pessoal."
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "btn", onClick: () => start(true), "data-testid": "export-enqueue", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "queue", size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Cancelar" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn", onClick: () => start(true), "data-testid": "export-enqueue", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "queue", size: 14 }),
             " Adicionar \xE0 fila"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "btn primary", onClick: () => start(false), "data-testid": "export-start", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "export", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn primary", onClick: () => start(false), "data-testid": "export-start", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "export", size: 14 }),
             " Exportar MP4"
           ] })
         ] })
       ] }),
-      phase === "running" && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "exporting", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "bigpct", "data-testid": "export-percent", children: [
+      phase === "running" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "exporting", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "bigpct", "data-testid": "export-percent", children: [
           prog?.percent ?? 0,
           "%"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: { width: (prog?.percent ?? 0) + "%" } }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "muted small", children: job?.status === "queued" ? "Aguardando na fila\u2026" : prog ? `${prog.stage || ""} \xB7 quadro ${prog.frame} de ${prog.total} \xB7 ${prog.elapsed.toFixed(1)}s decorridos \xB7 ~${Math.ceil(prog.eta)}s restantes` : "Preparando\u2026" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "milestones", children: [0, 25, 50, 75, 100].map((m) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: (prog?.percent ?? 0) >= m ? "on" : "", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { width: (prog?.percent ?? 0) + "%" } }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "muted small", children: job?.status === "queued" ? "Aguardando na fila\u2026" : prog ? `${prog.stage || ""} \xB7 quadro ${prog.frame} de ${prog.total} \xB7 ${prog.elapsed.toFixed(1)}s decorridos \xB7 ~${Math.ceil(prog.eta)}s restantes` : "Preparando\u2026" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "milestones", children: [0, 25, 50, 75, 100].map((m) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: (prog?.percent ?? 0) >= m ? "on" : "", children: [
           m,
           "%"
         ] }, m)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: () => job && cancelJob(job.id), children: "Cancelar exporta\xE7\xE3o" }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Continuar editando" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: () => job && cancelJob(job.id), children: "Cancelar exporta\xE7\xE3o" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Continuar editando" })
         ] })
       ] }),
-      phase === "done" && result && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "exportdone", "data-testid": "export-done", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "ok", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "check", size: 18 }),
+      phase === "done" && result && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "exportdone", "data-testid": "export-done", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ok", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "check", size: 18 }),
           " Exporta\xE7\xE3o conclu\xEDda"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("video", { className: "resultvideo", src: host.assetUrl(result.outPath.replace(/[\\/][^\\/]+$/, ""), result.outPath.split(/[\\/]/).pop()), controls: true }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { children: "Arquivo salvo em:" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { className: "outpath", "data-testid": "export-path", children: result.outPath }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("video", { className: "resultvideo", src: host.assetUrl(result.outPath.replace(/[\\/][^\\/]+$/, ""), result.outPath.split(/[\\/]/).pop()), controls: true }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: "Arquivo salvo em:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { className: "outpath", "data-testid": "export-path", children: result.outPath }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "muted small", children: [
           result.width,
           "\xD7",
           result.height,
@@ -20061,43 +21040,43 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           result.seconds.toFixed(1),
           "s"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "btn", onClick: async () => {
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn", onClick: async () => {
             const ok = await host.revealFile(result.outPath);
             if (!ok) toast("Abra manualmente: " + result.outPath);
           }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "reveal", size: 13 }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "reveal", size: 13 }),
             " Mostrar na pasta"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", onClick: close, children: "Fechar" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", onClick: close, children: "Fechar" })
         ] })
       ] }),
-      phase === "error" && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "warn", children: "Falha na exporta\xE7\xE3o:" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("pre", { className: "errbox", children: job?.error }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: close, children: "Fechar" }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", onClick: () => setJobId(null), children: "Tentar de novo" })
+      phase === "error" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "warn", children: "Falha na exporta\xE7\xE3o:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("pre", { className: "errbox", children: job?.error }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: close, children: "Fechar" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", onClick: () => setJobId(null), children: "Tentar de novo" })
         ] })
       ] })
     ] });
   }
   function QueueDialog() {
     const { jobs: jobs2, history: history2 } = useQueue();
-    (0, import_react7.useEffect)(() => {
+    (0, import_react10.useEffect)(() => {
       loadHistory();
     }, []);
     const statusLabel = { queued: "Na fila", running: "Exportando", done: "Conclu\xEDdo", error: "Erro", cancelled: "Cancelado" };
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Shell, { title: "Fila de exporta\xE7\xE3o", onClose: close, wide: true, testId: "queue-dialog", children: [
-      !jobs2.length && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted", children: "Nenhuma exporta\xE7\xE3o nesta sess\xE3o." }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "queuelist", children: jobs2.map((j) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: `qitem ${j.status}`, "data-testid": "queue-item", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "qhead", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: j.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: `qstatus ${j.status}`, children: statusLabel[j.status] })
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Shell, { title: "Fila de exporta\xE7\xE3o", onClose: close, wide: true, testId: "queue-dialog", children: [
+      !jobs2.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted", children: "Nenhuma exporta\xE7\xE3o nesta sess\xE3o." }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "queuelist", children: jobs2.map((j) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: `qitem ${j.status}`, "data-testid": "queue-item", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "qhead", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: j.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: `qstatus ${j.status}`, children: statusLabel[j.status] })
         ] }),
-        j.status === "running" && j.progress && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: { width: j.progress.percent + "%" } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "muted small", children: [
+        j.status === "running" && j.progress && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { width: j.progress.percent + "%" } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "muted small", children: [
             j.progress.percent,
             "% \xB7 quadro ",
             j.progress.frame,
@@ -20108,23 +21087,23 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             "s restantes"
           ] })
         ] }),
-        j.status === "error" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "warn", children: j.error }),
-        j.result && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("code", { className: "small", children: j.result.outPath }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "btnrow", children: [
-          (j.status === "queued" || j.status === "running") && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn small", onClick: () => cancelJob(j.id), "data-testid": "queue-cancel", children: "Cancelar" }),
-          j.result && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "btn small", onClick: () => host.revealFile(j.result.outPath), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "reveal", size: 12 }),
+        j.status === "error" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "warn", children: j.error }),
+        j.result && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { className: "small", children: j.result.outPath }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "btnrow", children: [
+          (j.status === "queued" || j.status === "running") && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn small", onClick: () => cancelJob(j.id), "data-testid": "queue-cancel", children: "Cancelar" }),
+          j.result && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn small", onClick: () => host.revealFile(j.result.outPath), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "reveal", size: 12 }),
             " Abrir pasta"
           ] })
         ] })
       ] }, j.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h5", { className: "subhead", children: "Hist\xF3rico" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "queuelist history", "data-testid": "export-history", children: [
-        !history2.length && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "muted small", children: "Vazio." }),
-        history2.slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "hitem", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: `qstatus ${h.status}`, children: statusLabel[h.status] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { children: h.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "muted small", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", children: "Hist\xF3rico" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "queuelist history", "data-testid": "export-history", children: [
+        !history2.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted small", children: "Vazio." }),
+        history2.slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "hitem", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: `qstatus ${h.status}`, children: statusLabel[h.status] }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: h.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "muted small", children: [
             h.width,
             "\xD7",
             h.height,
@@ -20135,25 +21114,25 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             " \xB7 ",
             new Date(h.finishedAt).toLocaleString()
           ] }),
-          h.outPath && h.status === "done" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "mini", "data-tip": "Mostrar na pasta", onClick: () => host.revealFile(h.outPath).catch(() => toast("Arquivo n\xE3o encontrado.")), children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "reveal", size: 12 }) })
+          h.outPath && h.status === "done" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "mini", "data-tip": "Mostrar na pasta", onClick: () => host.revealFile(h.outPath).catch(() => toast("Arquivo n\xE3o encontrado.")), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "reveal", size: 12 }) })
         ] }, h.id + h.finishedAt))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("footer", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("footer", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: () => {
           clearFinished();
         }, children: "Limpar conclu\xEDdos" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn", onClick: async () => {
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn", onClick: async () => {
           await host.clearExportHistory();
           loadHistory();
         }, children: "Limpar hist\xF3rico" }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { className: "btn primary", onClick: close, children: "Fechar" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary", onClick: close, children: "Fechar" })
       ] })
     ] });
   }
 
   // src/ui/Preview.tsx
-  var import_react8 = __toESM(require_react());
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime());
+  var import_react11 = __toESM(require_react());
+  var import_jsx_runtime11 = __toESM(require_jsx_runtime());
   var QUALITY_SCALE = { high: 1, medium: 0.6, low: 0.35 };
   function corners(it) {
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => applyMatrix(it.m, x * it.w / 2, y * it.h / 2));
@@ -20182,19 +21161,19 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const cameraSel = useStore((s) => s.selection.cameraSceneId);
     const quality = useStore((s) => s.previewQuality);
     const refOverlay = useStore((s) => s.refOverlay);
-    const wrapRef = (0, import_react8.useRef)(null);
-    const canvasRef = (0, import_react8.useRef)(null);
-    const overlayRef = (0, import_react8.useRef)(null);
-    const [box, setBox] = (0, import_react8.useState)({ w: 300, h: 500 });
-    const [tick, setTick] = (0, import_react8.useState)(0);
-    const [guides, setGuides] = (0, import_react8.useState)(true);
-    const [snapGuides, setSnapGuides] = (0, import_react8.useState)([]);
-    const snapRef = (0, import_react8.useRef)([]);
+    const wrapRef = (0, import_react11.useRef)(null);
+    const canvasRef = (0, import_react11.useRef)(null);
+    const overlayRef = (0, import_react11.useRef)(null);
+    const [box, setBox] = (0, import_react11.useState)({ w: 300, h: 500 });
+    const [tick, setTick] = (0, import_react11.useState)(0);
+    const [guides, setGuides] = (0, import_react11.useState)(true);
+    const [snapGuides, setSnapGuides] = (0, import_react11.useState)([]);
+    const snapRef = (0, import_react11.useRef)([]);
     snapRef.current = snapGuides;
-    const [renderMs, setRenderMs] = (0, import_react8.useState)(0);
+    const [renderMs, setRenderMs] = (0, import_react11.useState)(0);
     const { width: W, height: H, fps } = project.settings;
-    (0, import_react8.useEffect)(() => onAssetLoaded(() => setTick((t) => t + 1)), []);
-    (0, import_react8.useLayoutEffect)(() => {
+    (0, import_react11.useEffect)(() => onAssetLoaded(() => setTick((t) => t + 1)), []);
+    (0, import_react11.useLayoutEffect)(() => {
       const el = wrapRef.current;
       const ro = new ResizeObserver(() => {
         const r = el.getBoundingClientRect();
@@ -20204,11 +21183,12 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       ro.observe(el);
       return () => ro.disconnect();
     }, [W, H]);
-    (0, import_react8.useEffect)(() => {
+    (0, import_react11.useEffect)(() => {
       const cv = canvasRef.current;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      let q = quality === "auto" ? playing2 ? 0.75 : 1 : QUALITY_SCALE[quality];
-      q = Math.min(q, 1);
+      const pf = perf();
+      const dpr = Math.min(pf.dprCap, window.devicePixelRatio || 1);
+      let q = quality === "auto" ? playing2 ? pf.playingScale : 1 : QUALITY_SCALE[quality];
+      q = Math.min(q, pf.previewCap);
       const pw = Math.max(16, Math.round(box.w * dpr * q)), ph = Math.max(16, Math.round(box.h * dpr * q));
       if (cv.width !== pw || cv.height !== ph) {
         cv.width = pw;
@@ -20222,7 +21202,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         getImage: makeGetter(project.assets, assetsDir),
         getVideoFrame: getVideoFrameGetter(project.assets, assetsDir, playing2),
         placeholders: true,
-        lowQuality: quality === "low"
+        lowQuality: quality === "low" || playing2 && pf.lowQualityPlaying
       });
       setDrawn(items2);
       setRenderMs(performance.now() - t0);
@@ -20436,27 +21416,49 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     }
     const total = totalDuration(project);
     const frame = Math.min(totalFrames(project), Math.round(time * fps));
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "preview", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `stage ${cameraSel ? "campan" : ""}`, ref: wrapRef, onPointerDown, "data-testid": "stage", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("canvas", { ref: canvasRef, "data-testid": "preview-canvas", style: { width: box.w, height: box.h } }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("canvas", { ref: overlayRef, className: "overlay" }),
-        cameraSel && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "stagebadge", children: "C\xE2mera selecionada \xB7 arraste para mover a c\xE2mera" })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "transport", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "tgroup", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: "toStart", tip: "In\xEDcio (Home)", onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "preview", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+        "div",
+        {
+          className: `stage ${cameraSel ? "campan" : ""}`,
+          ref: wrapRef,
+          onPointerDown,
+          "data-testid": "stage",
+          onDragOver: (e) => {
+            if (e.dataTransfer.types.includes("application/x-rafa-asset")) {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "copy";
+            }
+          },
+          onDrop: (e) => {
+            const id = e.dataTransfer.getData("application/x-rafa-asset");
+            if (!id) return;
+            e.preventDefault();
+            e.stopPropagation();
+            dropAsset(id);
+          },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("canvas", { ref: canvasRef, "data-testid": "preview-canvas", style: { width: box.w, height: box.h } }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("canvas", { ref: overlayRef, className: "overlay" }),
+            cameraSel && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "stagebadge", children: "C\xE2mera selecionada \xB7 arraste para mover a c\xE2mera" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "transport", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "tgroup", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: "toStart", tip: "In\xEDcio (Home)", onClick: () => {
             stop();
             seek(0);
           }, testId: "btn-start" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: "left", tip: "Quadro anterior (\u2190)", onClick: () => stepFrames(-1) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: playing2 ? "pause" : "play", tip: "Play/Pause (Espa\xE7o)", onClick: togglePlay, className: "playbtn", size: 18, testId: "btn-play" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: "right", tip: "Pr\xF3ximo quadro (\u2192)", onClick: () => stepFrames(1) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: "toEnd", tip: "Final (End)", onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: "left", tip: "Quadro anterior (\u2190)", onClick: () => stepFrames(-1) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: playing2 ? "pause" : "play", tip: "Play/Pause (Espa\xE7o)", onClick: togglePlay, className: "playbtn", size: 18, testId: "btn-play" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: "right", tip: "Pr\xF3ximo quadro (\u2192)", onClick: () => stepFrames(1) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: "toEnd", tip: "Final (End)", onClick: () => {
             stop();
             seek(total);
           }, testId: "btn-end" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
           "input",
           {
             className: "scrubber",
@@ -20472,53 +21474,53 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             }
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "timecode", "data-testid": "timecode", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: formatTime(time, fps) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "timecode", "data-testid": "timecode", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("b", { children: formatTime(time, fps) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
             " / ",
             formatTime(total, fps)
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("em", { "data-testid": "frame-counter", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("em", { "data-testid": "frame-counter", children: [
             "Quadro ",
             frame,
             " / ",
             totalFrames(project)
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "rendertime", "data-tip": "Tempo para desenhar o quadro atual", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "rendertime", "data-tip": "Tempo para desenhar o quadro atual", children: [
           renderMs.toFixed(0),
           " ms"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Select, { value: quality, options: [{ value: "auto", label: "Pr\xE9via: auto" }, { value: "high", label: "Pr\xE9via: alta" }, { value: "medium", label: "Pr\xE9via: m\xE9dia" }, { value: "low", label: "Pr\xE9via: baixa" }], onChange: (v) => setState({ previewQuality: v }) }),
-        refOverlay && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "refctl", "data-testid": "ref-overlay-ctl", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Select, { value: quality, options: [{ value: "auto", label: "Pr\xE9via: auto" }, { value: "high", label: "Pr\xE9via: alta" }, { value: "medium", label: "Pr\xE9via: m\xE9dia" }, { value: "low", label: "Pr\xE9via: baixa" }], onChange: (v) => setState({ previewQuality: v }) }),
+        refOverlay && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "refctl", "data-testid": "ref-overlay-ctl", children: [
           "Ref.",
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { type: "range", min: 5, max: 90, value: refOverlay.opacity, onChange: (e) => setState({ refOverlay: { ...refOverlay, opacity: Number(e.target.value) } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "mini", onClick: () => setState({ refOverlay: null }), "data-tip": "Ocultar refer\xEAncia", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "close", size: 11 }) })
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "range", min: 5, max: 90, value: refOverlay.opacity, onChange: (e) => setState({ refOverlay: { ...refOverlay, opacity: Number(e.target.value) } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "mini", onClick: () => setState({ refOverlay: null }), "data-tip": "Ocultar refer\xEAncia", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "close", size: 11 }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IconButton, { icon: "layers", tip: "Guias de \xE1rea segura", active: guides, onClick: () => setGuides(!guides) })
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IconButton, { icon: "layers", tip: "Guias de \xE1rea segura", active: guides, onClick: () => setGuides(!guides) })
       ] })
     ] });
   }
 
   // src/ui/Sidebar.tsx
-  var import_react12 = __toESM(require_react());
+  var import_react14 = __toESM(require_react());
 
   // src/ui/MediaPanels.tsx
-  var import_react9 = __toESM(require_react());
-  var import_jsx_runtime10 = __toESM(require_jsx_runtime());
+  var import_react12 = __toESM(require_react());
+  var import_jsx_runtime12 = __toESM(require_jsx_runtime());
   function AudioPanel() {
     const project = useStore((s) => s.project);
-    const [text, setText] = (0, import_react9.useState)("Hoje vamos descobrir 5 fatos assustadores sobre o oceano.");
-    const [voices, setVoices] = (0, import_react9.useState)(null);
-    const [voice, setVoice] = (0, import_react9.useState)("");
-    const [rate, setRate] = (0, import_react9.useState)(100);
-    const [pitch, setPitch] = (0, import_react9.useState)(0);
-    const [volume, setVolume] = (0, import_react9.useState)(100);
-    const [captions, setCaptions] = (0, import_react9.useState)(true);
-    const [busy, setBusy] = (0, import_react9.useState)(false);
-    const [rec, setRec] = (0, import_react9.useState)(false);
-    const [role, setRole] = (0, import_react9.useState)("music");
-    (0, import_react9.useEffect)(() => {
+    const [text, setText] = (0, import_react12.useState)("Hoje vamos descobrir 5 fatos assustadores sobre o oceano.");
+    const [voices, setVoices] = (0, import_react12.useState)(null);
+    const [voice, setVoice] = (0, import_react12.useState)("");
+    const [rate, setRate] = (0, import_react12.useState)(100);
+    const [pitch, setPitch] = (0, import_react12.useState)(0);
+    const [volume, setVolume] = (0, import_react12.useState)(100);
+    const [captions, setCaptions] = (0, import_react12.useState)(true);
+    const [busy, setBusy] = (0, import_react12.useState)(false);
+    const [rec, setRec] = (0, import_react12.useState)(false);
+    const [role, setRole] = (0, import_react12.useState)("music");
+    (0, import_react12.useEffect)(() => {
       host.ttsVoices().then((v) => {
         setVoices(v);
         const pt = v.voices.find((x) => /pt/i.test(x.lang));
@@ -20526,22 +21528,22 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       }).catch(() => setVoices({ engine: null, voices: [], help: "Servi\xE7o de voz indispon\xEDvel." }));
     }, []);
     const audios = project.assets.filter((a) => a.kind === "audio");
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\xC1udio e voz" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", style: { marginTop: 0 }, children: "Narra\xE7\xE3o (texto para voz)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("textarea", { className: "textarea", rows: 3, value: text, onChange: (e) => setText(e.target.value), "data-testid": "tts-text" }),
-        voices && !voices.engine && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "warn", children: voices.help }),
-        voices?.engine && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: voice, options: voices.voices.map((v) => ({ value: v.id, label: `${v.name}${v.lang ? " \xB7 " + v.lang : ""}` })), onChange: setVoice, testId: "tts-voice" }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Velocidade", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NumberField, { value: rate, min: 50, max: 200, unit: "%", onChange: (v) => setRate(v) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Tom", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NumberField, { value: pitch, min: -50, max: 50, unit: "%", onChange: (v) => setPitch(v) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Volume", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NumberField, { value: volume, min: 0, max: 100, unit: "%", onChange: (v) => setVolume(v) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { className: "check", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "checkbox", checked: captions, onChange: (e) => setCaptions(e.target.checked) }),
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "\xC1udio e voz" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", style: { marginTop: 0 }, children: "Narra\xE7\xE3o (texto para voz)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("textarea", { className: "textarea", rows: 3, value: text, onChange: (e) => setText(e.target.value), "data-testid": "tts-text" }),
+        voices && !voices.engine && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "warn", children: voices.help }),
+        voices?.engine && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: voice, options: voices.voices.map((v) => ({ value: v.id, label: `${v.name}${v.lang ? " \xB7 " + v.lang : ""}` })), onChange: setVoice, testId: "tts-voice" }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Velocidade", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: rate, min: 50, max: 200, unit: "%", onChange: (v) => setRate(v) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Tom", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: pitch, min: -50, max: 50, unit: "%", onChange: (v) => setPitch(v) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Volume", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: volume, min: 0, max: 100, unit: "%", onChange: (v) => setVolume(v) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "check", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { type: "checkbox", checked: captions, onChange: (e) => setCaptions(e.target.checked) }),
             " criar legendas sincronizadas"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "btnrow", style: { marginTop: 8 }, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "btnrow", style: { marginTop: 8 }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
             "button",
             {
               className: "btn primary small",
@@ -20553,20 +21555,20 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                 setBusy(false);
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "audio", size: 13 }),
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "audio", size: 13 }),
                 " ",
                 busy ? "Gerando\u2026" : "Gerar narra\xE7\xE3o"
               ]
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "hint", children: [
             "Mecanismo: ",
             voices.engine === "windows" ? "vozes do Windows" : voices.engine === "mac" ? "vozes do macOS" : voices.engine,
             ". Roda offline. Outros mecanismos (Piper, APIs) entram como providers."
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", children: "Gravar voz" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: `btn small ${rec ? "danger" : ""}`, "data-testid": "rec-toggle", onClick: async () => {
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Gravar voz" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: `btn small ${rec ? "danger" : ""}`, "data-testid": "rec-toggle", onClick: async () => {
           if (!rec) {
             if (await startRecording()) setRec(true);
           } else {
@@ -20575,17 +21577,17 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             if (id) toast("Grava\xE7\xE3o adicionada na faixa de voz", "success");
           }
         }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "mic", size: 13 }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "mic", size: 13 }),
           " ",
           rec ? "Parar e adicionar" : "Gravar do microfone"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", children: "Sons do projeto" }),
-        !audios.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "muted small", children: "Importe MP3, WAV, OGG, AAC ou M4A na aba Assets (ou arraste para a janela)." }),
-        audios.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Adicionar em", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: role, options: Object.keys(AUDIO_ROLE_LABEL).map((r) => ({ value: r, label: AUDIO_ROLE_LABEL[r] })), onChange: setRole }) }),
-        audios.map((a) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "openitem", style: { width: "100%", marginBottom: 4 }, onClick: () => addMediaToTimeline(a.id, role), "data-testid": "audio-item", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "audio", size: 14 }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: a.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Sons do projeto" }),
+        !audios.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "muted small", children: "Importe MP3, WAV, OGG, AAC ou M4A na aba Assets (ou arraste para a janela)." }),
+        audios.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Adicionar em", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: role, options: Object.keys(AUDIO_ROLE_LABEL).map((r) => ({ value: r, label: AUDIO_ROLE_LABEL[r] })), onChange: setRole }) }),
+        audios.map((a) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "openitem", style: { width: "100%", marginBottom: 4 }, onClick: () => addMediaToTimeline(a.id, role), "data-testid": "audio-item", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "audio", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: a.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "muted small", children: [
             a.duration?.toFixed(1),
             "s"
           ] })
@@ -20595,11 +21597,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
   }
   function CaptionsPanel() {
     const project = useStore((s) => s.project);
-    const [text, setText] = (0, import_react9.useState)("");
-    const [mode, setMode] = (0, import_react9.useState)("all");
-    const [perCaption, setPerCaption] = (0, import_react9.useState)(3);
-    const [style, setStyle] = (0, import_react9.useState)("shorts");
-    const [busy, setBusy] = (0, import_react9.useState)(false);
+    const [text, setText] = (0, import_react12.useState)("");
+    const [mode, setMode] = (0, import_react12.useState)("all");
+    const [perCaption, setPerCaption] = (0, import_react12.useState)(3);
+    const [style, setStyle] = (0, import_react12.useState)("shorts");
+    const [busy, setBusy] = (0, import_react12.useState)(false);
     const starts = sceneStarts(project);
     const audioClips = project.scenes.flatMap((s) => s.clips.filter((c) => c.type === "audio" || c.type === "video"));
     const captionIds = project.scenes.flatMap((s) => s.clips.filter((c) => c.type === "subtitle").map((c) => c.id));
@@ -20619,32 +21621,32 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       await generateCaptions(o);
       setBusy(false);
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "Legendas" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn small", onClick: () => addCaption(), "data-testid": "caption-add", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "plus", size: 12 }),
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Legendas" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn small", onClick: () => addCaption(), "data-testid": "caption-add", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "plus", size: 12 }),
           " Legenda manual no cursor"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", children: "Gerar a partir do roteiro" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("textarea", { className: "textarea", rows: 4, placeholder: "Cole aqui o texto falado no v\xEDdeo\u2026", value: text, onChange: (e) => setText(e.target.value), "data-testid": "caption-script" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Tempo", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: mode, options, onChange: setMode, testId: "caption-mode" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Palavras", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NumberField, { value: perCaption, min: 1, max: 12, unit: "por legenda", onChange: (v) => setPerCaption(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Select, { value: style, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setStyle, testId: "caption-style" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "btn primary small", disabled: busy || !text.trim(), onClick: run, "data-testid": "caption-generate", children: busy ? "Analisando \xE1udio\u2026" : "Gerar legendas" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "hint", children: 'Com "Sincronizar com", o FFmpeg detecta onde h\xE1 fala (pulando sil\xEAncios) e as palavras s\xE3o distribu\xEDdas nesses trechos. Reconhecimento autom\xE1tico de fala (texto a partir do \xE1udio) entra com um provider de STT (Fase 8.1).' }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h5", { className: "subhead", children: "Arquivos SRT" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "btnrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { className: "btn small", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "upload", size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Gerar a partir do roteiro" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("textarea", { className: "textarea", rows: 4, placeholder: "Cole aqui o texto falado no v\xEDdeo\u2026", value: text, onChange: (e) => setText(e.target.value), "data-testid": "caption-script" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Tempo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: mode, options, onChange: setMode, testId: "caption-mode" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Palavras", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: perCaption, min: 1, max: 12, unit: "por legenda", onChange: (v) => setPerCaption(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: style, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setStyle, testId: "caption-style" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn primary small", disabled: busy || !text.trim(), onClick: run, "data-testid": "caption-generate", children: busy ? "Analisando \xE1udio\u2026" : "Gerar legendas" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: 'Com "Sincronizar com", o FFmpeg detecta onde h\xE1 fala (pulando sil\xEAncios) e as palavras s\xE3o distribu\xEDdas nesses trechos. Reconhecimento autom\xE1tico de fala (texto a partir do \xE1udio) entra com um provider de STT (Fase 8.1).' }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Arquivos SRT" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "btnrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "btn small", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "upload", size: 12 }),
             " Importar SRT",
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "file", accept: ".srt", hidden: true, "data-testid": "srt-input", onChange: (e) => {
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { type: "file", accept: ".srt", hidden: true, "data-testid": "srt-input", onChange: (e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
               if (f) importFiles([f]);
             } })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "btn small", disabled: !captionIds.length, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn small", disabled: !captionIds.length, onClick: () => {
             const blob = new Blob([exportSrt(project)], { type: "application/x-subrip" });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
@@ -20652,183 +21654,25 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
           }, "data-testid": "srt-export", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "export", size: 12 }),
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "export", size: 12 }),
             " Exportar SRT"
           ] })
         ] }),
-        captionIds.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("h5", { className: "subhead", children: [
+        captionIds.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("h5", { className: "subhead", children: [
             "Aplicar estilo a todas (",
             captionIds.length,
             ")"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "chips", children: CAPTION_STYLES.map((c) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "chip", onClick: () => applyCaptionStyle(captionIds, c.id), children: c.label }, c.id)) })
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "chips", children: CAPTION_STYLES.map((c) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "chip", onClick: () => applyCaptionStyle(captionIds, c.id), children: c.label }, c.id)) })
         ] })
       ] })
-    ] });
-  }
-
-  // src/ui/AiPanels.tsx
-  var import_react10 = __toESM(require_react());
-  var import_jsx_runtime11 = __toESM(require_jsx_runtime());
-  var DIRECTOR_EXAMPLES = [
-    "Crie um v\xEDdeo vertical de 20 segundos sobre um drag\xE3o vermelho voando sobre uma cidade. Comece mostrando o olho do drag\xE3o, fa\xE7a um zoom para tr\xE1s, revele o corpo inteiro, fa\xE7a ele abrir as asas e voar sobre a cidade. Coloque fuma\xE7a, fogo e ilumina\xE7\xE3o cinematogr\xE1fica.",
-    "Crie uma cena de um carro esportivo vermelho correndo \xE0 noite em uma cidade futurista.",
-    "V\xEDdeo de terror de 15 segundos sobre uma casa abandonada. Mostre a porta, aproxime devagar e termine com um susto com tremor.",
-    "Short de 10 segundos sobre neve caindo na floresta \xE0 noite com estrelas e m\xFAsica."
-  ];
-  function ProviderBadge() {
-    const settings = useStore((s) => s.settings);
-    const id = activeProvider("text") || "local";
-    const p = PROVIDERS.find((x) => x.id === id);
-    void settings;
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { className: `provbadge ${id === "local" ? "local" : "llm"}`, onClick: () => setState({ modal: { kind: "settings", tab: "ai" } }), "data-tip": "Trocar provider em Configura\xE7\xF5es \u2192 IA", "data-testid": "provider-badge", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "sparkle", size: 11 }),
-      " ",
-      p?.label || id
-    ] });
-  }
-  function DirectorPanel() {
-    const project = useStore((s) => s.project);
-    const busy = useStore((s) => s.aiBusy);
-    const settings = useStore((s) => s.settings);
-    const empty = project.scenes.length === 1 && project.scenes[0].clips.length === 0;
-    const [prompt, setPrompt] = (0, import_react10.useState)("");
-    const [replace, setReplace] = (0, import_react10.useState)(empty);
-    const [genImages, setGenImages] = (0, import_react10.useState)(false);
-    const [last, setLast] = (0, import_react10.useState)(null);
-    const imageProvider = settings?.ai?.active?.image;
-    (0, import_react10.useEffect)(() => {
-      setReplace(empty);
-    }, [empty]);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "panelhead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "AI Director" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ProviderBadge, {})
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("textarea", { className: "textarea", rows: 6, value: prompt, onChange: (e) => setPrompt(e.target.value), placeholder: "Descreva o v\xEDdeo: tema, dura\xE7\xE3o, formato, o que acontece em cada momento, c\xE2mera, efeitos, m\xFAsica\u2026", "data-testid": "director-prompt" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "chips", style: { margin: "6px 0" }, children: DIRECTOR_EXAMPLES.map((e, i) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { className: "chip", onClick: () => setPrompt(e), title: e, children: [
-          "Exemplo ",
-          i + 1
-        ] }, i)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", checked: replace, onChange: (e) => setReplace(e.target.checked), "data-testid": "director-replace" }),
-          " substituir o projeto atual (sen\xE3o, adiciona cenas)"
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: "check", title: imageProvider ? "" : "Configure um provider de imagem em Configura\xE7\xF5es \u2192 IA", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", checked: genImages && !!imageProvider, disabled: !imageProvider, onChange: (e) => setGenImages(e.target.checked) }),
-          " gerar imagens que faltarem ",
-          imageProvider ? `(${imageProvider})` : "(sem provider de imagem)"
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "btnrow", style: { marginTop: 8 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { className: "btn primary", disabled: busy || !prompt.trim(), "data-testid": "director-run", onClick: async () => {
-            const r = await runDirector(prompt, { replace, generateImages: genImages });
-            if (r) setLast({ reply: r.plan.reply, warnings: r.warnings });
-          }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "sparkle", size: 14 }),
-            " ",
-            busy ? "Criando\u2026" : "Criar cenas"
-          ] }),
-          last && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "btn small", onClick: () => {
-            doUndo();
-            setLast(null);
-          }, children: "Desfazer" })
-        ] }),
-        last && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "aireply", "data-testid": "director-reply", children: [
-          last.reply,
-          last.warnings.length ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "warn", children: last.warnings.join(" \xB7 ") }) : null
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "hint", children: 'O Director cria cenas, c\xE2mera, textos, part\xEDculas, efeitos, transi\xE7\xF5es e \xE1udio usando os assets do projeto (imagens com o nome do elemento, ex.: "dragao.png", ou personagens cadastrados). Tudo fica edit\xE1vel e pode ser desfeito.' }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h5", { className: "subhead", children: "Hist\xF3rico de IA do projeto" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "aihist", "data-testid": "ai-history", children: [
-          !project.aiHistory.length && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "muted small", children: "Nenhuma a\xE7\xE3o de IA ainda." }),
-          [...project.aiHistory].reverse().slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "aihitem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("b", { children: h.prompt.slice(0, 60) }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "muted small", children: [
-              new Date(h.at).toLocaleTimeString(),
-              " \xB7 ",
-              h.provider,
-              " \xB7 ",
-              h.summary.slice(0, 120)
-            ] })
-          ] }, h.id))
-        ] })
-      ] })
-    ] });
-  }
-  function ChatView({ compact = false }) {
-    const chat = useStore((s) => s.chat);
-    const busy = useStore((s) => s.aiBusy);
-    const [text, setText] = (0, import_react10.useState)("");
-    const listRef = (0, import_react10.useRef)(null);
-    (0, import_react10.useEffect)(() => {
-      listRef.current?.scrollTo(0, listRef.current.scrollHeight);
-    }, [chat.length]);
-    const send = async () => {
-      const t = text.trim();
-      if (!t || busy) return;
-      setText("");
-      await sendChat(t);
-    };
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: `chatview ${compact ? "compact" : ""}`, "data-testid": "chat", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "chatlist", ref: listRef, children: [
-        !chat.length && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "chatempty", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "muted small", children: "Pe\xE7a altera\xE7\xF5es em portugu\xEAs. O chat altera o projeto de verdade (e tudo pode ser desfeito)." }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "chips", children: CHAT_EXAMPLES.slice(0, compact ? 6 : 10).map((e) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "chip", onClick: () => setText(e), children: e }, e)) })
-        ] }),
-        chat.map((m) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: `msg ${m.role}`, "data-testid": "msg-" + m.role, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "bubble", children: m.text }),
-          m.role === "assistant" && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "msgmeta", children: [
-            m.changed ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "ok", children: "\u2713 projeto alterado" }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "muted", children: "sem altera\xE7\xF5es" }),
-            m.provider && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "muted", children: [
-              " \xB7 ",
-              m.provider === "local" ? "interpretador local" : m.provider
-            ] }),
-            m.changed && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "linkbtn", onClick: () => doUndo(), children: "desfazer" }),
-            m.warnings?.length ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "warn", children: m.warnings.join(" \xB7 ") }) : null
-          ] })
-        ] }, m.id)),
-        busy && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "msg assistant", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "bubble typing", children: "pensando\u2026" }) })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "chatinput", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-          "input",
-          {
-            className: "text",
-            value: text,
-            onChange: (e) => setText(e.target.value),
-            placeholder: "Ex.: deixa o texto maior",
-            "data-testid": "chat-input",
-            onKeyDown: (e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                send();
-              }
-              e.stopPropagation();
-            }
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "btn primary small", disabled: busy || !text.trim(), onClick: send, "data-testid": "chat-send", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "right", size: 13 }) })
-      ] })
-    ] });
-  }
-  function ChatPanel() {
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "panelhead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "Chat de edi\xE7\xE3o" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "headbtns", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ProviderBadge, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "mini", "data-tip": "Limpar conversa", onClick: clearChat, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "trash", size: 12 }) })
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ChatView, {})
     ] });
   }
 
   // src/ui/StudioPanels.tsx
-  var import_react11 = __toESM(require_react());
-  var import_jsx_runtime12 = __toESM(require_jsx_runtime());
+  var import_react13 = __toESM(require_react());
+  var import_jsx_runtime13 = __toESM(require_jsx_runtime());
   var REF_KINDS = [
     { value: "character", label: "Personagem" },
     { value: "scenery", label: "Cen\xE1rio" },
@@ -20840,142 +21684,142 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const project = useStore((s) => s.project);
     const assetsDir = useStore((s) => s.assetsDir);
     const images = project.assets.filter((a) => a.kind === "image");
-    const [name, setName] = (0, import_react11.useState)("");
-    const [desc, setDesc] = (0, import_react11.useState)("");
-    const [img, setImg] = (0, import_react11.useState)("");
-    const [open, setOpen] = (0, import_react11.useState)(null);
-    const [lib, setLib] = (0, import_react11.useState)([]);
+    const [name, setName] = (0, import_react13.useState)("");
+    const [desc, setDesc] = (0, import_react13.useState)("");
+    const [img, setImg] = (0, import_react13.useState)("");
+    const [open, setOpen] = (0, import_react13.useState)(null);
+    const [lib, setLib] = (0, import_react13.useState)([]);
     const refresh = () => host.libraryList("characters").then(setLib).catch(() => setLib([]));
-    (0, import_react11.useEffect)(() => {
+    (0, import_react13.useEffect)(() => {
       refresh();
     }, []);
     const refs = project.assets.filter((a) => a.reference);
     const thumb = (id) => {
       const a = project.assets.find((x) => x.id === id);
-      return a ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("img", { className: "cthumb", src: host.assetUrl(assetsDir, a.file), alt: "" }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "cthumb empty" });
+      return a ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("img", { className: "cthumb", src: host.assetUrl(assetsDir, a.file), alt: "" }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "cthumb empty" });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Personagens" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", style: { marginTop: 0 }, children: "Novo personagem" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { className: "text", placeholder: "Nome (ex.: Drag\xE3o Vermelho)", value: name, onChange: (e) => setName(e.target.value), "data-testid": "char-name" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("textarea", { className: "textarea", rows: 2, placeholder: "Descri\xE7\xE3o (ex.: drag\xE3o enorme vermelho com olhos amarelos)", value: desc, onChange: (e) => setDesc(e.target.value), style: { marginTop: 6 }, "data-testid": "char-desc" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Imagem", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: img, options: [{ value: "", label: images.length ? "Escolha uma imagem dos assets" : "Importe uma imagem em Assets" }, ...images.map((a) => ({ value: a.id, label: a.name }))], onChange: setImg, testId: "char-image" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn primary small", disabled: !name.trim(), onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Personagens" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", style: { marginTop: 0 }, children: "Novo personagem" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", placeholder: "Nome (ex.: Drag\xE3o Vermelho)", value: name, onChange: (e) => setName(e.target.value), "data-testid": "char-name" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("textarea", { className: "textarea", rows: 2, placeholder: "Descri\xE7\xE3o (ex.: drag\xE3o enorme vermelho com olhos amarelos)", value: desc, onChange: (e) => setDesc(e.target.value), style: { marginTop: 6 }, "data-testid": "char-desc" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Imagem", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: img, options: [{ value: "", label: images.length ? "Escolha uma imagem dos assets" : "Importe uma imagem em Assets" }, ...images.map((a) => ({ value: a.id, label: a.name }))], onChange: setImg, testId: "char-image" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", disabled: !name.trim(), onClick: () => {
           const id = createCharacterFromAsset(img || null, name.trim(), desc.trim());
           setName("");
           setDesc("");
           setImg("");
           setOpen(id);
         }, "data-testid": "char-create", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "plus", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "plus", size: 12 }),
           " Cadastrar"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("h5", { className: "subhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h5", { className: "subhead", children: [
           "No projeto (",
           project.characters.length,
           ")"
         ] }),
-        project.characters.map((c) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "charcard", "data-testid": "char-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "charhead", onClick: () => setOpen(open === c.id ? null : c.id), children: [
+        project.characters.map((c) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "charcard", "data-testid": "char-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "charhead", onClick: () => setOpen(open === c.id ? null : c.id), children: [
             thumb(c.assetId),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: c.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "muted small", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: c.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "muted small", children: [
                 c.poses.length,
                 " pose(s) \xB7 ",
                 c.expressions.length,
                 " express\xE3o(\xF5es)"
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: open === c.id ? "up" : "down", size: 12 })
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: open === c.id ? "up" : "down", size: 12 })
           ] }),
-          open === c.id && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "charbody", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("textarea", { className: "textarea", rows: 2, value: c.description, onChange: (e) => updateCharacter(c.id, (x) => {
+          open === c.id && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "charbody", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("textarea", { className: "textarea", rows: 2, value: c.description, onChange: (e) => updateCharacter(c.id, (x) => {
               x.description = e.target.value;
             }, "cdesc" + c.id) }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Principal", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: c.assetId || "", options: [{ value: "", label: "\u2014" }, ...images.map((a) => ({ value: a.id, label: a.name }))], onChange: (v) => updateCharacter(c.id, (x) => {
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Principal", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: c.assetId || "", options: [{ value: "", label: "\u2014" }, ...images.map((a) => ({ value: a.id, label: a.name }))], onChange: (v) => updateCharacter(c.id, (x) => {
               x.assetId = v || null;
             }) }) }),
-            ["poses", "expressions"].map((g) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "muted small", style: { margin: "6px 0 3px" }, children: g === "poses" ? "Poses" : "Express\xF5es" }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "posegrid", children: [
-                c[g].map((pz) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pose", title: pz.name, children: [
+            ["poses", "expressions"].map((g) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "muted small", style: { margin: "6px 0 3px" }, children: g === "poses" ? "Poses" : "Express\xF5es" }),
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "posegrid", children: [
+                c[g].map((pz) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pose", title: pz.name, children: [
                   thumb(pz.assetId),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: pz.name })
+                  /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: pz.name })
                 ] }, pz.id)),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("select", { className: "select tiny", value: "", onChange: (e) => {
+                /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("select", { className: "select tiny", value: "", onChange: (e) => {
                   if (e.target.value) {
                     const a = images.find((x) => x.id === e.target.value);
                     addCharacterImage(c.id, g, a.id, a.name.replace(/\.[^.]+$/, ""));
                   }
                 }, "data-testid": `char-add-${g}`, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", children: "+ adicionar" }),
-                  images.map((a) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: a.id, children: a.name }, a.id))
+                  /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: "", children: "+ adicionar" }),
+                  images.map((a) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: a.id, children: a.name }, a.id))
                 ] })
               ] })
             ] }, g)),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "btnrow", style: { marginTop: 8 }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn primary small", onClick: () => addCharacterToScene(c.id), "data-testid": "char-to-scene", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "plus", size: 12 }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "btnrow", style: { marginTop: 8 }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", onClick: () => addCharacterToScene(c.id), "data-testid": "char-to-scene", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "plus", size: 12 }),
                 " Colocar na cena"
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", onClick: async () => {
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: async () => {
                 await saveCharacterToLibrary(c.id);
                 refresh();
               }, "data-testid": "char-save-lib", children: "Salvar na biblioteca" }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small danger", onClick: () => deleteCharacter(c.id), children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "trash", size: 12 }) })
+              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small danger", onClick: () => deleteCharacter(c.id), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "trash", size: 12 }) })
             ] })
           ] })
         ] }, c.id)),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Biblioteca (todos os projetos)" }),
-        !lib.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "muted small", children: "Vazia. Salve um personagem para reutilizar em outros projetos." }),
-        lib.map((l) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "openitem", style: { marginBottom: 4 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "image", size: 14 }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: l.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "btnrow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", onClick: () => importCharacterFromLibrary(l.id), "data-testid": "lib-import", children: "Usar" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "mini", onClick: async () => {
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Biblioteca (todos os projetos)" }),
+        !lib.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "muted small", children: "Vazia. Salve um personagem para reutilizar em outros projetos." }),
+        lib.map((l) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "openitem", style: { marginBottom: 4 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "image", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: l.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "btnrow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => importCharacterFromLibrary(l.id), "data-testid": "lib-import", children: "Usar" }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "mini", onClick: async () => {
               await host.libraryRemove({ kind: "characters", id: l.id });
               refresh();
-            }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "trash", size: 11 }) })
+            }, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "trash", size: 11 }) })
           ] })
         ] }, l.id)),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("h5", { className: "subhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h5", { className: "subhead", children: [
           "Refer\xEAncias visuais (",
           refs.length,
           ")"
         ] }),
-        !refs.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "muted small", children: "Marque uma imagem como refer\xEAncia em Assets (personagem, cen\xE1rio, estilo, objeto ou composi\xE7\xE3o)." }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "reflist", "data-testid": "ref-list", children: refs.map((a) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "refitem", children: [
+        !refs.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "muted small", children: "Marque uma imagem como refer\xEAncia em Assets (personagem, cen\xE1rio, estilo, objeto ou composi\xE7\xE3o)." }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "reflist", "data-testid": "ref-list", children: refs.map((a) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "refitem", children: [
           thumb(a.id),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: REF_KINDS.find((k) => k.value === a.reference.kind)?.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "small", children: a.reference.note || a.name })
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: REF_KINDS.find((k) => k.value === a.reference.kind)?.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "small", children: a.reference.note || a.name })
           ] })
         ] }, a.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: "Rigging com ossos/IK (Fase 7.2): a matem\xE1tica de FK/IK j\xE1 existe no c\xF3digo; o desenho de personagens recortados por osso ainda n\xE3o est\xE1 dispon\xEDvel na interface." })
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: "Rigging com ossos/IK (Fase 7.2): a matem\xE1tica de FK/IK j\xE1 existe no c\xF3digo; o desenho de personagens recortados por osso ainda n\xE3o est\xE1 dispon\xEDvel na interface." })
       ] })
     ] });
   }
   function ShortsPanel() {
     const project = useStore((s) => s.project);
     const busy = useStore((s) => s.aiBusy);
-    const [theme, setTheme] = (0, import_react11.useState)("curiosidades de Minecraft");
-    const [duration, setDuration] = (0, import_react11.useState)(30);
-    const [style, setStyle] = (0, import_react11.useState)("curiosidade");
-    const [platform, setPlatform] = (0, import_react11.useState)("shorts");
-    const [script, setScript] = (0, import_react11.useState)("");
-    const [voices, setVoices] = (0, import_react11.useState)([]);
-    const [voice, setVoice] = (0, import_react11.useState)("");
-    const [music, setMusic] = (0, import_react11.useState)("");
-    const [captions, setCaptions] = (0, import_react11.useState)(true);
-    const [captionStyle, setCaptionStyle] = (0, import_react11.useState)("shorts");
-    const [useImages, setUseImages] = (0, import_react11.useState)(true);
-    const [genImages, setGenImages] = (0, import_react11.useState)(false);
+    const [theme, setTheme] = (0, import_react13.useState)("curiosidades de Minecraft");
+    const [duration, setDuration] = (0, import_react13.useState)(30);
+    const [style, setStyle] = (0, import_react13.useState)("curiosidade");
+    const [platform, setPlatform] = (0, import_react13.useState)("shorts");
+    const [script, setScript] = (0, import_react13.useState)("");
+    const [voices, setVoices] = (0, import_react13.useState)([]);
+    const [voice, setVoice] = (0, import_react13.useState)("");
+    const [music, setMusic] = (0, import_react13.useState)("");
+    const [captions, setCaptions] = (0, import_react13.useState)(true);
+    const [captionStyle, setCaptionStyle] = (0, import_react13.useState)("shorts");
+    const [useImages, setUseImages] = (0, import_react13.useState)(true);
+    const [genImages, setGenImages] = (0, import_react13.useState)(false);
     const llm = activeProvider("text");
     const imgProv = activeProvider("image");
-    (0, import_react11.useEffect)(() => {
+    (0, import_react13.useEffect)(() => {
       host.ttsVoices().then((v) => {
         setVoices(v.voices);
         const pt = v.voices.find((x) => /pt/i.test(x.lang)) || v.voices[0];
@@ -20984,33 +21828,33 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       });
     }, []);
     const musics = project.assets.filter((a) => a.kind === "audio");
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Gerar Short" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Tema", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { className: "text", value: theme, onChange: (e) => setTheme(e.target.value), "data-testid": "short-theme" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: duration, options: [15, 30, 45, 60].map((d) => ({ value: d, label: d + "s" })), onChange: setDuration, testId: "short-duration" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: style, options: SHORT_STYLES.map((s) => ({ value: s.id, label: s.label })), onChange: setStyle, testId: "short-style" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Plataforma", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: platform, options: [{ value: "tiktok", label: "TikTok" }, { value: "shorts", label: "YouTube Shorts" }, { value: "reels", label: "Instagram Reels" }], onChange: setPlatform }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: voice, options: [{ value: "", label: "Sem narra\xE7\xE3o" }, ...voices.map((v) => ({ value: v.id, label: v.name }))], onChange: setVoice, testId: "short-voice" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "M\xFAsica", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: music, options: [{ value: "", label: "Sem m\xFAsica" }, ...musics.map((a) => ({ value: a.id, label: a.name }))], onChange: setMusic, testId: "short-music" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Row, { label: "Legendas", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "check", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { type: "checkbox", checked: captions, onChange: (e) => setCaptions(e.target.checked) }),
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Gerar Short" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Tema", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", value: theme, onChange: (e) => setTheme(e.target.value), "data-testid": "short-theme" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: duration, options: [15, 30, 45, 60].map((d) => ({ value: d, label: d + "s" })), onChange: setDuration, testId: "short-duration" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: style, options: SHORT_STYLES.map((s) => ({ value: s.id, label: s.label })), onChange: setStyle, testId: "short-style" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Plataforma", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: platform, options: [{ value: "tiktok", label: "TikTok" }, { value: "shorts", label: "YouTube Shorts" }, { value: "reels", label: "Instagram Reels" }], onChange: setPlatform }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Voz", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: voice, options: [{ value: "", label: "Sem narra\xE7\xE3o" }, ...voices.map((v) => ({ value: v.id, label: v.name }))], onChange: setVoice, testId: "short-voice" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "M\xFAsica", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: music, options: [{ value: "", label: "Sem m\xFAsica" }, ...musics.map((a) => ({ value: a.id, label: a.name }))], onChange: setMusic, testId: "short-music" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Row, { label: "Legendas", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "check", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { type: "checkbox", checked: captions, onChange: (e) => setCaptions(e.target.checked) }),
             " sim"
           ] }),
-          captions && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: captionStyle, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setCaptionStyle })
+          captions && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: captionStyle, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setCaptionStyle })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { type: "checkbox", checked: useImages, onChange: (e) => setUseImages(e.target.checked) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { type: "checkbox", checked: useImages, onChange: (e) => setUseImages(e.target.checked) }),
           " usar as imagens dos assets"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { type: "checkbox", checked: genImages && !!imgProv, disabled: !imgProv, onChange: (e) => setGenImages(e.target.checked) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { type: "checkbox", checked: genImages && !!imgProv, disabled: !imgProv, onChange: (e) => setGenImages(e.target.checked) }),
           " gerar imagens com IA ",
           imgProv ? `(${imgProv})` : "(sem provider)"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Roteiro" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Roteiro" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
           "textarea",
           {
             className: "textarea",
@@ -21021,13 +21865,13 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             placeholder: "Opcional \u2014 uma frase por linha:\nGancho\nPonto 1\nPonto 2\n\u2026\nChamada final"
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: script.trim() ? "Ser\xE1 usado o seu roteiro." : llm && llm !== "local" ? `O roteiro ser\xE1 escrito pelo provider "${llm}".` : "Sem roteiro e sem LLM configurado: o Short \xE9 montado com textos-modelo marcados para voc\xEA editar (o interpretador local n\xE3o inventa fatos)." }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn primary", disabled: busy || !theme.trim(), "data-testid": "short-generate", onClick: () => generateShort({ theme, duration, style, platform, userScript: script, voice: voice || null, music: music || null, captions, captionStyle, useImages, generateImages: genImages }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "sparkle", size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: script.trim() ? "Ser\xE1 usado o seu roteiro." : llm && llm !== "local" ? `O roteiro ser\xE1 escrito pelo provider "${llm}".` : "Sem roteiro e sem LLM configurado: o Short \xE9 montado com textos-modelo marcados para voc\xEA editar (o interpretador local n\xE3o inventa fatos)." }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary", disabled: busy || !theme.trim(), "data-testid": "short-generate", onClick: () => generateShort({ theme, duration, style, platform, userScript: script, voice: voice || null, music: music || null, captions, captionStyle, useImages, generateImages: genImages }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "sparkle", size: 14 }),
           " ",
           busy ? "Gerando\u2026" : "GERAR V\xCDDEO"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(AutoCaptionsBox, {})
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AutoCaptionsBox, {})
       ] })
     ] });
   }
@@ -21036,17 +21880,17 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const busy = useStore((s) => s.aiBusy);
     const stt = activeProvider("stt");
     const clips = project.scenes.flatMap((s) => s.clips.filter((c) => c.type === "audio" || c.type === "video"));
-    const [clip, setClip] = (0, import_react11.useState)("");
-    const [style, setStyle] = (0, import_react11.useState)("shorts");
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Legendas autom\xE1ticas (reconhecimento de fala)" }),
-      !stt && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "muted small", children: [
+    const [clip, setClip] = (0, import_react13.useState)("");
+    const [style, setStyle] = (0, import_react13.useState)("shorts");
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Legendas autom\xE1ticas (reconhecimento de fala)" }),
+      !stt && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "muted small", children: [
         'Configure "Whisper local" ou OpenAI em Configura\xE7\xF5es \u2192 IA \u2192 Transcri\xE7\xE3o. ',
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "linkbtn", onClick: () => setState({ modal: { kind: "settings", tab: "ai" } }), children: "Abrir" })
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "linkbtn", onClick: () => setState({ modal: { kind: "settings", tab: "ai" } }), children: "Abrir" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "\xC1udio", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: clip, options: [{ value: "", label: clips.length ? "Escolha o clipe com fala" : "Nenhum \xE1udio/v\xEDdeo na timeline" }, ...clips.map((c) => ({ value: c.id, label: c.name }))], onChange: setClip, testId: "stt-clip" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: style, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setStyle }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", disabled: !stt || !clip || busy, onClick: () => autoCaptions(clip, style), "data-testid": "stt-run", children: "Transcrever e criar legendas" })
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "\xC1udio", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: clip, options: [{ value: "", label: clips.length ? "Escolha o clipe com fala" : "Nenhum \xE1udio/v\xEDdeo na timeline" }, ...clips.map((c) => ({ value: c.id, label: c.name }))], onChange: setClip, testId: "stt-clip" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Estilo", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: style, options: CAPTION_STYLES.map((c) => ({ value: c.id, label: c.label })), onChange: setStyle }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", disabled: !stt || !clip || busy, onClick: () => autoCaptions(clip, style), "data-testid": "stt-run", children: "Transcrever e criar legendas" })
     ] });
   }
   function AutoEditPanel() {
@@ -21054,144 +21898,150 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const time = useStore((s) => s.time);
     const sel = useStore((s) => s.selection.clipId);
     const media = project.scenes.flatMap((s) => s.clips.filter((c) => c.type === "audio" || c.type === "video"));
-    const [clip, setClip] = (0, import_react11.useState)("");
-    const [music, setMusic] = (0, import_react11.useState)("");
-    const [peaks, setPeaks] = (0, import_react11.useState)(3);
-    const [every, setEvery] = (0, import_react11.useState)(1.5);
-    const [noise, setNoise] = (0, import_react11.useState)(-35);
+    const [clip, setClip] = (0, import_react13.useState)("");
+    const [music, setMusic] = (0, import_react13.useState)("");
+    const [peaks, setPeaks] = (0, import_react13.useState)(3);
+    const [every, setEvery] = (0, import_react13.useState)(1.5);
+    const [noise, setNoise] = (0, import_react13.useState)(-35);
     const cur = sceneAt(project, time);
     const target = clip || (media.find((c) => c.id === sel)?.id ?? "");
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Edi\xE7\xE3o autom\xE1tica" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Clipe", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: target, options: [{ value: "", label: media.length ? "Escolha \xE1udio/v\xEDdeo" : "Nenhum \xE1udio/v\xEDdeo" }, ...media.map((c) => ({ value: c.id, label: c.name }))], onChange: setClip, testId: "ae-clip" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Pausas e sil\xEAncio" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Sensibilidade", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: noise, min: -60, max: -15, unit: "dB", onChange: (v) => setNoise(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", disabled: !target, onClick: () => autoCutSilence(target, true, noise), "data-testid": "ae-cut-silence", children: "Detectar pausas e cortar sil\xEAncio" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Momentos importantes" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Quantidade", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: peaks, min: 1, max: 20, onChange: (v) => setPeaks(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", disabled: !target, onClick: () => autoHighlights(target, peaks), "data-testid": "ae-highlights", children: "Detectar e adicionar zoom" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Sincronizar com a m\xFAsica" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "M\xFAsica", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: music, options: [{ value: "", label: "Escolha o clipe de m\xFAsica" }, ...media.filter((c) => c.type === "audio").map((c) => ({ value: c.id, label: c.name }))], onChange: setMusic, testId: "ae-music" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", disabled: !music, onClick: () => autoBeatSync(music), "data-testid": "ae-beats", children: "Alinhar cortes de cena \xE0s batidas" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("h5", { className: "subhead", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Edi\xE7\xE3o autom\xE1tica" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Clipe", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: target, options: [{ value: "", label: media.length ? "Escolha \xE1udio/v\xEDdeo" : "Nenhum \xE1udio/v\xEDdeo" }, ...media.map((c) => ({ value: c.id, label: c.name }))], onChange: setClip, testId: "ae-clip" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Pausas e sil\xEAncio" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Sensibilidade", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(NumberField, { value: noise, min: -60, max: -15, unit: "dB", onChange: (v) => setNoise(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", disabled: !target, onClick: () => autoCutSilence(target, true, noise), "data-testid": "ae-cut-silence", children: "Detectar pausas e cortar sil\xEAncio" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Momentos importantes" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Quantidade", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(NumberField, { value: peaks, min: 1, max: 20, onChange: (v) => setPeaks(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", disabled: !target, onClick: () => autoHighlights(target, peaks), "data-testid": "ae-highlights", children: "Detectar e adicionar zoom" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Sincronizar com a m\xFAsica" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "M\xFAsica", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: music, options: [{ value: "", label: "Escolha o clipe de m\xFAsica" }, ...media.filter((c) => c.type === "audio").map((c) => ({ value: c.id, label: c.name }))], onChange: setMusic, testId: "ae-music" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", disabled: !music, onClick: () => autoBeatSync(music), "data-testid": "ae-beats", children: "Alinhar cortes de cena \xE0s batidas" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h5", { className: "subhead", children: [
           "Cortes r\xE1pidos (cena ",
           cur.index + 1,
           ")"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "A cada", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: every, min: 0.4, max: 5, step: 0.1, precision: 1, unit: "s", onChange: (v) => setEvery(v) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", onClick: () => autoJumpCuts(cur.scene.id, every), "data-testid": "ae-jumpcuts", children: "Aplicar cortes r\xE1pidos" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: 'Tudo usa an\xE1lise real do \xE1udio (FFmpeg). Legendas: aba Legendas ou "Gerar Short". Cada a\xE7\xE3o \xE9 um passo de desfazer.' })
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "A cada", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(NumberField, { value: every, min: 0.4, max: 5, step: 0.1, precision: 1, unit: "s", onChange: (v) => setEvery(v) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => autoJumpCuts(cur.scene.id, every), "data-testid": "ae-jumpcuts", children: "Aplicar cortes r\xE1pidos" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: 'Tudo usa an\xE1lise real do \xE1udio (FFmpeg). Legendas: aba Legendas ou "Gerar Short". Cada a\xE7\xE3o \xE9 um passo de desfazer.' })
       ] })
     ] });
   }
   function TemplatesPanel() {
     const project = useStore((s) => s.project);
     const { jobs: jobs2 } = useQueue();
-    const [sel, setSel] = (0, import_react11.useState)("builtin:curiosidade");
-    const [values, setValues] = (0, import_react11.useState)({});
-    const [userList, setUserList] = (0, import_react11.useState)([]);
-    const [userTpl, setUserTpl] = (0, import_react11.useState)(null);
-    const [format, setFormat] = (0, import_react11.useState)("tiktok");
-    const [duration, setDuration] = (0, import_react11.useState)(20);
-    const [saveName, setSaveName] = (0, import_react11.useState)("");
-    const [batchText, setBatchText] = (0, import_react11.useState)("titulo;hook;principal;info;cta\nFATO 1;Sabia disso?;Primeiro ponto;Detalhe;Siga!\nFATO 2;Olha isso;Segundo ponto;Outro detalhe;Curta!");
-    const [batchIds, setBatchIds] = (0, import_react11.useState)([]);
-    const [namePattern, setNamePattern] = (0, import_react11.useState)("lote-{{n}}-{{titulo}}");
+    const [sel, setSel] = (0, import_react13.useState)("builtin:curiosidade");
+    const [values, setValues] = (0, import_react13.useState)({});
+    const [userList, setUserList] = (0, import_react13.useState)([]);
+    const [userTpl, setUserTpl] = (0, import_react13.useState)(null);
+    const [format, setFormat] = (0, import_react13.useState)("tiktok");
+    const [duration, setDuration] = (0, import_react13.useState)(20);
+    const [saveName, setSaveName] = (0, import_react13.useState)("");
+    const [batchText, setBatchText] = (0, import_react13.useState)("titulo;hook;principal;info;cta\nFATO 1;Sabia disso?;Primeiro ponto;Detalhe;Siga!\nFATO 2;Olha isso;Segundo ponto;Outro detalhe;Curta!");
+    const [batchIds, setBatchIds] = (0, import_react13.useState)([]);
+    const [namePattern, setNamePattern] = (0, import_react13.useState)("lote-{{n}}-{{titulo}}");
     const refresh = () => host.libraryList("templates").then(setUserList).catch(() => setUserList([]));
-    (0, import_react11.useEffect)(() => {
+    (0, import_react13.useEffect)(() => {
       refresh();
     }, []);
     const builtin = sel.startsWith("builtin:") ? BUILTIN_TEMPLATES.find((t) => t.id === sel.slice(8)) : null;
-    (0, import_react11.useEffect)(() => {
+    const plugTpl = sel.startsWith("plugin:") ? pluginTemplates.find((t) => t.id === sel.slice(7)) : null;
+    (0, import_react13.useEffect)(() => {
       setValues({});
       if (sel.startsWith("user:")) loadUserTemplate(sel.slice(5)).then(setUserTpl).catch((e) => toast(e.message, "error"));
       else setUserTpl(null);
     }, [sel]);
-    const fields = builtin ? builtin.fields : (userTpl?.fields || []).map((f) => ({ key: f.key, label: f.label, default: "" }));
+    const fields = builtin ? builtin.fields : plugTpl ? plugTpl.fields : (userTpl?.fields || []).map((f) => ({ key: f.key, label: f.label, default: "" }));
     const rows = parseBatch(batchText);
     const batchJobs = jobs2.filter((j) => batchIds.includes(j.id));
     const done = batchJobs.filter((j) => j.status === "done").length;
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Templates" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "tplgrid", children: [
-          BUILTIN_TEMPLATES.map((t) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: `tplcard ${sel === "builtin:" + t.id ? "on" : ""}`, onClick: () => setSel("builtin:" + t.id), "data-testid": "tpl-" + t.id, title: t.description, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "emoji", children: t.emoji }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: t.label })
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Templates" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "tplgrid", children: [
+          BUILTIN_TEMPLATES.map((t) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `tplcard ${sel === "builtin:" + t.id ? "on" : ""}`, onClick: () => setSel("builtin:" + t.id), "data-testid": "tpl-" + t.id, title: t.description, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "emoji", children: t.emoji }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: t.label })
           ] }, t.id)),
-          userList.map((t) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: `tplcard user ${sel === "user:" + t.id ? "on" : ""}`, onClick: () => setSel("user:" + t.id), "data-testid": "tpl-user", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "emoji", children: "\u2B50" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: t.name })
+          pluginTemplates.map((t) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `tplcard ${sel === "plugin:" + t.id ? "on" : ""}`, onClick: () => setSel("plugin:" + t.id), "data-testid": "tpl-plugin-" + t.id.split("/")[1], title: t.description, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "emoji", children: t.emoji }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: t.label })
+          ] }, t.id)),
+          userList.map((t) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `tplcard user ${sel === "user:" + t.id ? "on" : ""}`, onClick: () => setSel("user:" + t.id), "data-testid": "tpl-user", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "emoji", children: "\u2B50" }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: t.name })
           ] }, t.id))
         ] }),
-        builtin && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "hint", style: { margin: "6px 0" }, children: [
+        builtin && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "hint", style: { margin: "6px 0" }, children: [
           builtin.description,
           ". Estrutura: T\xEDtulo \u2192 Gancho \u2192 Cena principal \u2192 Informa\xE7\xE3o \u2192 CTA."
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Campos" }),
-        !fields.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Campos" }),
+        !fields.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "muted small", children: [
           "Este template n\xE3o tem campos ",
           "{{\u2026}}",
           "."
         ] }),
-        fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: f.label.length > 18 ? f.key : f.label, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { className: "text", value: values[f.key] ?? f.default, onChange: (e) => setValues({ ...values, [f.key]: e.target.value }), "data-testid": "tplf-" + f.key }) }, f.key)),
-        builtin && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Formato", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Select, { value: format, options: [{ value: "tiktok", label: "TikTok 9:16" }, { value: "shorts", label: "Shorts 9:16" }, { value: "reels", label: "Reels 9:16" }, { value: "youtube", label: "YouTube 16:9" }, { value: "square", label: "Quadrado" }], onChange: setFormat }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(NumberField, { value: duration, min: 5, max: 180, unit: "s", onChange: (v) => setDuration(v) }) })
+        fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: f.label.length > 18 ? f.key : f.label, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", value: values[f.key] ?? f.default, onChange: (e) => setValues({ ...values, [f.key]: e.target.value }), "data-testid": "tplf-" + f.key }) }, f.key)),
+        builtin && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Formato", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: format, options: [{ value: "tiktok", label: "TikTok 9:16" }, { value: "shorts", label: "Shorts 9:16" }, { value: "reels", label: "Reels 9:16" }, { value: "youtube", label: "YouTube 16:9" }, { value: "square", label: "Quadrado" }], onChange: setFormat }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Dura\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(NumberField, { value: duration, min: 5, max: 180, unit: "s", onChange: (v) => setDuration(v) }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn primary small", "data-testid": "tpl-apply", onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn primary small", "data-testid": "tpl-apply", onClick: () => {
           if (builtin) applyBuiltinTemplate(builtin.id, values, { format, duration });
+          else if (plugTpl) applyPluginTemplate(plugTpl.id, values);
           else if (userTpl) applyUserTemplate(userTpl.project, values);
         }, children: "Usar template (substitui o projeto)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Salvar o projeto atual como template" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Salvar o projeto atual como template" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "muted small", children: [
           "Escreva campos como ",
           "{{titulo}}",
           " nos textos para preench\xEA-los depois (e no lote)."
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "formrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { className: "text", placeholder: "Nome do template", value: saveName, onChange: (e) => setSaveName(e.target.value), "data-testid": "tpl-save-name" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small", disabled: !saveName.trim(), onClick: async () => {
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "formrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", placeholder: "Nome do template", value: saveName, onChange: (e) => setSaveName(e.target.value), "data-testid": "tpl-save-name" }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", disabled: !saveName.trim(), onClick: async () => {
             await saveAsTemplate(saveName.trim(), project.name);
             setSaveName("");
             refresh();
           }, "data-testid": "tpl-save", children: "Salvar" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { className: "subhead", children: "Produ\xE7\xE3o em lote" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "muted small", children: "Cole uma tabela (CSV, ; ou tab) com uma coluna por campo; cada linha vira um v\xEDdeo exportado automaticamente." }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("textarea", { className: "textarea", rows: 5, value: batchText, onChange: (e) => setBatchText(e.target.value), "data-testid": "batch-data" }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Row, { label: "Nome do arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("input", { className: "text", value: namePattern, onChange: (e) => setNamePattern(e.target.value), "data-testid": "batch-name" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "btnrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { className: "btn primary small", disabled: !rows.length, "data-testid": "batch-run", onClick: async () => {
-            const src = builtin ? { kind: "builtin", id: builtin.id } : { kind: "user", id: sel.slice(5) };
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Produ\xE7\xE3o em lote" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "muted small", children: "Cole uma tabela (CSV, ; ou tab) com uma coluna por campo; cada linha vira um v\xEDdeo exportado automaticamente." }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("textarea", { className: "textarea", rows: 5, value: batchText, onChange: (e) => setBatchText(e.target.value), "data-testid": "batch-data" }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Row, { label: "Nome do arquivo", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", value: namePattern, onChange: (e) => setNamePattern(e.target.value), "data-testid": "batch-name" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "btnrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", disabled: !rows.length, "data-testid": "batch-run", onClick: async () => {
+            const src = builtin ? { kind: "builtin", id: builtin.id } : plugTpl ? { kind: "plugin", id: plugTpl.id } : { kind: "user", id: sel.slice(5) };
             setBatchIds(await runBatch(src, rows, { format, duration, namePattern, resolution: 0.5 }));
           }, children: [
             "Gerar ",
             rows.length,
             " v\xEDdeo(s)"
           ] }),
-          batchJobs.some((j) => j.status === "queued" || j.status === "running") && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "btn small danger", onClick: () => batchJobs.forEach((j) => cancelJob(j.id)), "data-testid": "batch-cancel", children: "Cancelar lote" })
+          batchJobs.some((j) => j.status === "queued" || j.status === "running") && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small danger", onClick: () => batchJobs.forEach((j) => cancelJob(j.id)), "data-testid": "batch-cancel", children: "Cancelar lote" })
         ] }),
-        batchJobs.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "batchstatus", "data-testid": "batch-status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { width: done / batchJobs.length * 100 + "%" } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "muted small", children: [
+        batchJobs.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "batchstatus", "data-testid": "batch-status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "bar", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { style: { width: done / batchJobs.length * 100 + "%" } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "muted small", children: [
             done,
             "/",
             batchJobs.length,
             " conclu\xEDdo(s) \xB7 ",
             batchJobs.filter((j) => j.status === "error").length,
             " erro(s) \xB7 ",
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "linkbtn", onClick: () => setState({ modal: { kind: "queue" } }), children: "ver fila" })
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "linkbtn", onClick: () => setState({ modal: { kind: "queue" } }), children: "ver fila" })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: "No lote, a exporta\xE7\xE3o usa resolu\xE7\xE3o de rascunho (metade) para ser r\xE1pida; para a vers\xE3o final, abra o template e exporte normalmente." })
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: "No lote, a exporta\xE7\xE3o usa resolu\xE7\xE3o de rascunho (metade) para ser r\xE1pida; para a vers\xE3o final, abra o template e exporte normalmente." })
       ] })
     ] });
   }
 
   // src/ui/Sidebar.tsx
-  var import_jsx_runtime13 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime());
   var NAV = [
     { id: "ai", icon: "sparkle", label: "Director" },
     { id: "chat", icon: "chat", label: "Chat IA" },
@@ -21209,36 +22059,38 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     { id: "templates", icon: "layers", label: "Templates" },
     { id: "system", icon: "cpu", label: "Sistema" }
   ];
+  var STUDIO_NAV = ["scenes", "assets", "characters", "ai", "text", "audio", "captions"];
   function Sidebar() {
     const panel = useStore((s) => s.panel);
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "sidebar", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("nav", { className: "rail", children: NAV.map((n) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `railbtn ${panel === n.id ? "on" : ""}`, onClick: () => setState({ panel: n.id }), "data-tip": n.label, "data-testid": "nav-" + n.id, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: n.icon, size: 18 }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: n.label })
+    const studio = useStore((s) => s.layout === "studio");
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "sidebar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("nav", { className: "rail", children: (studio ? NAV.filter((n) => STUDIO_NAV.includes(n.id)) : NAV).map((n) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: `railbtn ${panel === n.id ? "on" : ""}`, onClick: () => setState({ panel: n.id }), "data-tip": n.label, "data-testid": "nav-" + n.id, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: n.icon, size: 18 }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: n.label })
       ] }, n.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "panel", children: [
-        panel === "scenes" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ScenesPanel, {}),
-        panel === "assets" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AssetsPanel, {}),
-        panel === "text" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(TextPanel, {}),
-        panel === "camera" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CameraPanel, {}),
-        panel === "effects" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(EffectsPanel, {}),
-        panel === "particles" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ParticlesPanel, {}),
-        panel === "audio" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AudioPanel, {}),
-        panel === "captions" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CaptionsPanel, {}),
-        panel === "ai" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(DirectorPanel, {}),
-        panel === "chat" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ChatPanel, {}),
-        panel === "characters" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CharactersPanel, {}),
-        panel === "shorts" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ShortsPanel, {}),
-        panel === "autoedit" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AutoEditPanel, {}),
-        panel === "templates" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(TemplatesPanel, {}),
-        panel === "system" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(SystemPanel, {})
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "panel", children: [
+        panel === "scenes" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ScenesPanel, {}),
+        panel === "assets" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AssetsPanel, {}),
+        panel === "text" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(TextPanel, {}),
+        panel === "camera" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CameraPanel, {}),
+        panel === "effects" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(EffectsPanel, {}),
+        panel === "particles" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ParticlesPanel, {}),
+        panel === "audio" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AudioPanel, {}),
+        panel === "captions" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CaptionsPanel, {}),
+        panel === "ai" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(DirectorPanel, {}),
+        panel === "chat" && (studio ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "hint", children: "No Modo Est\xFAdio IA o chat fica embaixo da timeline." }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatPanel, {})),
+        panel === "characters" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharactersPanel, {}),
+        panel === "shorts" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ShortsPanel, {}),
+        panel === "autoedit" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AutoEditPanel, {}),
+        panel === "templates" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(TemplatesPanel, {}),
+        panel === "system" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(SystemPanel, {})
       ] })
     ] });
   }
   function SceneThumb({ project, scene, start }) {
-    const ref = (0, import_react12.useRef)(null);
+    const ref = (0, import_react14.useRef)(null);
     const assetsDir = useStore((s) => s.assetsDir);
-    (0, import_react12.useEffect)(() => {
+    (0, import_react14.useEffect)(() => {
       const cv = ref.current;
       const k = 64 / project.settings.height;
       cv.width = Math.round(project.settings.width * k);
@@ -21247,26 +22099,26 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       const id = requestAnimationFrame(() => renderFrame(cv.getContext("2d"), project, t, { pixelScale: k, getImage: makeGetter(project.assets, assetsDir), placeholders: true }));
       return () => cancelAnimationFrame(id);
     }, [project, scene, start, assetsDir]);
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("canvas", { ref, className: "scenethumb" });
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("canvas", { ref, className: "scenethumb" });
   }
   function ScenesPanel() {
     const project = useStore((s) => s.project);
     const sel = useStore((s) => s.selection.sceneId);
     const starts = sceneStarts(project);
-    const [dragIdx, setDragIdx] = (0, import_react12.useState)(null);
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "panelhead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Cenas" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "headbtns", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(IconButton, { icon: "plus", tip: "Nova cena", onClick: addSceneAfterSelected, testId: "btn-add-scene" }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(IconButton, { icon: "copy", tip: "Duplicar cena", onClick: () => {
+    const [dragIdx, setDragIdx] = (0, import_react14.useState)(null);
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "panelhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Cenas" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "headbtns", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(IconButton, { icon: "plus", tip: "Nova cena", onClick: addSceneAfterSelected, testId: "btn-add-scene" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(IconButton, { icon: "copy", tip: "Duplicar cena", onClick: () => {
             select({ clipId: null });
             duplicateSelection();
           }, disabled: !sel }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(IconButton, { icon: "trash", tip: "Excluir cena", onClick: () => sel && requestDeleteScene(sel), disabled: !sel || project.scenes.length < 2 })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(IconButton, { icon: "trash", tip: "Excluir cena", onClick: () => sel && requestDeleteScene(sel), disabled: !sel || project.scenes.length < 2 })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "list", "data-testid": "scene-list", children: project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "list", "data-testid": "scene-list", children: project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
         "div",
         {
           className: `sceneitem ${sel === s.id ? "sel" : ""} ${dragIdx === i ? "dragging" : ""}`,
@@ -21284,14 +22136,14 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             seek(starts[i]);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(SceneThumb, { project, scene: s, start: starts[i] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "sceneinfo", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("b", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(SceneThumb, { project, scene: s, start: starts[i] }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "sceneinfo", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("b", { children: [
                 i + 1,
                 ". ",
                 s.name
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "muted small", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: "muted small", children: [
                 starts[i].toFixed(1),
                 "s \u2013 ",
                 (starts[i] + s.duration).toFixed(1),
@@ -21300,36 +22152,36 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                 " elem."
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "scenebtns", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "mini", "data-tip": "Mover para cima", disabled: i === 0, onClick: (e) => {
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "scenebtns", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "mini", "data-tip": "Mover para cima", disabled: i === 0, onClick: (e) => {
                 e.stopPropagation();
                 commit("Reordenar cenas", (p) => moveScene(p, i, i - 1));
-              }, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "up", size: 12 }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "mini", "data-tip": "Mover para baixo", disabled: i === project.scenes.length - 1, onClick: (e) => {
+              }, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "up", size: 12 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "mini", "data-tip": "Mover para baixo", disabled: i === project.scenes.length - 1, onClick: (e) => {
                 e.stopPropagation();
                 commit("Reordenar cenas", (p) => moveScene(p, i, i + 1));
-              }, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "down", size: 12 }) })
+              }, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "down", size: 12 }) })
             ] })
           ]
         },
         s.id
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: "Arraste para reordenar. A dura\xE7\xE3o pode ser ajustada no Inspector ou arrastando a borda da cena na timeline." })
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "hint", children: "Arraste para reordenar. A dura\xE7\xE3o pode ser ajustada no Inspector ou arrastando a borda da cena na timeline." })
     ] });
   }
   function AssetThumb({ asset }) {
     const assetsDir = useStore((s) => s.assetsDir);
-    if (asset.kind === "image") return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("img", { className: "athumb", src: host.assetUrl(assetsDir, asset.file), alt: "", draggable: false });
-    if (asset.kind === "video") return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "athumb vthumb", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("video", { src: host.assetUrl(assetsDir, asset.file) + "#t=0.3", muted: true, preload: "metadata" }),
-      asset.duration ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("em", { children: [
+    if (asset.kind === "image") return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("img", { className: "athumb", src: host.assetUrl(assetsDir, asset.file), alt: "", draggable: false });
+    if (asset.kind === "video") return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "athumb vthumb", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("video", { src: host.assetUrl(assetsDir, asset.file) + "#t=0.3", muted: true, preload: "metadata" }),
+      asset.duration ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("em", { children: [
         asset.duration.toFixed(1),
         "s"
       ] }) : null
     ] });
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "athumb icon", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: asset.kind, size: 22 }),
-      asset.duration ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("em", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "athumb icon", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: asset.kind, size: 22 }),
+      asset.duration ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("em", { children: [
         asset.duration.toFixed(1),
         "s"
       ] }) : null
@@ -21339,20 +22191,20 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const project = useStore((s) => s.project);
     const selId = useStore((s) => s.selection.assetId);
     const assetsDir = useStore((s) => s.assetsDir);
-    const [folder, setFolder] = (0, import_react12.useState)("*");
-    const [newFolder, setNewFolder] = (0, import_react12.useState)(null);
-    const inputRef = (0, import_react12.useRef)(null);
+    const [folder, setFolder] = (0, import_react14.useState)("*");
+    const [newFolder, setNewFolder] = (0, import_react14.useState)(null);
+    const inputRef = (0, import_react14.useRef)(null);
     const list = project.assets.filter((a) => folder === "*" || a.folder === folder);
     const sel = project.assets.find((a) => a.id === selId);
     const updAsset = (label, fn, merge) => commit(label, (p) => fn(p.assets.find((a) => a.id === selId)), { merge });
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "panelhead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Assets" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "headbtns", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(IconButton, { icon: "upload", tip: "Importar arquivos", onClick: () => inputRef.current?.click(), testId: "btn-import" }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(IconButton, { icon: "folder", tip: "Nova pasta", onClick: () => setNewFolder("") })
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "panelhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Assets" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "headbtns", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(IconButton, { icon: "upload", tip: "Importar arquivos", onClick: () => inputRef.current?.click(), testId: "btn-import" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(IconButton, { icon: "folder", tip: "Nova pasta", onClick: () => setNewFolder("") })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
           "input",
           {
             ref: inputRef,
@@ -21369,19 +22221,19 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "folders", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `chip ${folder === "*" ? "on" : ""}`, onClick: () => setFolder("*"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "folders", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: `chip ${folder === "*" ? "on" : ""}`, onClick: () => setFolder("*"), children: [
           "Todos (",
           project.assets.length,
           ")"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: `chip ${folder === "" ? "on" : ""}`, onClick: () => setFolder(""), children: "Sem pasta" }),
-        project.assetFolders.map((f) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: `chip ${folder === f ? "on" : ""}`, onClick: () => setFolder(f), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "folder", size: 11 }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: `chip ${folder === "" ? "on" : ""}`, onClick: () => setFolder(""), children: "Sem pasta" }),
+        project.assetFolders.map((f) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: `chip ${folder === f ? "on" : ""}`, onClick: () => setFolder(f), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "folder", size: 11 }),
           " ",
           f
         ] }, f)),
-        newFolder !== null && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        newFolder !== null && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
           "input",
           {
             className: "text small",
@@ -21404,75 +22256,80 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           }
         )
       ] }),
-      list.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dropzone", onClick: () => inputRef.current?.click(), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "upload", size: 26 }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: "Arraste arquivos para c\xE1" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "ou clique para importar" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "muted small", children: "PNG JPG WEBP SVG GIF \xB7 MP4 MOV WEBM AVI MKV \xB7 MP3 WAV OGG AAC M4A \xB7 SRT" })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "assetgrid", "data-testid": "asset-grid", children: list.map((a) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+      list.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "dropzone", onClick: () => inputRef.current?.click(), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "upload", size: 26 }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: "Arraste arquivos para c\xE1" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "ou clique para importar" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "muted small", children: "PNG JPG WEBP SVG GIF \xB7 MP4 MOV WEBM AVI MKV \xB7 MP3 WAV OGG AAC M4A \xB7 SRT" })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "assetgrid", "data-testid": "asset-grid", children: list.map((a) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
         "div",
         {
           className: `asset ${selId === a.id ? "sel" : ""}`,
           onClick: () => select({ assetId: a.id }),
+          draggable: true,
+          onDragStart: (e) => {
+            e.dataTransfer.setData("application/x-rafa-asset", a.id);
+            e.dataTransfer.effectAllowed = "copy";
+          },
           onDoubleClick: () => a.kind === "image" ? addImageToTimeline(a.id) : addMediaToTimeline(a.id),
           "data-testid": "asset",
           title: "Clique duplo para colocar na timeline",
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AssetThumb, { asset: a }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "aname", children: a.name })
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AssetThumb, { asset: a }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "aname", children: a.name })
           ]
         },
         a.id
       )) }),
-      sel && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "assetdetail", "data-testid": "asset-detail", children: [
-        sel.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("video", { src: host.assetUrl(assetsDir, sel.file), controls: true, muted: true, className: "mediaprev" }),
-        sel.kind === "audio" && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("audio", { src: host.assetUrl(assetsDir, sel.file), controls: true, className: "mediaprev" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", value: sel.name, onChange: (e) => updAsset("Renomear asset", (a) => {
+      sel && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "assetdetail", "data-testid": "asset-detail", children: [
+        sel.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("video", { src: host.assetUrl(assetsDir, sel.file), controls: true, muted: true, className: "mediaprev" }),
+        sel.kind === "audio" && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("audio", { src: host.assetUrl(assetsDir, sel.file), controls: true, className: "mediaprev" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("input", { className: "text", value: sel.name, onChange: (e) => updAsset("Renomear asset", (a) => {
           a.name = e.target.value;
         }, "aname" + sel.id), "aria-label": "Nome do asset" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "muted small", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "muted small", children: [
           sel.kind.toUpperCase(),
           " \xB7 ",
           formatBytes(sel.size),
           sel.width ? ` \xB7 ${sel.width}\xD7${sel.height}` : "",
           sel.duration ? ` \xB7 ${sel.duration.toFixed(1)}s` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: sel.folder, options: [{ value: "", label: "Sem pasta" }, ...project.assetFolders.map((f) => ({ value: f, label: f }))], onChange: (v) => updAsset("Mover para pasta", (a) => {
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Select, { value: sel.folder, options: [{ value: "", label: "Sem pasta" }, ...project.assetFolders.map((f) => ({ value: f, label: f }))], onChange: (v) => updAsset("Mover para pasta", (a) => {
           a.folder = v;
         }) }),
-        sel.kind === "image" && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "refbox", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "check", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { type: "checkbox", checked: !!sel.reference, onChange: (e) => setReference(sel.id, e.target.checked ? { kind: "character", note: "", sceneId: null, characterId: null } : null), "data-testid": "ref-toggle" }),
+        sel.kind === "image" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "refbox", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("label", { className: "check", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("input", { type: "checkbox", checked: !!sel.reference, onChange: (e) => setReference(sel.id, e.target.checked ? { kind: "character", note: "", sceneId: null, characterId: null } : null), "data-testid": "ref-toggle" }),
             " usar como imagem de refer\xEAncia"
           ] }),
-          sel.reference && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: sel.reference.kind, options: REF_KINDS, onChange: (v) => setReference(sel.id, { ...sel.reference, kind: v }), testId: "ref-kind" }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("input", { className: "text", placeholder: 'Ex.: "Use como refer\xEAncia visual para o personagem"', value: sel.reference.note, onChange: (e) => setReference(sel.id, { ...sel.reference, note: e.target.value }), "data-testid": "ref-note" }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: sel.reference.sceneId || "", options: [{ value: "", label: "Todas as cenas" }, ...project.scenes.map((s, i) => ({ value: s.id, label: `Cena ${i + 1}: ${s.name}` }))], onChange: (v) => setReference(sel.id, { ...sel.reference, sceneId: v || null }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Select, { value: sel.reference.characterId || "", options: [{ value: "", label: "Sem personagem" }, ...project.characters.map((c) => ({ value: c.id, label: c.name }))], onChange: (v) => setReference(sel.id, { ...sel.reference, characterId: v || null }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => setState({ refOverlay: { assetId: sel.id, opacity: 35 } }), "data-testid": "ref-overlay", children: "Mostrar sobre a pr\xE9via" })
+          sel.reference && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Select, { value: sel.reference.kind, options: REF_KINDS, onChange: (v) => setReference(sel.id, { ...sel.reference, kind: v }), testId: "ref-kind" }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("input", { className: "text", placeholder: 'Ex.: "Use como refer\xEAncia visual para o personagem"', value: sel.reference.note, onChange: (e) => setReference(sel.id, { ...sel.reference, note: e.target.value }), "data-testid": "ref-note" }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Select, { value: sel.reference.sceneId || "", options: [{ value: "", label: "Todas as cenas" }, ...project.scenes.map((s, i) => ({ value: s.id, label: `Cena ${i + 1}: ${s.name}` }))], onChange: (v) => setReference(sel.id, { ...sel.reference, sceneId: v || null }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Select, { value: sel.reference.characterId || "", options: [{ value: "", label: "Sem personagem" }, ...project.characters.map((c) => ({ value: c.id, label: c.name }))], onChange: (v) => setReference(sel.id, { ...sel.reference, characterId: v || null }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "btn small", onClick: () => setState({ refOverlay: { assetId: sel.id, opacity: 35 } }), "data-testid": "ref-overlay", children: "Mostrar sobre a pr\xE9via" })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "btnrow", children: [
-          sel.kind === "image" && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", onClick: () => addImageToTimeline(sel.id), "data-testid": "btn-add-to-timeline", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "plus", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "btnrow", children: [
+          sel.kind === "image" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "btn primary small", onClick: () => addImageToTimeline(sel.id), "data-testid": "btn-add-to-timeline", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "plus", size: 13 }),
             " Colocar na timeline"
           ] }),
-          sel.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", onClick: () => addMediaToTimeline(sel.id), "data-testid": "btn-add-to-timeline", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "plus", size: 13 }),
+          sel.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "btn primary small", onClick: () => addMediaToTimeline(sel.id), "data-testid": "btn-add-to-timeline", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "plus", size: 13 }),
             " Colocar na timeline"
           ] }),
-          sel.kind === "audio" && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn primary small", onClick: () => addMediaToTimeline(sel.id, "music"), "data-testid": "btn-add-music", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "audio", size: 13 }),
+          sel.kind === "audio" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "btn primary small", onClick: () => addMediaToTimeline(sel.id, "music"), "data-testid": "btn-add-music", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "audio", size: 13 }),
               " Como m\xFAsica"
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "voice"), "data-testid": "btn-add-voice", children: "Voz" }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "sfx"), "data-testid": "btn-add-sfx", children: "Efeito" }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "ambient"), children: "Ambiente" })
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "voice"), "data-testid": "btn-add-voice", children: "Voz" }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "sfx"), "data-testid": "btn-add-sfx", children: "Efeito" }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: "btn small", onClick: () => addMediaToTimeline(sel.id, "ambient"), children: "Ambiente" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "btn small danger", onClick: () => requestDeleteAsset(sel.id), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "trash", size: 13 }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "btn small danger", onClick: () => requestDeleteAsset(sel.id), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "trash", size: 13 }),
             " Excluir"
           ] })
         ] })
@@ -21480,14 +22337,14 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     ] });
   }
   function TextPanel() {
-    const [text, setText] = (0, import_react12.useState)("Seu texto aqui");
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Texto" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("textarea", { className: "textarea", rows: 3, value: text, onChange: (e) => setText(e.target.value), "data-testid": "new-text" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: "Escolha um estilo para adicionar o texto no cursor da timeline:" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "textpresets", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "textpreset", onClick: () => addText(p.id, text || "Texto"), "data-testid": "add-text-" + p.id, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: {
+    const [text, setText] = (0, import_react14.useState)("Seu texto aqui");
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Texto" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("textarea", { className: "textarea", rows: 3, value: text, onChange: (e) => setText(e.target.value), "data-testid": "new-text" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "hint", children: "Escolha um estilo para adicionar o texto no cursor da timeline:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "textpresets", children: TEXT_STYLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "textpreset", onClick: () => addText(p.id, text || "Texto"), "data-testid": "add-text-" + p.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: {
             fontFamily: p.style.font,
             fontWeight: p.style.bold ? 700 : 400,
             fontStyle: p.style.italic ? "italic" : "normal",
@@ -21497,7 +22354,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             borderRadius: 4,
             WebkitTextStroke: p.style.strokeWidth ? `1px ${p.style.strokeColor}` : void 0
           }, children: "Aa" }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("em", { children: p.label })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("em", { children: p.label })
         ] }, p.id)) })
       ] })
     ] });
@@ -21513,10 +22370,10 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     }
   }
   function SystemPanel() {
-    const [info, setInfo] = (0, import_react12.useState)(null);
-    const [paths, setPaths] = (0, import_react12.useState)(null);
-    const [err, setErr] = (0, import_react12.useState)("");
-    (0, import_react12.useEffect)(() => {
+    const [info, setInfo] = (0, import_react14.useState)(null);
+    const [paths, setPaths] = (0, import_react14.useState)(null);
+    const [err, setErr] = (0, import_react14.useState)("");
+    (0, import_react14.useEffect)(() => {
       host.systemInfo().then(setInfo).catch((e) => setErr(e.message));
       host.defaultPaths().then(setPaths).catch(() => {
       });
@@ -21530,34 +22387,34 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       ["FFmpeg", info.ffmpeg.found ? `${info.ffmpeg.version} \xB7 ${info.ffmpeg.hasX264 ? "H.264" : "sem H.264 (usa MPEG-4)"}` : "n\xE3o encontrado \u2014 exporta\xE7\xE3o indispon\xEDvel", info.ffmpeg.found],
       ["Sistema", info.platform, true]
     ] : [];
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Recursos do sistema" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
-        err && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "warn", children: err }),
-        !info && !err && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "muted", children: "Detectando\u2026" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "sysgrid", "data-testid": "system-info", children: rows.map(([k, v, ok]) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "sysrow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: `dot ${ok ? "ok" : "no"}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: k }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: v })
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Recursos do sistema" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "pad", children: [
+        err && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "warn", children: err }),
+        !info && !err && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "muted", children: "Detectando\u2026" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "sysgrid", "data-testid": "system-info", children: rows.map(([k, v, ok]) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "sysrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: `dot ${ok ? "ok" : "no"}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: k }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: v })
         ] }, k)) }),
-        paths && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Pastas" }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "paths", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: "Projetos" }),
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("code", { children: paths.projects })
+        paths && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("h5", { className: "subhead", children: "Pastas" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "paths", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: "Projetos" }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("code", { children: paths.projects })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: "Exporta\xE7\xF5es" }),
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("code", { children: paths.exports })
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: "Exporta\xE7\xF5es" }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("code", { children: paths.exports })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: "Plugins" }),
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("code", { children: paths.plugins })
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: "Plugins" }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("code", { children: paths.plugins })
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", children: "A detec\xE7\xE3o de GPU/VRAM ser\xE1 usada para escolher modelos de IA locais (Fase 5)." })
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "hint", children: "A detec\xE7\xE3o de GPU/VRAM ser\xE1 usada para escolher modelos de IA locais (Fase 5)." })
       ] })
     ] });
   }
@@ -21566,36 +22423,36 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const time = useStore((s) => s.time);
     const { scene, index } = sceneAt(project, time);
     const starts = sceneStarts(project);
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "C\xE2mera virtual" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "C\xE2mera virtual" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
           "Cada cena tem a sua c\xE2mera (posi\xE7\xE3o, zoom, rota\xE7\xE3o e tremor, todos com keyframes). Aplicando \xE0 cena ",
           index + 1,
           ": ",
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: scene.name })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: scene.name })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "presetgrid2", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "textpreset", onClick: () => cameraPreset(scene.id, p.id), "data-testid": "panel-cam-" + p.id, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "camera", size: 20 }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("em", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: p.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("br", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "presetgrid2", children: CAMERA_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "textpreset", onClick: () => cameraPreset(scene.id, p.id), "data-testid": "panel-cam-" + p.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "camera", size: 20 }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("em", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: p.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("br", {}),
             p.hint
           ] })
         ] }, p.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h5", { className: "subhead", children: "Cenas" }),
-        project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "openitem", style: { width: "100%", marginBottom: 4 }, onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("h5", { className: "subhead", children: "Cenas" }),
+        project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "openitem", style: { width: "100%", marginBottom: 4 }, onClick: () => {
           stop();
           seek(starts[i]);
           select({ cameraSceneId: s.id });
         }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "camera", size: 14 }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("b", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "camera", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("b", { children: [
             i + 1,
             ". ",
             s.name
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "muted small", children: Object.keys(s.camera.keyframes).length ? "animada" : "fixa" })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "muted small", children: Object.keys(s.camera.keyframes).length ? "animada" : "fixa" })
         ] }, s.id))
       ] })
     ] });
@@ -21607,63 +22464,63 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const clip = findClip(project, clipId)?.clip;
     const { scene, index } = sceneAt(project, time);
     const target = clip && clip.type !== "audio" ? { clipId: clip.id } : { sceneId: scene.id };
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Efeitos" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Efeitos" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("p", { className: "hint", style: { margin: "0 0 10px" }, children: [
           "Clique para aplicar ",
-          clip ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+          clip ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
             "ao clipe ",
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: clip.name })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: clip.name })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
             "\xE0 cena ",
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: scene.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: scene.name }),
             " inteira"
           ] }),
           ". Ajuste os par\xE2metros no Inspector."
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "presetgrid2", children: EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "fxbtn", onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "presetgrid2", children: EFFECTS.map((d) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "fxbtn", onClick: () => {
           addEffect(target, d.type);
           if ("sceneId" in target) select({ sceneId: scene.id, clipId: null });
         }, "data-testid": "panel-fx-" + d.type, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "effects", size: 14 }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "effects", size: 14 }),
           " ",
           d.label
         ] }, d.type)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h5", { className: "subhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("h5", { className: "subhead", children: [
           "Transi\xE7\xE3o de entrada da cena ",
           index + 1
         ] }),
-        index === 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o. Posicione o cursor em outra cena." }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "presetgrid2", children: TRANSITIONS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { className: `fxbtn ${scene.transition.type === t.id ? "on" : ""}`, onClick: () => setTransition(scene.id, t.id), "data-testid": "panel-tr-" + t.id, children: t.label }, t.id)) })
+        index === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "muted small", children: "A primeira cena n\xE3o tem transi\xE7\xE3o. Posicione o cursor em outra cena." }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "presetgrid2", children: TRANSITIONS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { className: `fxbtn ${scene.transition.type === t.id ? "on" : ""}`, onClick: () => setTransition(scene.id, t.id), "data-testid": "panel-tr-" + t.id, children: t.label }, t.id)) })
       ] })
     ] });
   }
   function ParticlesPanel() {
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: "Part\xEDculas" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pad", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "hint", style: { margin: "0 0 10px" }, children: "Adiciona um emissor na cena do cursor. Quantidade, velocidade, tamanho, dura\xE7\xE3o, dire\xE7\xE3o, gravidade e dispers\xE3o ficam no Inspector." }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "presetgrid2", children: PARTICLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "textpreset", onClick: () => addParticles(p.id), "data-testid": "add-particles-" + p.id, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "particles", size: 22 }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("em", { children: p.label })
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "panelhead", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "Part\xEDculas" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "pad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "hint", style: { margin: "0 0 10px" }, children: "Adiciona um emissor na cena do cursor. Quantidade, velocidade, tamanho, dura\xE7\xE3o, dire\xE7\xE3o, gravidade e dispers\xE3o ficam no Inspector." }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "presetgrid2", children: PARTICLE_PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { className: "textpreset", onClick: () => addParticles(p.id), "data-testid": "add-particles-" + p.id, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "particles", size: 22 }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("em", { children: p.label })
         ] }, p.id)) })
       ] })
     ] });
   }
 
   // src/ui/Timeline.tsx
-  var import_react14 = __toESM(require_react());
+  var import_react16 = __toESM(require_react());
 
   // src/ui/Waveform.tsx
-  var import_react13 = __toESM(require_react());
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime());
+  var import_react15 = __toESM(require_react());
+  var import_jsx_runtime15 = __toESM(require_jsx_runtime());
   function Waveform({ clip, width }) {
-    const ref = (0, import_react13.useRef)(null);
+    const ref = (0, import_react15.useRef)(null);
     const assetsDir = useStore((s) => s.assetsDir);
     const asset = useStore((s) => s.project.assets.find((a) => a.id === clip.assetId));
-    const [tick, setTick] = (0, import_react13.useState)(0);
-    (0, import_react13.useEffect)(() => onAudioLoaded(() => setTick((t) => t + 1)), []);
-    (0, import_react13.useEffect)(() => {
+    const [tick, setTick] = (0, import_react15.useState)(0);
+    (0, import_react15.useEffect)(() => onAudioLoaded(() => setTick((t) => t + 1)), []);
+    (0, import_react15.useEffect)(() => {
       const cv = ref.current;
       if (!cv || !asset) return;
       const peaks = peaksFor(assetsDir, asset);
@@ -21683,16 +22540,16 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         x.fillRect(px, (h - bh) / 2, 1, bh);
       }
     }, [asset, assetsDir, clip.trimIn, clip.duration, clip.volume, width, tick]);
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("canvas", { ref, className: "waveform", "data-testid": "waveform" });
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("canvas", { ref, className: "waveform", "data-testid": "waveform" });
   }
 
   // src/ui/Timeline.tsx
-  var import_jsx_runtime15 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime16 = __toESM(require_jsx_runtime());
   var HEADER_W = 168;
   var ICON = { text: "text", particles: "particles", image: "image", video: "video", audio: "audio", subtitle: "captions" };
   var STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
   function snapTargets(p, excludeId, time) {
-    const out = [time, ...sceneStarts(p), totalDuration(p)];
+    const out = [time, ...sceneStarts(p), totalDuration(p), ...p.markers.map((m) => m.t)];
     const starts = sceneStarts(p);
     p.scenes.forEach((s, i) => s.clips.forEach((c) => {
       if (c.id !== excludeId) out.push(starts[i] + c.start, starts[i] + c.start + c.duration);
@@ -21715,8 +22572,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const time = useStore((s) => s.time);
     const zoom = useStore((s) => s.zoom);
     const selection = useStore((s) => s.selection);
-    const scrollRef = (0, import_react14.useRef)(null);
-    const [snapOn, setSnapOn] = (0, import_react14.useState)(true);
+    const scrollRef = (0, import_react16.useRef)(null);
+    const [snapOn, setSnapOn] = (0, import_react16.useState)(true);
     const total = totalDuration(project);
     const starts = sceneStarts(project);
     const contentW = Math.max(total * zoom + 240, 400);
@@ -21724,7 +22581,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const step = STEPS.find((s) => s * zoom >= 70) || 60;
     const ticks = [];
     for (let t = 0; t <= total + step * 3; t += step) ticks.push(round3(t));
-    (0, import_react14.useEffect)(() => {
+    (0, import_react16.useEffect)(() => {
       const el = scrollRef.current;
       const onWheel = (e) => {
         if (!e.ctrlKey && !e.metaKey) return;
@@ -21735,7 +22592,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       el.addEventListener("wheel", onWheel, { passive: false });
       return () => el.removeEventListener("wheel", onWheel);
     }, []);
-    (0, import_react14.useEffect)(() => {
+    (0, import_react16.useEffect)(() => {
       const el = scrollRef.current;
       if (!el || !getState().playing) return;
       const x = time * zoom + HEADER_W;
@@ -21841,36 +22698,61 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       window.addEventListener("pointerup", up);
     }
     const sel = findClip(project, selection.clipId);
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "timeline", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-toolbar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "tl-title", children: "Timeline" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "image", label: "Faixa", tip: "Nova faixa de imagem", onClick: () => addTrack("image") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "text", label: "Faixa", tip: "Nova faixa de texto", onClick: () => addTrack("text") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "particles", label: "Faixa", tip: "Nova faixa de part\xEDculas", onClick: () => addTrack("particles") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "video", label: "Faixa", tip: "Nova faixa de v\xEDdeo", onClick: () => addTrack("video") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "captions", label: "Faixa", tip: "Nova faixa de legendas", onClick: () => addTrack("subtitle") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "audio", label: "Faixa", tip: "Nova faixa de \xE1udio", onClick: () => addTrack("audio") }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "sep" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "scissors", tip: "Cortar no cursor (Ctrl+B)", onClick: splitAtPlayhead, disabled: !sel, testId: "btn-split" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "copy", tip: "Duplicar (Ctrl+D)", onClick: duplicateSelection, disabled: !sel }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "trash", tip: "Excluir (Delete)", onClick: deleteSelection, disabled: !sel }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "magnet", tip: "\xCDm\xE3 (alinha \xE0s bordas e ao cursor)", active: snapOn, onClick: () => setSnapOn(!snapOn) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "grow" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "zoomOut", tip: "Diminuir zoom (Ctrl + roda)", onClick: () => setState({ zoom: Math.max(10, zoom / 1.3) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("input", { className: "zoomslider", type: "range", min: 10, max: 400, value: zoom, onChange: (e) => setState({ zoom: Number(e.target.value) }), "aria-label": "Zoom da timeline" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(IconButton, { icon: "zoomIn", tip: "Aumentar zoom (Ctrl + roda)", onClick: () => setState({ zoom: Math.min(400, zoom * 1.3) }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "timeline", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-toolbar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "tl-title", children: "Timeline" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "image", label: "Faixa", tip: "Nova faixa de imagem", onClick: () => addTrack("image") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "text", label: "Faixa", tip: "Nova faixa de texto", onClick: () => addTrack("text") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "particles", label: "Faixa", tip: "Nova faixa de part\xEDculas", onClick: () => addTrack("particles") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "video", label: "Faixa", tip: "Nova faixa de v\xEDdeo", onClick: () => addTrack("video") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "captions", label: "Faixa", tip: "Nova faixa de legendas", onClick: () => addTrack("subtitle") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "audio", label: "Faixa", tip: "Nova faixa de \xE1udio", onClick: () => addTrack("audio") }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "sep" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "scissors", tip: "Cortar no cursor (Ctrl+B)", onClick: splitAtPlayhead, disabled: !sel, testId: "btn-split" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "copy", tip: "Duplicar (Ctrl+D)", onClick: duplicateSelection, disabled: !sel }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "trash", tip: "Excluir (Delete)", onClick: deleteSelection, disabled: !sel }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "magnet", tip: "\xCDm\xE3 (alinha \xE0s bordas e ao cursor)", active: snapOn, onClick: () => setSnapOn(!snapOn) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "grow" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "zoomOut", tip: "Diminuir zoom (Ctrl + roda)", onClick: () => setState({ zoom: Math.max(10, zoom / 1.3) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("input", { className: "zoomslider", type: "range", min: 10, max: 400, value: zoom, onChange: (e) => setState({ zoom: Number(e.target.value) }), "aria-label": "Zoom da timeline" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "zoomIn", tip: "Aumentar zoom (Ctrl + roda)", onClick: () => setState({ zoom: Math.min(400, zoom * 1.3) }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tl-scroll", ref: scrollRef, "data-testid": "timeline", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-inner", style: { width: contentW + HEADER_W }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-row tl-ruler", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tl-head sticky", children: "Tempo" }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tl-lane", onPointerDown: onRulerDown, "data-testid": "ruler", children: ticks.map((t) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tick", style: { left: t * zoom }, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { children: t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}` : `${t}s` }) }, t)) })
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "tl-scroll", ref: scrollRef, "data-testid": "timeline", children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-inner", style: { width: contentW + HEADER_W }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-row tl-ruler", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "tl-head sticky", children: "Tempo" }),
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-lane", onPointerDown: onRulerDown, "data-testid": "ruler", children: [
+            project.markers.map((m) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+              "span",
+              {
+                className: "marker",
+                style: { left: m.t * zoom },
+                "data-testid": "marker",
+                title: `${m.label} \u2014 ${m.t.toFixed(2)}s (duplo clique remove)`,
+                onPointerDown: (e) => {
+                  e.stopPropagation();
+                  stop();
+                  seek(m.t);
+                },
+                onDoubleClick: (e) => {
+                  e.stopPropagation();
+                  removeMarker(m.id);
+                },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "marker", size: 10 }),
+                  /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("em", { children: m.label })
+                ]
+              },
+              m.id
+            )),
+            ticks.map((t) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "tick", style: { left: t * zoom }, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}` : `${t}s` }) }, t))
+          ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-row tl-scenes", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-head sticky", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "scenes", size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-row tl-scenes", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-head sticky", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "scenes", size: 14 }),
             " Cenas"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tl-lane", children: project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "tl-lane", children: project.scenes.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
             "div",
             {
               className: `scene-block ${selection.sceneId === s.id ? "sel" : ""}`,
@@ -21882,31 +22764,31 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                 seek(starts[i]);
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { children: [
                   i + 1,
                   ". ",
                   s.name
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("em", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("em", { children: [
                   s.duration.toFixed(1),
                   "s"
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "edge right", onPointerDown: (e) => onSceneEdgeDown(e, s.id, starts[i]), "data-tip": "Arraste para mudar a dura\xE7\xE3o da cena" })
+                /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "edge right", onPointerDown: (e) => onSceneEdgeDown(e, s.id, starts[i]), "data-tip": "Arraste para mudar a dura\xE7\xE3o da cena" })
               ]
             },
             s.id
           )) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-row tl-camera", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tl-head sticky", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "camera", size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-row tl-camera", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tl-head sticky", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "camera", size: 14 }),
             " C\xE2mera"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "tl-lane", children: project.scenes.map((s, i) => {
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "tl-lane", children: project.scenes.map((s, i) => {
             const cam = cameraOf(s);
             const keys = allKeyTimes(cam);
             const animated = keys.length > 0 || s.camera.transform.zoom !== 100 || s.camera.transform.shake > 0 || s.camera.transform.x !== 0 || s.camera.transform.y !== 0 || s.camera.transform.rotation !== 0;
-            return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
               "div",
               {
                 className: `cam-block ${selection.cameraSceneId === s.id ? "sel" : ""} ${animated ? "active" : ""}`,
@@ -21919,8 +22801,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                   if (time < starts[i] || time > starts[i] + s.duration) seek(starts[i]);
                 },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "clipname", children: animated ? "C\xE2mera animada" : "C\xE2mera fixa" }),
-                  keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "clipname", children: animated ? "C\xE2mera animada" : "C\xE2mera fixa" }),
+                  keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
                     "span",
                     {
                       className: `kf ${selection.key?.owner === "cam:" + s.id && Math.abs(selection.key.t - k) < 0.5 / fps ? "sel" : ""}`,
@@ -21936,9 +22818,9 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             );
           }) })
         ] }),
-        project.tracks.map((tr, ti) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: `tl-row track ${tr.hidden || tr.muted ? "hidden" : ""} ${tr.kind === "audio" ? "audiorow" : ""}`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(TrackHeader, { trackId: tr.id, index: ti }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+        project.tracks.map((tr, ti) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: `tl-row track ${tr.hidden || tr.muted ? "hidden" : ""} ${tr.kind === "audio" ? "audiorow" : ""}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(TrackHeader, { trackId: tr.id, index: ti }),
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
             "div",
             {
               className: "tl-lane",
@@ -21949,9 +22831,22 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                 select({ clipId: null });
                 seek(xToTime(e.clientX));
               },
+              onDragOver: (e) => {
+                if (e.dataTransfer.types.includes("application/x-rafa-asset")) {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "copy";
+                }
+              },
+              onDrop: (e) => {
+                const id = e.dataTransfer.getData("application/x-rafa-asset");
+                if (!id) return;
+                e.preventDefault();
+                e.stopPropagation();
+                dropAsset(id, { time: xToTime(e.clientX), trackId: tr.id });
+              },
               children: project.scenes.map((s, si) => s.clips.filter((c) => c.trackId === tr.id).map((c) => {
                 const keys = allKeyTimes(c);
-                return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+                return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
                   "div",
                   {
                     className: `clip ${c.type} ${selection.clipId === c.id ? "sel" : ""}`,
@@ -21961,19 +22856,19 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                     "data-clip": c.id,
                     title: `${c.name} \u2014 ${c.duration.toFixed(2)}s`,
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "edge left", onPointerDown: (e) => onClipDown(e, c, starts[si], "start") }),
-                      c.type === "audio" && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Waveform, { clip: c, width: Math.max(6, c.duration * zoom) }),
-                      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "clipname", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: ICON[c.type], size: 12 }),
+                      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "edge left", onPointerDown: (e) => onClipDown(e, c, starts[si], "start") }),
+                      c.type === "audio" && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Waveform, { clip: c, width: Math.max(6, c.duration * zoom) }),
+                      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { className: "clipname", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: ICON[c.type], size: 12 }),
                         c.type === "text" || c.type === "subtitle" ? c.text.split("\n")[0] : c.name,
-                        c.effects?.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("em", { className: "fxbadge", children: "fx" }) : null,
-                        (c.type === "audio" || c.type === "video") && c.muted ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("em", { className: "fxbadge", children: "mudo" }) : null,
-                        c.type === "video" && c.speed !== 1 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("em", { className: "fxbadge", children: [
+                        c.effects?.length ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("em", { className: "fxbadge", children: "fx" }) : null,
+                        (c.type === "audio" || c.type === "video") && c.muted ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("em", { className: "fxbadge", children: "mudo" }) : null,
+                        c.type === "video" && c.speed !== 1 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("em", { className: "fxbadge", children: [
                           c.speed,
                           "\xD7"
                         ] }) : null
                       ] }),
-                      keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+                      keys.map((k) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
                         "span",
                         {
                           className: `kf ${selection.key?.owner === "clip:" + c.id && Math.abs(selection.key.t - k) < 0.5 / fps ? "sel" : ""}`,
@@ -21984,7 +22879,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
                         },
                         k
                       )),
-                      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "edge right", onPointerDown: (e) => onClipDown(e, c, starts[si], "end") })
+                      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "edge right", onPointerDown: (e) => onClipDown(e, c, starts[si], "end") })
                     ]
                   },
                   c.id
@@ -21993,59 +22888,59 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
             }
           )
         ] }, tr.id)),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "playhead", style: { left: HEADER_W + time * zoom } })
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "playhead", style: { left: HEADER_W + time * zoom } })
       ] }) })
     ] });
   }
   function TrackHeader({ trackId, index }) {
     const project = useStore((s) => s.project);
     const tr = project.tracks.find((t) => t.id === trackId);
-    const [editing, setEditing] = (0, import_react14.useState)(false);
+    const [editing, setEditing] = (0, import_react16.useState)(false);
     const count = project.scenes.reduce((n, s) => n + s.clips.filter((c) => c.trackId === trackId).length, 0);
     const upd = (label, fn) => commit(label, (p) => fn(p.tracks.find((t) => t.id === trackId)));
     const selected = useStore((s) => s.selection.trackId === trackId);
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: `tl-head sticky trackhead ${selected ? "sel" : ""}`, onPointerDown: (e) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: `tl-head sticky trackhead ${selected ? "sel" : ""}`, onPointerDown: (e) => {
       if (e.target.closest("button,input")) return;
       select({ trackId });
     }, "data-testid": "trackhead-" + tr.kind, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: ICON[tr.kind], size: 13 }),
-      editing ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("input", { autoFocus: true, defaultValue: tr.name, onBlur: (e) => {
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: ICON[tr.kind], size: 13 }),
+      editing ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("input", { autoFocus: true, defaultValue: tr.name, onBlur: (e) => {
         upd("Renomear faixa", (t) => {
           t.name = e.target.value || t.name;
         });
         setEditing(false);
-      }, onKeyDown: (e) => e.key === "Enter" && e.target.blur() }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "tname", onDoubleClick: () => setEditing(true), title: "Clique duplo para renomear", children: tr.name }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tbtns", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": "Subir camada", disabled: index === 0, onClick: () => commit("Ordem das faixas", (p) => {
+      }, onKeyDown: (e) => e.key === "Enter" && e.target.blur() }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "tname", onDoubleClick: () => setEditing(true), title: "Clique duplo para renomear", children: tr.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tbtns", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": "Subir camada", disabled: index === 0, onClick: () => commit("Ordem das faixas", (p) => {
           const [t] = p.tracks.splice(index, 1);
           p.tracks.splice(index - 1, 0, t);
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "up", size: 12 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": "Descer camada", disabled: index === project.tracks.length - 1, onClick: () => commit("Ordem das faixas", (p) => {
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "up", size: 12 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": "Descer camada", disabled: index === project.tracks.length - 1, onClick: () => commit("Ordem das faixas", (p) => {
           const [t] = p.tracks.splice(index, 1);
           p.tracks.splice(index + 1, 0, t);
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "down", size: 12 }) }),
-        tr.kind === "audio" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": tr.muted ? "Ativar som" : "Silenciar faixa", onClick: () => upd("Silenciar faixa", (t) => {
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "down", size: 12 }) }),
+        tr.kind === "audio" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": tr.muted ? "Ativar som" : "Silenciar faixa", onClick: () => upd("Silenciar faixa", (t) => {
           t.muted = !t.muted;
-        }), "data-testid": "track-mute", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: tr.muted ? "mute" : "audio", size: 12 }) }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": tr.hidden ? "Mostrar" : "Ocultar", onClick: () => upd("Visibilidade", (t) => {
+        }), "data-testid": "track-mute", children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: tr.muted ? "mute" : "audio", size: 12 }) }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": tr.hidden ? "Mostrar" : "Ocultar", onClick: () => upd("Visibilidade", (t) => {
           t.hidden = !t.hidden;
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: tr.hidden ? "eyeOff" : "eye", size: 12 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": tr.locked ? "Desbloquear" : "Bloquear", onClick: () => upd("Bloqueio", (t) => {
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: tr.hidden ? "eyeOff" : "eye", size: 12 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": tr.locked ? "Desbloquear" : "Bloquear", onClick: () => upd("Bloqueio", (t) => {
           t.locked = !t.locked;
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: tr.locked ? "lock" : "unlock", size: 12 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": "Duplicar camada", onClick: () => duplicateTrack(trackId), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "copy", size: 12 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "mini", "data-tip": count ? "Esvazie a faixa para exclu\xED-la" : "Excluir faixa", disabled: count > 0, onClick: () => commit("Excluir faixa", (p) => {
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: tr.locked ? "lock" : "unlock", size: 12 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": "Duplicar camada", onClick: () => duplicateTrack(trackId), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "copy", size: 12 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "mini", "data-tip": count ? "Esvazie a faixa para exclu\xED-la" : "Excluir faixa", disabled: count > 0, onClick: () => commit("Excluir faixa", (p) => {
           p.tracks = p.tracks.filter((t) => t.id !== trackId);
-        }), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "trash", size: 12 }) })
+        }), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "trash", size: 12 }) })
       ] })
     ] });
   }
 
   // src/ui/TopBar.tsx
-  var import_react15 = __toESM(require_react());
-  var import_jsx_runtime16 = __toESM(require_jsx_runtime());
+  var import_react17 = __toESM(require_react());
+  var import_jsx_runtime17 = __toESM(require_jsx_runtime());
   function useNow(ms) {
-    const [now, setNow] = (0, import_react15.useState)(Date.now());
-    (0, import_react15.useEffect)(() => {
+    const [now, setNow] = (0, import_react17.useState)(Date.now());
+    (0, import_react17.useEffect)(() => {
       const id = setInterval(() => setNow(Date.now()), ms);
       return () => clearInterval(id);
     }, [ms]);
@@ -22063,15 +22958,62 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       const s = Math.max(0, Math.round((now - savedAt) / 1e3));
       text = s < 60 ? `Salvo h\xE1 ${s} segundo${s === 1 ? "" : "s"}` : `Salvo h\xE1 ${Math.round(s / 60)} min`;
     } else text = "Salvo";
-    return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: `savestatus ${dirty ? "dirty" : ""}`, "data-testid": "save-status", title: path || "", children: text });
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: `savestatus ${dirty ? "dirty" : ""}`, "data-testid": "save-status", title: path || "", children: text });
   }
   function QueueButton() {
     const { jobs: jobs2 } = useQueue();
     const active = jobs2.filter((j) => j.status === "queued" || j.status === "running");
     const running2 = jobs2.find((j) => j.status === "running");
-    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { className: "queuebtn", onClick: () => setState({ modal: { kind: "queue" } }), "data-tip": "Fila e hist\xF3rico de exporta\xE7\xE3o", "data-testid": "btn-queue", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "queue", size: 16 }),
-      active.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "qbadge", children: running2?.progress ? running2.progress.percent + "%" : active.length })
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "queuebtn", onClick: () => setState({ modal: { kind: "queue" } }), "data-tip": "Fila e hist\xF3rico de exporta\xE7\xE3o", "data-testid": "btn-queue", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "queue", size: 16 }),
+      active.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "qbadge", children: running2?.progress ? running2.progress.percent + "%" : active.length })
+    ] });
+  }
+  function Notifications() {
+    const list = useStore((s) => s.notifications);
+    const [open, setOpen] = (0, import_react17.useState)(false);
+    const unread = list.filter((n) => !n.read).length;
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "menuwrap", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "queuebtn", onClick: () => {
+        setOpen(!open);
+        if (!open) setTimeout(markNotificationsRead, 1500);
+      }, "data-tip": "Notifica\xE7\xF5es", "data-testid": "btn-notifications", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "bell", size: 16 }),
+        unread > 0 && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "qbadge", children: unread })
+      ] }),
+      open && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dropdown notif", onMouseLeave: () => setOpen(false), "data-testid": "notifications", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "ddhead", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: "Notifica\xE7\xF5es" }),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { className: "linkbtn", onClick: clearNotifications, children: "limpar" })
+        ] }),
+        !list.length && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "muted small", style: { padding: 10 }, children: "Nada por aqui." }),
+        list.slice(0, 40).map((n) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: `nitem ${n.kind} ${n.read ? "" : "unread"}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: n.text }),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("em", { children: new Date(n.at).toLocaleTimeString() })
+        ] }, n.id))
+      ] })
+    ] });
+  }
+  function Menu({ label, items: items2 }) {
+    const [open, setOpen] = (0, import_react17.useState)(false);
+    const ref = (0, import_react17.useRef)(null);
+    (0, import_react17.useEffect)(() => {
+      if (!open) return;
+      const close2 = (e) => {
+        if (!ref.current?.contains(e.target)) setOpen(false);
+      };
+      window.addEventListener("mousedown", close2);
+      return () => window.removeEventListener("mousedown", close2);
+    }, [open]);
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "menuwrap", ref, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { className: `menubtn ${open ? "on" : ""}`, onClick: () => setOpen(!open), "data-testid": "menu-" + label, children: label }),
+      open && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dropdown", children: items2.map((it, i) => it === "sep" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "ddsep" }, i) : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "dditem", disabled: it.disabled, onClick: () => {
+        setOpen(false);
+        it.action();
+      }, "data-testid": it.testId, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: it.label }),
+        it.shortcut && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("em", { children: it.shortcut })
+      ] }, i)) })
     ] });
   }
   function TopBar() {
@@ -22079,127 +23021,192 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const presetId = useStore((s) => s.project.settings.presetId);
     const canUndo = useStore((s) => s.canUndo);
     const canRedo = useStore((s) => s.canRedo);
-    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("header", { className: "topbar", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "brand", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "logo", children: "R" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("b", { children: "RAFA STUDIO" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("em", { children: "AI" })
+    const layout = useStore((s) => s.layout);
+    const sc = useStore((s) => s.settings?.shortcuts);
+    const k = (id) => shortcutFor(id, sc);
+    const panel = (p) => () => {
+      if (getState().layout === "studio") setState({ layout: "classic" });
+      setState({ panel: p });
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("header", { className: "topbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "brand", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "logo", children: "R" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: "RAFA STUDIO" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("em", { children: "AI" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tbgroup", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "newFile", tip: "Novo projeto", onClick: () => setState({ modal: { kind: "new" } }), testId: "btn-new" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "open", tip: "Abrir projeto", onClick: openProjectDialog, testId: "btn-open" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "save", tip: "Salvar (Ctrl+S)", onClick: save, testId: "btn-save" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "textbtn", onClick: saveAs, "data-tip": "Salvar como\u2026", children: "Salvar como" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "sep" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "undo", tip: "Desfazer (Ctrl+Z)", onClick: doUndo, disabled: !canUndo, testId: "btn-undo" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "redo", tip: "Refazer (Ctrl+Shift+Z)", onClick: doRedo, disabled: !canRedo, testId: "btn-redo" })
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("nav", { className: "menubar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "Arquivo", items: [
+          { label: "Novo projeto\u2026", action: () => setState({ modal: { kind: "new" } }), testId: "mi-new" },
+          { label: "Abrir\u2026", action: openProjectDialog },
+          { label: "Salvar", action: save, shortcut: k("save") },
+          { label: "Salvar como\u2026", action: saveAs },
+          "sep",
+          { label: "Importar arquivos\u2026", action: () => {
+            setState({ panel: "assets", layout: "classic" });
+            setTimeout(() => document.querySelector("[data-testid=file-input]")?.click(), 50);
+          } },
+          { label: "Exportar\u2026", action: () => {
+            stop();
+            setState({ modal: { kind: "export" } });
+          }, shortcut: k("export") },
+          { label: "Fila de exporta\xE7\xE3o", action: () => setState({ modal: { kind: "queue" } }) },
+          "sep",
+          { label: "Configura\xE7\xF5es", action: () => setState({ modal: { kind: "settings" } }), testId: "mi-settings" }
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "Editar", items: [
+          { label: "Desfazer", action: doUndo, shortcut: k("undo"), disabled: !canUndo },
+          { label: "Refazer", action: doRedo, shortcut: k("redo"), disabled: !canRedo },
+          "sep",
+          { label: "Copiar", action: () => runAction("copy"), shortcut: k("copy") },
+          { label: "Colar", action: () => runAction("paste"), shortcut: k("paste") },
+          { label: "Duplicar", action: () => runAction("duplicate"), shortcut: k("duplicate") },
+          { label: "Cortar no cursor", action: () => runAction("split"), shortcut: k("split") },
+          { label: "Excluir", action: () => runAction("delete"), shortcut: k("delete") },
+          "sep",
+          { label: "Adicionar marcador", action: () => runAction("marker"), shortcut: k("marker"), testId: "mi-marker" }
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "Inserir", items: [
+          { label: "Cena", action: addSceneAfterSelected },
+          { label: "Texto", action: panel("text") },
+          { label: "Part\xEDculas", action: panel("particles") },
+          { label: "Efeitos e transi\xE7\xF5es", action: panel("effects") },
+          { label: "\xC1udio e narra\xE7\xE3o", action: panel("audio") },
+          { label: "Legendas", action: panel("captions") },
+          { label: "Personagem", action: panel("characters") }
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "IA", items: [
+          { label: "AI Director", action: panel("ai") },
+          { label: "Chat de edi\xE7\xE3o", action: () => runAction("chat"), shortcut: k("chat") },
+          { label: "Gerar Short", action: panel("shorts") },
+          { label: "Edi\xE7\xE3o autom\xE1tica", action: panel("autoedit") },
+          { label: "Templates e lote", action: panel("templates") },
+          "sep",
+          { label: "Providers de IA\u2026", action: () => setState({ modal: { kind: "settings", tab: "ai" } }) }
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "Exibir", items: [
+          { label: layout === "studio" ? "Modo cl\xE1ssico" : "Modo Est\xFAdio IA", action: () => runAction("studio"), shortcut: k("studio"), testId: "mi-studio" },
+          { label: "Pr\xE9via: qualidade alta", action: () => setState({ previewQuality: "high" }) },
+          { label: "Pr\xE9via: qualidade autom\xE1tica", action: () => setState({ previewQuality: "auto" }) },
+          { label: "Recursos do sistema", action: panel("system") },
+          { label: "Diagn\xF3stico", action: () => setState({ modal: { kind: "settings", tab: "diagnostics" } }) }
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Menu, { label: "Ajuda", items: [
+          { label: "Atalhos de teclado", action: () => setState({ modal: { kind: "settings", tab: "shortcuts" } }) },
+          { label: "Sobre o Rafa Studio AI", action: () => setState({ modal: { kind: "about" } }) }
+        ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "projname", "data-testid": "project-name", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "tbgroup", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "undo", tip: `Desfazer (${k("undo")})`, onClick: doUndo, disabled: !canUndo, testId: "btn-undo" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "redo", tip: `Refazer (${k("redo")})`, onClick: doRedo, disabled: !canRedo, testId: "btn-redo" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "newFile", tip: "Novo projeto", onClick: () => setState({ modal: { kind: "new" } }), testId: "btn-new" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "open", tip: "Abrir projeto", onClick: openProjectDialog, testId: "btn-open" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "save", tip: `Salvar (${k("save")})`, onClick: save, testId: "btn-save" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { className: "textbtn", onClick: saveAs, "data-tip": "Salvar como\u2026", children: "Salvar como" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "projname", "data-testid": "project-name", children: [
         name,
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(SaveStatus, {})
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(SaveStatus, {})
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "tbgroup right", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Select, { value: presetId, options: FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} \xB7 ${f.ratio}` })), onChange: (v) => setProjectSettings(v), testId: "format-select" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(IconButton, { icon: "settings", tip: "Configura\xE7\xF5es", onClick: () => setState({ modal: { kind: "settings" } }), testId: "btn-settings" }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(QueueButton, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "btn primary", onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "tbgroup right", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: `studiotoggle ${layout === "studio" ? "on" : ""}`, onClick: () => runAction("studio"), "data-testid": "btn-studio", "data-tip": `Modo Est\xFAdio IA (${k("studio")})`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "sparkle", size: 13 }),
+          " Est\xFAdio IA"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Select, { value: presetId, options: FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} \xB7 ${f.ratio}` })), onChange: (v) => setProjectSettings(v), testId: "format-select" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Notifications, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(IconButton, { icon: "settings", tip: "Configura\xE7\xF5es", onClick: () => setState({ modal: { kind: "settings" } }), testId: "btn-settings" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(QueueButton, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { className: "btn primary", onClick: () => {
           stop();
           setState({ modal: { kind: "export" } });
-        }, "data-testid": "btn-export", "data-tip": "Exportar (Ctrl+E)", children: "EXPORTAR" })
+        }, "data-testid": "btn-export", "data-tip": `Exportar (${k("export")})`, children: "EXPORTAR" })
       ] })
     ] });
   }
 
   // src/ui/App.tsx
-  var import_jsx_runtime17 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime18 = __toESM(require_jsx_runtime());
   function isTyping(e) {
     const t = e.target;
     return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
   }
+  function runAction(id, e) {
+    switch (id) {
+      case "playPause":
+        togglePlay();
+        break;
+      case "save":
+        save();
+        break;
+      case "undo":
+        doUndo();
+        break;
+      case "redo":
+        doRedo();
+        break;
+      case "export":
+        stop();
+        setState({ modal: { kind: "export" } });
+        break;
+      case "delete":
+        deleteSelection();
+        break;
+      case "duplicate":
+        duplicateSelection();
+        break;
+      case "split":
+        splitAtPlayhead();
+        break;
+      case "copy":
+        copySelection();
+        break;
+      case "paste":
+        paste();
+        break;
+      case "marker":
+        addMarker();
+        break;
+      case "studio":
+        setState({ layout: getState().layout === "studio" ? "classic" : "studio" });
+        break;
+      case "chat": {
+        if (getState().layout !== "studio") setState({ panel: "chat" });
+        setTimeout(() => document.querySelector("[data-testid=chat-input]")?.focus(), 30);
+        break;
+      }
+      case "prevFrame":
+        stepFrames(e?.shiftKey ? -10 : -1);
+        break;
+      case "nextFrame":
+        stepFrames(e?.shiftKey ? 10 : 1);
+        break;
+      case "start":
+        stop();
+        seek(0);
+        break;
+      case "end":
+        stop();
+        seek(totalDuration(getState().project));
+        break;
+    }
+  }
   function useShortcuts() {
-    (0, import_react16.useEffect)(() => {
+    (0, import_react18.useEffect)(() => {
       const onKey = (e) => {
-        const mod = e.ctrlKey || e.metaKey;
-        const k = e.key.toLowerCase();
-        if (mod && k === "s") {
-          e.preventDefault();
-          save();
-          return;
-        }
-        if (mod && k === "e") {
-          e.preventDefault();
-          stop();
-          setState({ modal: { kind: "export" } });
-          return;
-        }
+        const map = keymap(getState().settings?.shortcuts);
+        let combo = comboOf(e);
+        if (!combo) return;
+        if (/^Shift\+Arrow(Left|Right)$/.test(combo)) combo = combo.replace("Shift+", "");
+        const action = map.get(combo.toUpperCase()) || (combo === "Ctrl+Y" ? "redo" : combo === "Backspace" ? "delete" : null);
+        const global = action === "save" || action === "export" || action === "studio" || action === "chat";
         if (getState().modal) {
           if (e.key === "Escape" && getState().modal?.kind !== "recovery") setState({ modal: null });
-          return;
+          if (!global) return;
         }
-        if (isTyping(e)) return;
-        if (mod && k === "z" && e.shiftKey) {
+        if (!global && isTyping(e)) return;
+        if (action) {
           e.preventDefault();
-          doRedo();
-          return;
-        }
-        if (mod && k === "y") {
-          e.preventDefault();
-          doRedo();
-          return;
-        }
-        if (mod && k === "z") {
-          e.preventDefault();
-          doUndo();
-          return;
-        }
-        if (mod && k === "d") {
-          e.preventDefault();
-          duplicateSelection();
-          return;
-        }
-        if (mod && k === "b") {
-          e.preventDefault();
-          splitAtPlayhead();
-          return;
-        }
-        if (mod && k === "c") {
-          e.preventDefault();
-          copySelection();
-          return;
-        }
-        if (mod && k === "v") {
-          e.preventDefault();
-          paste();
-          return;
-        }
-        if (e.key === " ") {
-          e.preventDefault();
-          togglePlay();
-          return;
-        }
-        if (e.key === "Delete" || e.key === "Backspace") {
-          e.preventDefault();
-          deleteSelection();
-          return;
-        }
-        if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          stepFrames(e.shiftKey ? -10 : -1);
-          return;
-        }
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          stepFrames(e.shiftKey ? 10 : 1);
-          return;
-        }
-        if (e.key === "Home") {
-          stop();
-          seek(0);
-          return;
-        }
-        if (e.key === "End") {
-          stop();
-          seek(totalDuration(getState().project));
+          runAction(action, e);
           return;
         }
         if (e.key === "Escape") setState({ selection: { ...getState().selection, clipId: null, cameraSceneId: null, trackId: null, key: null } });
@@ -22208,49 +23215,109 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       return () => window.removeEventListener("keydown", onKey);
     }, []);
   }
+  function useSettingsEffects() {
+    (0, import_react18.useEffect)(() => {
+      let last = null;
+      let sys = null;
+      host.systemInfo().then((i) => {
+        sys = i;
+        apply(true);
+      }).catch(() => {
+      });
+      const apply = (force = false) => {
+        const s = getState().settings;
+        if (!s || s === last && !force) return;
+        last = s;
+        applyAppearance(s.appearance);
+        setPerfMode(s.performance?.mode || "auto", sys);
+        setMasterVolume((s.audio?.masterVolume ?? 100) / 100);
+      };
+      return subscribe(() => apply());
+    }, []);
+  }
   function App() {
     const ready = useStore((s) => s.ready);
     const toasts = useStore((s) => s.toasts);
-    const [dragOver, setDragOver] = (0, import_react16.useState)(false);
-    const [timelineH, setTimelineH] = (0, import_react16.useState)(() => {
+    const layout = useStore((s) => s.layout);
+    const [dragOver, setDragOver] = (0, import_react18.useState)(false);
+    const [timelineH, setTimelineH] = (0, import_react18.useState)(() => {
       try {
         return Number(localStorage.getItem("rafa.timelineH")) || 300;
       } catch {
         return 300;
       }
     });
-    (0, import_react16.useEffect)(() => {
+    const [chatH, setChatH] = (0, import_react18.useState)(220);
+    (0, import_react18.useEffect)(() => {
       try {
         localStorage.setItem("rafa.timelineH", String(timelineH));
       } catch {
       }
     }, [timelineH]);
     useShortcuts();
-    (0, import_react16.useEffect)(() => {
+    useSettingsEffects();
+    (0, import_react18.useEffect)(() => {
       (async () => {
         try {
-          loadSettings();
+          await loadSettings();
+          const st = getState().settings;
+          if (st?.preview?.quality) setState({ previewQuality: st.preview.quality });
+          await loadPlugins();
           const rec = await host.readRecovery();
-          await newProject();
+          await newProject(st?.project?.defaultPreset || "tiktok", st?.project?.defaultFps || 30);
           if (rec && rec.json) setState({ modal: { kind: "recovery", data: rec } });
+          log("info", "app", "Rafa Studio iniciado");
         } catch (e) {
-          toast("Falha ao iniciar o servi\xE7o local: " + e.message, "error", 1e4);
+          log("error", "app", "Falha ao iniciar", e);
+          toast("Falha ao iniciar o servi\xE7o local: " + friendly(e), "error", 1e4);
         }
         setState({ ready: true });
       })();
-      const id = setInterval(autosaveTick, 2e3);
-      const onErr = (ev) => toast("Erro: " + ev.message, "error", 6e3);
+      let timer = 0;
+      const schedule2 = () => {
+        const sec = getState().settings?.general?.autosaveSeconds || 2;
+        timer = window.setTimeout(async () => {
+          await autosaveTick();
+          schedule2();
+        }, sec * 1e3);
+      };
+      schedule2();
+      const prune = window.setInterval(pruneToasts, 1e3);
+      const onErr = (ev) => {
+        log("error", "window", ev.message, { file: ev.filename, line: ev.lineno });
+        toast("Erro: " + friendly(ev.error || ev.message), "error", 6e3);
+      };
+      const onRej = (ev) => {
+        log("error", "promise", String(ev.reason?.message || ev.reason), ev.reason);
+        toast("Erro: " + friendly(ev.reason), "error", 6e3);
+      };
       window.addEventListener("error", onErr);
+      window.addEventListener("unhandledrejection", onRej);
       return () => {
-        clearInterval(id);
+        clearTimeout(timer);
+        clearInterval(prune);
         window.removeEventListener("error", onErr);
+        window.removeEventListener("unhandledrejection", onRej);
       };
     }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+    const splitter = (get, set, min, max) => (e) => {
+      const y0 = e.clientY;
+      const move = (ev) => set(Math.max(min, Math.min(max(), get - (ev.clientY - y0))));
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    };
+    const studio = layout === "studio";
+    const rows = studio ? `48px minmax(0, 1fr) 5px ${timelineH}px 5px ${chatH}px` : `48px minmax(0, 1fr) 5px ${timelineH}px`;
+    return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
       "div",
       {
-        className: "app",
-        style: { gridTemplateRows: `48px minmax(0, 1fr) 5px ${timelineH}px` },
+        className: `app ${studio ? "studio" : ""}`,
+        style: { gridTemplateRows: rows },
+        "data-testid": "app",
         onDragOver: (e) => {
           if (e.dataTransfer.types.includes("Files")) {
             e.preventDefault();
@@ -22267,37 +23334,37 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           importFiles(Array.from(e.dataTransfer.files));
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(TopBar, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("main", { className: "workspace", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Sidebar, {}),
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Preview, {}),
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Inspector, {})
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(TopBar, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("main", { className: "workspace", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Painel lateral", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Sidebar, {}) }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Pr\xE9via", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Preview, {}) }),
+            !studio && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Inspector, {}) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "splitter", "data-tip": "Arraste para redimensionar a timeline", onPointerDown: (e) => {
-            const y0 = e.clientY;
-            const h0 = timelineH;
-            const move = (ev) => setTimelineH(Math.max(150, Math.min(window.innerHeight - 260, h0 - (ev.clientY - y0))));
-            const up = () => {
-              window.removeEventListener("pointermove", move);
-              window.removeEventListener("pointerup", up);
-            };
-            window.addEventListener("pointermove", move);
-            window.addEventListener("pointerup", up);
-          } }),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Timeline, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Modals, {}),
-          !ready && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "loading", children: "Iniciando Rafa Studio AI\u2026" }),
-          dragOver && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dropoverlay", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { children: "Solte para importar para os Assets" }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "toasts", children: toasts.map((t) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: `toast ${t.kind}`, children: t.text }, t.id)) })
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "splitter", onPointerDown: splitter(timelineH, setTimelineH, 150, () => window.innerHeight - 260) }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Timeline", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Timeline, {}) }),
+          studio && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "splitter", onPointerDown: splitter(chatH, setChatH, 120, () => window.innerHeight - 400) }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { className: "studiochat", "data-testid": "studio-chat", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "studiochat-head", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("b", { children: "CHAT IA" }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "muted small", children: "Converse enquanto edita: \u201Ccria uma abertura de 5 segundos\u201D, \u201Cdeixa mais cinematogr\xE1fica\u201D, \u201Cfaz uma vers\xE3o para Shorts\u201D\u2026" })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Chat", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ChatView, { compact: true }) })
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ErrorBoundary, { name: "Janela", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Modals, {}) }),
+          !ready && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "loading", children: "Iniciando Rafa Studio AI\u2026" }),
+          dragOver && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dropoverlay", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { children: "Solte para importar para os Assets" }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "toasts", children: toasts.map((t) => /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: `toast ${t.kind}`, children: t.text }, t.id)) })
         ]
       }
     );
   }
 
   // src/main.tsx
-  var import_jsx_runtime18 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime19 = __toESM(require_jsx_runtime());
   window.rafaDebug = { getState, drawn: allDrawn };
-  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime18.jsx)(App, {}));
+  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime19.jsx)(App, {}));
 })();
 /*! Bundled license information:
 

@@ -14,6 +14,8 @@ import { chunkWords } from '../subtitles/timing';
 import { CAPTION_STYLES } from '../engine/captions';
 import { createSubtitleClip } from '../model/defaults';
 import { activeProvider, generateImageAsset } from './ai';
+import { fillOps, pluginTemplates } from '../plugins/registry';
+import type { Op } from '../ai/types';
 import { ensureTrack, select } from './actions';
 import { addMediaToTimeline, generateCaptions, generateVoice } from './media';
 import { commit, getState, setState, toast } from './store';
@@ -305,6 +307,23 @@ export function buildFromBuiltin(templateId: string, values: Record<string, stri
   return p;
 }
 
+export function buildFromPlugin(templateId: string, values: Record<string, string>): Project {
+  const t = pluginTemplates.find((x) => x.id === templateId);
+  if (!t) throw new Error('Template de plugin não encontrado: ' + templateId);
+  const vals = Object.fromEntries(t.fields.map((f) => [f.key, values[f.key] ?? f.default ?? '']));
+  const p = freshProject(getState().project);
+  const r = applyOps(p, fillOps(t.ops, vals) as Op[], { time: 0, selectedClipId: null });
+  if (r.warnings.length) toast('Template: ' + r.warnings.join(' · '), 'error', 7000);
+  p.metadata.templateId = templateId;
+  return p;
+}
+
+export function applyPluginTemplate(templateId: string, values: Record<string, string>) {
+  const built = buildFromPlugin(templateId, values);
+  commit('Template: ' + templateId, (p) => { Object.assign(p, { ...built, id: p.id, aiHistory: p.aiHistory }); });
+  setState({ time: 0 });
+}
+
 export function applyBuiltinTemplate(templateId: string, values: Record<string, string>, opts: { format?: string; duration?: number } = {}) {
   const built = buildFromBuiltin(templateId, values, opts);
   commit('Template: ' + templateId, (p) => { Object.assign(p, { ...built, id: p.id, aiHistory: p.aiHistory }); });
@@ -345,13 +364,13 @@ export function applyUserTemplate(tpl: Project, values: Record<string, string>) 
 }
 
 /** Produção em lote: um vídeo por linha de dados, exportados automaticamente pela fila. */
-export async function runBatch(source: { kind: 'builtin'; id: string } | { kind: 'user'; id: string }, rows: Record<string, string>[], opts: { format?: string; duration?: number; namePattern: string; resolution: number }) {
+export async function runBatch(source: { kind: 'builtin' | 'user' | 'plugin'; id: string }, rows: Record<string, string>[], opts: { format?: string; duration?: number; namePattern: string; resolution: number }) {
   const s = getState();
   let userTpl: Project | null = null;
   if (source.kind === 'user') userTpl = (await loadUserTemplate(source.id)).project;
   const ids: string[] = [];
   rows.forEach((row, i) => {
-    const p = source.kind === 'builtin' ? buildFromBuiltin(source.id, row, opts) : buildFromUser(userTpl!, row);
+    const p = source.kind === 'builtin' ? buildFromBuiltin(source.id, row, opts) : source.kind === 'plugin' ? buildFromPlugin(source.id, row) : buildFromUser(userTpl!, row);
     const name = opts.namePattern.replace(/\{\{\s*n\s*\}\}/g, String(i + 1)).replace(/\{\{\s*([\p{L}\w-]+)\s*\}\}/gu, (_, k) => row[k] ?? '').replace(/[\\/:*?"<>|]+/g, '').trim() || `video-${i + 1}`;
     p.name = name;
     ids.push(enqueue(p, s.assetsDir, { name, quality: 'alta', resolution: opts.resolution }).id);

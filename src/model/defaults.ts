@@ -2,7 +2,7 @@ import type {
   Asset, AudioClip, AudioRole, Camera, Crop, ImageClip, ParticleClip, Project, Scene, SubtitleClip, TextClip, TextStyle, Track, TrackKind, Transform, VideoClip,
 } from './types';
 
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '1.0.0';
 
 export const FORMAT_PRESETS = [
   { id: 'tiktok', label: 'TikTok', width: 1080, height: 1920, ratio: '9:16' },
@@ -42,7 +42,7 @@ export function createProject(presetId = 'tiktok', fps = 30): Project {
   const p = FORMAT_PRESETS.find((f) => f.id === presetId) || FORMAT_PRESETS[0];
   return {
     format: 'rafa-studio-project',
-    version: 2,
+    version: 3,
     id: uid('prj_'),
     name: 'Projeto sem título',
     settings: { presetId: p.id, width: p.width, height: p.height, fps },
@@ -54,6 +54,7 @@ export function createProject(presetId = 'tiktok', fps = 30): Project {
     assetFolders: [],
     characters: [],
     aiHistory: [],
+    markers: [],
     createdAt: new Date().toISOString(),
     metadata: { app: 'Rafa Studio AI', appVersion: APP_VERSION },
   };

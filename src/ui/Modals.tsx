@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { host } from '../host/host';
 import { cancelJob, clearFinished, enqueue, loadHistory, useQueue } from '../export/queue';
-import { FORMAT_PRESETS, FPS_OPTIONS } from '../model/defaults';
+import { APP_VERSION, FORMAT_PRESETS, FPS_OPTIONS } from '../model/defaults';
+import { exportFormats } from '../plugins/registry';
 import { totalDuration, totalFrames } from '../model/project';
 import { newProject, openPath, restoreRecovery, saveTo, setProjectSettings, stop } from '../store/actions';
 import { getState, setState, toast, useStore } from '../store/store';
@@ -29,6 +30,13 @@ export function Modals() {
     case 'export': return <ExportDialog />;
     case 'queue': return <QueueDialog />;
     case 'settings': return <SettingsDialog tab={modal.tab} />;
+    case 'about': return (
+      <Shell title="Sobre o Rafa Studio AI" onClose={close} testId="about-dialog">
+        <p><b>Rafa Studio AI</b> {APP_VERSION} — estúdio local de vídeo e animação para TikTok, Shorts, Reels e YouTube.</p>
+        <p className="muted small">Editor, motor de renderização e exportação rodam no seu computador (Electron + React + Canvas + FFmpeg). Recursos de IA usam o interpretador local ou os providers que você configurar.</p>
+        <footer><button className="btn primary" onClick={close}>Fechar</button></footer>
+      </Shell>
+    );
     case 'open': return <OpenDialog />;
     case 'saveAs': return <SaveAsDialog />;
     case 'new': return <NewDialog />;
@@ -55,8 +63,9 @@ export function Modals() {
 }
 
 function NewDialog() {
-  const [preset, setPreset] = useState('tiktok');
-  const [fps, setFps] = useState(30);
+  const defaults = useStore((s) => s.settings?.project) || {};
+  const [preset, setPreset] = useState<string>(defaults.defaultPreset || 'tiktok');
+  const [fps, setFps] = useState<number>(defaults.defaultFps || 30);
   const [name, setName] = useState('Meu vídeo');
   const dirty = useStore((s) => s.dirty);
   return (
@@ -129,7 +138,10 @@ function SaveAsDialog() {
 function ExportDialog() {
   const project = useStore((s) => s.project);
   const assetsDir = useStore((s) => s.assetsDir);
-  const [quality, setQuality] = useState<'alta' | 'media' | 'rapida'>('alta');
+  const exportDefaults = useStore((s) => s.settings?.export) || {};
+  const [quality, setQuality] = useState<'alta' | 'media' | 'rapida'>(exportDefaults.quality || 'alta');
+  const [formatId, setFormatId] = useState('');
+  const fmt = exportFormats.find((f) => f.id === formatId) || exportFormats[0];
   const [resolution, setResolution] = useState(1);
   const [name, setName] = useState(project.name);
   const [outPath, setOutPath] = useState<string | undefined>();
@@ -143,11 +155,15 @@ function ExportDialog() {
   const phase = !job ? 'setup' : job.status === 'queued' || job.status === 'running' ? 'running' : job.status === 'done' ? 'done' : job.status === 'error' ? 'error' : 'setup';
   const prog = job?.progress;
   const result = job?.result;
+  const revealed = useRef(false);
+  useEffect(() => {
+    if (result && exportDefaults.openFolderWhenDone && !revealed.current) { revealed.current = true; host.revealFile(result.outPath).catch(() => {}); }
+  }, [result, exportDefaults.openFolderWhenDone]);
   const big = st.width * st.height * resolution * resolution > 3840 * 2160 * 0.99;
 
   function start(background: boolean) {
     stop();
-    const j = enqueue(project, assetsDir, { name: name || 'video', outPath, quality, resolution });
+    const j = enqueue(project, assetsDir, { name: name || 'video', outPath, quality, resolution, presetId: formatId || undefined });
     if (background) { toast('Adicionado à fila de exportação.'); close(); return; }
     setJobId(j.id);
   }
@@ -172,12 +188,15 @@ function ExportDialog() {
               <label>FPS<Select value={st.fps} options={FPS_OPTIONS.map((f) => ({ value: f, label: `${f} fps` }))} onChange={(v) => setProjectSettings(st.presetId, v)} /></label>
             </div>
             <div className="formrow">
+              <label>Formato<Select value={formatId} options={exportFormats.map((f) => ({ value: f.id, label: f.label }))} onChange={setFormatId} testId="export-format" /></label>
+            </div>
+            <div className="formrow">
               <label>Qualidade<Select value={quality} options={[{ value: 'alta', label: 'Alta (CRF 18)' }, { value: 'media', label: 'Média (CRF 21)' }, { value: 'rapida', label: 'Rápida (CRF 24)' }]} onChange={setQuality} /></label>
               <label>Resolução<Select value={resolution} options={[{ value: 1, label: `${st.width}×${st.height} (completa)` }, { value: 0.5, label: `${st.width / 2}×${st.height / 2} (rascunho)` }]} onChange={setResolution} testId="export-resolution" /></label>
             </div>
             {big && <p className="muted small">4K usa bastante memória e leva mais tempo; o editor continua utilizável enquanto exporta.</p>}
             <p className="muted small">
-              MP4 · H.264 · yuv420p · AAC 48 kHz · faststart — compatível com {preset?.label || 'redes sociais'}. Duração: {totalDuration(project).toFixed(2)}s · {totalFrames(project)} quadros.
+              {fmt.ext === 'mp4' ? 'MP4 · H.264 · yuv420p · AAC 48 kHz · faststart' : `${fmt.label} (formato de plugin)`} — {preset?.label || 'redes sociais'}. Duração: {totalDuration(project).toFixed(2)}s · {totalFrames(project)} quadros.
             </p>
             {host.nativeDialogs
               ? <div className="formrow"><button className="btn small" onClick={async () => { const p = await host.pickExportPath(name); if (p) setOutPath(p); }}><Icon name="folder" size={13} /> Escolher local…</button><code className="small">{outPath || 'Pasta padrão: RafaStudio/Exportacoes'}</code></div>

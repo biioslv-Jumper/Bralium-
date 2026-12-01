@@ -2,6 +2,7 @@
 import { host } from '../host/host';
 import type { Asset } from '../model/types';
 import type { ImageSource } from './render';
+import { perf } from '../utils/perf';
 
 type Entry = { img: HTMLImageElement; ready: boolean; failed: boolean; promise: Promise<void> };
 const cache = new Map<string, Entry>();
@@ -12,7 +13,10 @@ export function notifyAssetChange() { listeners.forEach((l) => l()); }
 
 function load(url: string): Entry {
   let e = cache.get(url);
-  if (e) return e;
+  if (e) { cache.delete(url); cache.set(url, e); return e; } // LRU: o mais usado vai para o fim
+  // Gerenciamento de memória: limita imagens decodificadas em cache.
+  const max = perf().imageCacheMax;
+  while (cache.size >= max) { const k = cache.keys().next().value as string; const old = cache.get(k); if (old) old.img.src = ''; cache.delete(k); }
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.decoding = 'async';

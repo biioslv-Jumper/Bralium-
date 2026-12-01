@@ -6,7 +6,7 @@ import { buildContext } from '../context';
 import type { AiPlan, Op } from '../types';
 
 const OPS = ['setFormat', 'setProjectName', 'addScene', 'setScene', 'deleteScene', 'duplicateScene', 'clearProject', 'addText', 'addImage', 'addParticles', 'addAudio',
-  'setClip', 'animate', 'retime', 'deleteClip', 'duplicateClip', 'addEffect', 'removeEffects', 'camera', 'cameraSpeed', 'transition', 'captions', 'setTotalDuration'];
+  'setClip', 'animate', 'retime', 'replaceAsset', 'deleteClip', 'duplicateClip', 'addEffect', 'removeEffects', 'camera', 'cameraSpeed', 'transition', 'captions', 'setTotalDuration'];
 
 export const OP_SCHEMA = `Operações disponíveis (JSON):
 - {"op":"setFormat","preset":"tiktok|shorts|reels|youtube|square|youtube4k"}
@@ -19,6 +19,7 @@ export const OP_SCHEMA = `Operações disponíveis (JSON):
 - {"op":"addAudio","asset":"<id, nome ou *>","role":"music|voice|sfx|ambient","scene":1,"start":0,"volume":80}
 - {"op":"setClip","clip":"<id>|selected|@label","x":"+100","y":0,"scale":"*1.3","rotation":15,"opacity":100,"duration":5,"text":"…","size":"*1.2","color":"#ff0000","font":"Impact","animIn":"pop"}
 - {"op":"animate","clip":…,"prop":"x|y|scale|scaleX|scaleY|rotation|opacity|blur","from":0,"to":"+300","start":0,"end":3,"easing":"linear|easeIn|easeOut|easeInOut|cubic|back|elastic|bounce"}
+- {"op":"replaceAsset","clip":…,"asset":"<id ou nome>"} (troca imagem/vídeo/áudio do elemento)
 - {"op":"retime","clip":…,"duration":5} · {"op":"deleteClip","clip":…} · {"op":"duplicateClip","clip":…}
 - {"op":"addEffect","scene":…|"clip":…,"effect":"blur|glow|shadow|brightness|contrast|saturation|vignette|noise|rgbSplit|glitch|shake","params":{…}}
 - {"op":"removeEffects","scene":…|"clip":…,"effect":"…"}

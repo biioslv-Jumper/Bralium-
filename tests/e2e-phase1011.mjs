@@ -1,0 +1,217 @@
+// Teste ponta a ponta das Fases 10–11: configurações (todas as categorias com efeito real), atalhos,
+// menus, notificações, logs/diagnóstico, captura de erros, plugins (efeitos, estilos, template, WebM/GIF),
+// marcadores, arrastar assets, backup e migração do formato, modos de desempenho e Modo Estúdio IA.
+import fs from 'fs';
+import path from 'path';
+import { checker, ffprobe, helpers, makeHome, makeTestImage, shots, startApp } from './lib.mjs';
+
+const home = makeHome('rafa-p1011-');
+const { ok, fail, count } = checker();
+const img = makeTestImage(home, 'foto.png', '800x800', 'testsrc2');
+// Plugin inválido instalado pelo usuário (tenta passar um arquivo de entrada ao FFmpeg) — deve ser recusado.
+fs.mkdirSync(path.join(home, 'plugins', 'malicioso'), { recursive: true });
+fs.writeFileSync(path.join(home, 'plugins', 'malicioso', 'plugin.json'), JSON.stringify({ id: 'malicioso', name: 'Malicioso', contributes: { exportPresets: [{ id: 'x', label: 'X', ext: 'mp4', args: ['-i', '/etc/passwd'] }] } }));
+
+const app = await startApp(home, 5209);
+const { page } = app;
+const h = helpers(page);
+const settingsFile = () => JSON.parse(fs.readFileSync(path.join(home, 'settings.json'), 'utf8'));
+const openSettings = async (tab) => { await page.getByTestId('menu-Arquivo').click(); await page.getByTestId('mi-settings').click(); await page.getByTestId('settings-tab-' + tab).click(); };
+const closeModal = () => page.locator('.modal-back').click({ position: { x: 4, y: 4 } });
+
+try {
+  console.log('1. Configurações: aparência, projeto, salvamento, áudio, exportação');
+  await openSettings('appearance');
+  ok(await page.locator('.settingsnav button').count() === 11, '11 categorias (Geral, Projeto, Prévia, Desempenho/GPU, Áudio, Exportação, IA, Atalhos, Aparência, Plugins, Diagnóstico)');
+  await page.getByTestId('set-theme').selectOption('light');
+  await h.setField('set-uiscale', 110);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' && document.body.style.zoom === '1.1');
+  ok(true, 'tema claro e escala 110% aplicados');
+  await page.getByTestId('set-theme').selectOption('dark');
+  await h.setField('set-uiscale', 100);
+  await page.getByTestId('settings-tab-project').click();
+  await page.getByTestId('set-default-preset').selectOption('youtube');
+  await h.setField('set-scene-duration', 6);
+  await page.getByTestId('settings-tab-general').click();
+  await h.setField('set-autosave', 5);
+  await page.getByTestId('settings-tab-audio').click();
+  await h.setField('set-master-volume', 80);
+  await page.getByTestId('settings-tab-export').click();
+  await page.getByTestId('set-export-quality').selectOption('media');
+  await page.waitForTimeout(300);
+  const sf = settingsFile();
+  ok(sf.general.autosaveSeconds === 5 && sf.audio.masterVolume === 80 && sf.export.quality === 'media' && sf.project.defaultSceneDuration === 6, 'configurações gravadas em settings.json');
+  await closeModal();
+  await page.getByTestId('menu-Arquivo').click();
+  await page.getByTestId('mi-new').click();
+  await page.getByTestId('create-project').click();
+  await page.waitForFunction(() => window.rafaDebug.getState().project.settings.width === 1920);
+  ok(true, 'novo projeto usa o formato padrão (YouTube 1920×1080)');
+  await page.getByTestId('nav-scenes').click();
+  await page.getByTestId('btn-add-scene').click();
+  ok((await h.state()).project.scenes[1].duration === 6, 'nova cena com a duração padrão (6s)');
+
+  console.log('2. Atalhos configuráveis, menus e marcadores');
+  await openSettings('shortcuts');
+  await page.getByTestId('sc-marker').click();
+  await page.keyboard.press('k');
+  await page.waitForFunction(() => window.rafaDebug.getState().settings.shortcuts?.marker === 'K');
+  await closeModal();
+  await h.seekTo(2);
+  await page.locator('body').press('k');
+  await h.seekTo(7);
+  await page.getByTestId('menu-Editar').click();
+  await page.getByTestId('mi-marker').click();
+  let st = await h.state();
+  ok(st.project.markers.length === 2 && st.project.markers[0].t === 2, 'marcadores pelo atalho remapeado (K) e pelo menu Editar');
+  ok(await page.getByTestId('marker').count() === 2, 'marcadores na régua da timeline');
+  await page.getByTestId('marker').first().dblclick();
+  ok((await h.state()).project.markers.length === 1, 'duplo clique remove marcador');
+
+  console.log('3. Arrastar asset para a timeline');
+  await page.getByTestId('nav-assets').click();
+  await page.getByTestId('file-input').setInputFiles(img);
+  await page.getByTestId('asset').first().waitFor();
+  const lane = page.getByTestId('track-image');
+  const lb = await lane.boundingBox();
+  await page.getByTestId('asset').first().dragTo(lane, { targetPosition: { x: 70, y: lb.height / 2 } });
+  st = await h.state();
+  const dropped = st.project.scenes.flatMap((s) => s.clips).find((c) => c.type === 'image');
+  ok(!!dropped && Math.abs(dropped.start - 70 / 60) < 0.1, `imagem solta na faixa de imagem no tempo do ponto (${dropped?.start}s)`);
+
+  console.log('4. Plugins');
+  await openSettings('plugins');
+  await page.getByTestId('plugin-exemplo-rafa').waitFor();
+  ok(await page.getByTestId('plugin-toggle-exemplo-rafa').isChecked(), 'plugin de exemplo carregado e ativo');
+  ok(/opção do FFmpeg não permitida: -i/.test(await page.getByTestId('plugin-malicioso').textContent()), 'plugin inválido recusado com mensagem (app segue normal)');
+  await closeModal();
+  await page.locator('[data-clip]').first().click({ position: { x: 8, y: 8 } });
+  await h.seekTo(2);
+  const before = await h.canvasHash();
+  await page.getByTestId('nav-effects').click();
+  await page.getByTestId('panel-fx-plugin:sepia').click();
+  await page.waitForTimeout(150);
+  ok(await h.canvasHash() !== before, 'efeito Sépia do plugin altera a imagem');
+  await page.getByTestId('panel-fx-plugin:duotone').click();
+  await page.waitForTimeout(150);
+  ok((await h.state()).project.scenes[0].clips.find((c) => c.type === 'image').effects.length === 2, 'Duotone (camada de cor) aplicado');
+  await page.getByTestId('nav-text').click();
+  ok(await page.getByTestId('add-text-exemplo-rafa/retro').count() === 1, 'estilo de texto do plugin disponível');
+  await page.getByTestId('nav-templates').click();
+  await page.getByTestId('tpl-plugin-lista-top3').click();
+  await page.getByTestId('tplf-item3').fill('Diamante');
+  await page.getByTestId('tpl-apply').click();
+  st = await h.state();
+  ok(st.project.scenes.length === 4 && st.project.scenes[3].clips.some((c) => c.type === 'text' && c.text === '1º Diamante'), 'template "Top 3" do plugin aplicado com campos');
+  await page.getByTestId('btn-export').click();
+  await page.getByTestId('export-format').selectOption('exemplo-rafa/webm-vp9');
+  await page.getByTestId('export-resolution').selectOption('0.5');
+  await page.getByTestId('export-start').click();
+  await page.getByTestId('export-done').waitFor({ timeout: 300000 });
+  const webm = (await page.getByTestId('export-path').textContent()).trim();
+  const pw = ffprobe(webm);
+  ok(webm.endsWith('.webm') && pw.streams.some((s) => s.codec_name === 'vp9') && pw.streams.some((s) => s.codec_name === 'opus'), 'exportação WebM (VP9 + Opus) pelo plugin');
+  await page.getByText('Fechar', { exact: true }).click();
+  await page.getByTestId('btn-export').click();
+  await page.getByTestId('export-format').selectOption('exemplo-rafa/gif');
+  await page.getByTestId('export-resolution').selectOption('0.5');
+  await page.getByTestId('export-start').click();
+  await page.getByTestId('export-done').waitFor({ timeout: 300000 });
+  const gif = (await page.getByTestId('export-path').textContent()).trim();
+  ok(gif.endsWith('.gif') && ffprobe(gif).streams[0].codec_name === 'gif', 'exportação GIF pelo plugin');
+  await page.getByText('Fechar', { exact: true }).click();
+  await openSettings('plugins');
+  await page.getByTestId('plugin-toggle-exemplo-rafa').click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid=plugin-toggle-exemplo-rafa]').checked);
+  await closeModal();
+  await page.getByTestId('nav-effects').click();
+  ok(await page.getByTestId('panel-fx-plugin:sepia').count() === 0, 'desativar o plugin remove suas contribuições');
+
+  console.log('5. Notificações, erros e diagnóstico');
+  await page.evaluate(() => setTimeout(() => { throw new Error('erro de teste proposital'); }, 0));
+  await page.waitForTimeout(300);
+  await page.getByTestId('btn-notifications').click();
+  ok(/erro de teste proposital/.test(await page.getByTestId('notifications').textContent()), 'erro capturado e mostrado como notificação (o app continua aberto)');
+  await page.getByTestId('btn-notifications').click();
+  await openSettings('diagnostics');
+  await page.waitForFunction(() => /erro de teste proposital/.test(document.querySelector('[data-testid=diag-logs]')?.textContent || ''), null, { timeout: 5000 });
+  ok(true, 'erro registrado na área de diagnóstico');
+  const logs = fs.readdirSync(path.join(home, 'logs'));
+  ok(logs.length === 1 && /erro de teste proposital/.test(fs.readFileSync(path.join(home, 'logs', logs[0]), 'utf8')), 'erro gravado no arquivo de log');
+  await closeModal();
+
+  console.log('6. Desempenho');
+  await openSettings('performance');
+  await page.getByTestId('perf-economy').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid=perf-active]').textContent === 'Econômico');
+  await closeModal();
+  await h.seekTo(1.2);
+  const wEco = await page.getByTestId('preview-canvas').evaluate((c) => c.width);
+  await openSettings('performance');
+  await page.getByTestId('perf-max').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid=perf-active]').textContent === 'Máximo');
+  await closeModal();
+  await h.seekTo(1.3);
+  const wMax = await page.getByTestId('preview-canvas').evaluate((c) => c.width);
+  ok(wMax > wEco * 1.5, `prévia mais leve no modo Econômico (${wEco}px) que no Máximo (${wMax}px)`);
+
+  console.log('7. Formato do projeto: backup e migração');
+  await page.keyboard.press('Control+s');
+  await page.getByTestId('saveas-name').fill('Backup');
+  await page.getByTestId('saveas-confirm').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid=save-status]').textContent.startsWith('Salvo'));
+  await page.getByTestId('nav-scenes').click();
+  await page.getByTestId('btn-add-scene').click();
+  await page.keyboard.press('Control+s');
+  await page.waitForTimeout(500);
+  ok(fs.existsSync(path.join(home, 'Projetos', 'Backup.rafa.bak')), 'versão anterior guardada em .rafa.bak');
+  const v1 = { format: 'rafa-studio-project', version: 1, id: 'v1', name: 'Projeto Fase 1', createdAt: '', settings: { presetId: 'tiktok', width: 1080, height: 1920, fps: 30 },
+    tracks: [{ id: 't1', kind: 'text', name: 'Texto 1', hidden: false, locked: false }], assets: [], assetFolders: [],
+    scenes: [{ id: 's1', name: 'Cena 1', duration: 3, background: '#112233', clips: [{ id: 'c1', type: 'text', name: 'Oi', trackId: 't1', start: 0, duration: 2, text: 'Olá da Fase 1', style: { font: 'Arial', size: 90, color: '#ffffff', bold: true, italic: false, align: 'center', strokeColor: '#000000', strokeWidth: 0, shadow: false, shadowColor: '#000', shadowBlur: 0, lineHeight: 1.1, boxColor: null, maxWidth: 80 }, transform: { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 }, keyframes: {}, anim: { in: 'fade', inDuration: 0.4, out: 'none', outDuration: 0.4 } }] }] };
+  fs.writeFileSync(path.join(home, 'Projetos', 'Antigo.rafa'), JSON.stringify(v1));
+  await page.getByTestId('btn-open').click();
+  await page.getByTestId('open-item').filter({ hasText: 'Antigo' }).click();
+  await page.waitForFunction(() => window.rafaDebug.getState().project.name === 'Projeto Fase 1');
+  st = await h.state();
+  ok(st.project.version === 3 && st.project.metadata.formatHistory.map((x) => x.version).join(',') === '2,3' && st.project.markers.length === 0, 'projeto v1 migrado (v1 → v2 → v3)');
+
+  console.log('8. Modo Estúdio IA');
+  await page.getByTestId('btn-studio').click();
+  ok(await page.getByTestId('studio-chat').isVisible() && await page.getByTestId('inspector').count() === 0, 'layout Estúdio IA: prévia, timeline e chat embaixo');
+  const send = async (t) => { const n = await page.locator('[data-testid=msg-assistant]').count(); await page.getByTestId('chat-input').fill(t); await page.getByTestId('chat-send').click(); await page.waitForFunction((n) => document.querySelectorAll('[data-testid=msg-assistant]').length > n, n); };
+  await send('Cria uma abertura de 5 segundos');
+  st = await h.state();
+  ok(st.project.scenes[0].name === 'Abertura' && st.project.scenes[0].duration === 5, 'IA criou a abertura');
+  await send('Agora deixa mais cinematográfica');
+  await send('Adiciona partículas de neve');
+  await send('Cria uma cena de uma floresta à noite com neve e estrelas');
+  st = await h.state();
+  ok(st.project.scenes.length >= 3 && st.project.scenes.some((s) => s.background === '#0b2a12'), '"Cria uma cena…" foi para o Director sem apagar o que existia');
+  await send('Faz uma versão para Shorts');
+  ok((await h.state()).project.settings.height === 1920, 'versão para Shorts (1080×1920)');
+  await send('Exporte o vídeo');
+  await page.getByText('A IA quer exportar o vídeo').waitFor();
+  ok(true, 'IA pede confirmação antes de criar arquivo no disco');
+  await page.getByText('Confirmar', { exact: true }).click();
+  await page.getByTestId('queue-dialog').waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=queue-item] .qstatus')].some((e) => e.textContent === 'Concluído'), null, { timeout: 300000 });
+  ok(true, 'exportação pela IA concluída na fila');
+  await closeModal();
+  const scenesNow = (await h.state()).project.scenes.length;
+  await page.locator('[data-testid=msg-revert]').first().click();
+  await page.getByText('Voltar', { exact: true }).click();
+  st = await h.state();
+  ok(st.project.scenes.length < scenesNow && st.project.scenes[0].name !== 'Abertura', '"voltar até aqui" desfaz a ação da IA e as seguintes');
+  await page.waitForTimeout(1200);
+  ok((await h.state()).toasts.every((t) => t.expires > Date.now() - 2000), 'avisos antigos somem sozinhos');
+  await page.screenshot({ path: path.join(shots, 'fase11-estudio.png') });
+  ok(app.errors.filter((e) => !/erro de teste proposital/.test(e)).length === 0, 'sem outros erros no console' + (app.errors.length ? ': ' + app.errors.filter((e) => !/proposital/.test(e)).slice(0, 3).join(' | ') : ''));
+} catch (e) {
+  fail();
+  console.error('ERRO:', e);
+  await page.screenshot({ path: path.join(shots, 'erro-p1011.png') }).catch(() => {});
+} finally {
+  await app.close();
+}
+console.log(count() ? `\n${count()} falha(s)` : '\nTodos os testes das Fases 10–11 passaram.');
+process.exit(count() ? 1 : 0);

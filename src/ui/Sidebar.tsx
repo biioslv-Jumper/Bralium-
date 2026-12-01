@@ -41,12 +41,15 @@ const NAV: { id: PanelId; icon: string; label: string }[] = [
   { id: 'system', icon: 'cpu', label: 'Sistema' },
 ];
 
+const STUDIO_NAV: PanelId[] = ['scenes', 'assets', 'characters', 'ai', 'text', 'audio', 'captions'];
+
 export function Sidebar() {
   const panel = useStore((s) => s.panel);
+  const studio = useStore((s) => s.layout === 'studio');
   return (
     <div className="sidebar">
       <nav className="rail">
-        {NAV.map((n) => (
+        {(studio ? NAV.filter((n) => STUDIO_NAV.includes(n.id)) : NAV).map((n) => (
           <button key={n.id} className={`railbtn ${panel === n.id ? 'on' : ''}`} onClick={() => setState({ panel: n.id })} data-tip={n.label} data-testid={'nav-' + n.id}>
             <Icon name={n.icon} size={18} />
             <span>{n.label}</span>
@@ -63,7 +66,7 @@ export function Sidebar() {
         {panel === 'audio' && <AudioPanel />}
         {panel === 'captions' && <CaptionsPanel />}
         {panel === 'ai' && <DirectorPanel />}
-        {panel === 'chat' && <ChatPanel />}
+        {panel === 'chat' && (studio ? <p className="hint">No Modo Estúdio IA o chat fica embaixo da timeline.</p> : <ChatPanel />)}
         {panel === 'characters' && <CharactersPanel />}
         {panel === 'shorts' && <ShortsPanel />}
         {panel === 'autoedit' && <AutoEditPanel />}
@@ -192,7 +195,8 @@ function AssetsPanel() {
       ) : (
         <div className="assetgrid" data-testid="asset-grid">
           {list.map((a) => (
-            <div key={a.id} className={`asset ${selId === a.id ? 'sel' : ''}`} onClick={() => select({ assetId: a.id })}
+            <div key={a.id} className={`asset ${selId === a.id ? 'sel' : ''}`} onClick={() => select({ assetId: a.id })} draggable
+              onDragStart={(e) => { e.dataTransfer.setData('application/x-rafa-asset', a.id); e.dataTransfer.effectAllowed = 'copy'; }}
               onDoubleClick={() => (a.kind === 'image' ? addImageToTimeline(a.id) : addMediaToTimeline(a.id))} data-testid="asset" title="Clique duplo para colocar na timeline">
               <AssetThumb asset={a} />
               <span className="aname">{a.name}</span>
