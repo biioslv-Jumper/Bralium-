@@ -59,6 +59,7 @@ export function TopBar() {
       <div className="projname" data-testid="project-name">{name}<SaveStatus /></div>
       <div className="tbgroup right">
         <Select value={presetId} options={FORMAT_PRESETS.map((f) => ({ value: f.id, label: `${f.label} · ${f.ratio}` }))} onChange={(v) => setProjectSettings(v)} testId="format-select" />
+        <IconButton icon="settings" tip="Configurações" onClick={() => setState({ modal: { kind: 'settings' } })} testId="btn-settings" />
         <QueueButton />
         <button className="btn primary" onClick={() => { stop(); setState({ modal: { kind: 'export' } }); }} data-testid="btn-export" data-tip="Exportar (Ctrl+E)">EXPORTAR</button>
       </div>

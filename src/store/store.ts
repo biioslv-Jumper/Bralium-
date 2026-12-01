@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { createProject } from '../model/defaults';
 import type { Project } from '../model/types';
 
-export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'audio' | 'captions' | 'system';
+export type PanelId = 'scenes' | 'assets' | 'text' | 'camera' | 'effects' | 'particles' | 'audio' | 'captions' | 'ai' | 'chat' | 'system';
 
 export interface Selection {
   clipId: string | null;
@@ -21,11 +21,14 @@ export type Modal =
   | null
   | { kind: 'export' }
   | { kind: 'queue' }
+  | { kind: 'settings'; tab?: string }
   | { kind: 'open' }
   | { kind: 'saveAs' }
   | { kind: 'new' }
   | { kind: 'recovery'; data: { json: Project; path: string | null; assetsDir: string; writtenAt?: number } }
   | { kind: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => void };
+
+export interface ChatMessage { id: number; role: 'user' | 'assistant'; text: string; provider?: string; changed?: boolean; warnings?: string[]; at: number }
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'success' }
 
@@ -47,6 +50,9 @@ export interface EditorState {
   canUndo: boolean;
   canRedo: boolean;
   ready: boolean;
+  chat: ChatMessage[];
+  aiBusy: boolean;
+  settings: any;
 }
 
 const HISTORY_LIMIT = 150;
@@ -72,6 +78,9 @@ let state: EditorState = {
   canUndo: false,
   canRedo: false,
   ready: false,
+  chat: [],
+  aiBusy: false,
+  settings: null,
 };
 
 const listeners = new Set<() => void>();

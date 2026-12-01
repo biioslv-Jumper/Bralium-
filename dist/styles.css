@@ -70,6 +70,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: v
 .railbtn.on { color: var(--tx); background: var(--accbg); box-shadow: inset 2px 0 0 var(--acc); }
 .rail [data-tip]:hover::after { display: none; }
 .panel { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.panelhead > span { white-space: nowrap; }
 .panelhead { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--tx2); flex: none; }
 .headbtns { display: flex; gap: 2px; }
 .pad { padding: 10px 12px; }
@@ -311,3 +312,35 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: v
 .qstatus.done { background: rgba(61,220,151,.15); color: var(--ok); } .qstatus.error { background: rgba(255,92,122,.15); color: var(--danger); } .qstatus.running { background: rgba(46,230,214,.15); color: var(--acc2); }
 .hitem { display: grid; grid-template-columns: 80px 1fr auto 20px; gap: 8px; align-items: center; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 label.btn { cursor: pointer; }
+
+/* ---------- Fases 4–6: IA ---------- */
+.provbadge { white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--line2); background: var(--bg2); font-size: 10px; cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--tx2); }
+.provbadge.llm { border-color: var(--acc2); color: var(--acc2); }
+.aireply { white-space: pre-wrap; margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--bg2); border: 1px solid var(--line2); font-size: 12px; line-height: 1.5; user-select: text; }
+.aihist { display: flex; flex-direction: column; gap: 4px; }
+.aihitem { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; background: var(--bg2); font-size: 11px; }
+.chatview { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chatlist { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.chatempty .chips { margin-top: 8px; }
+.msg { display: flex; flex-direction: column; max-width: 92%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg .bubble { padding: 8px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; user-select: text; }
+.msg.user .bubble { background: var(--acc); color: #fff; border-bottom-right-radius: 3px; }
+.msg.assistant .bubble { background: var(--bg3); border-bottom-left-radius: 3px; }
+.bubble.typing { color: var(--tx3); font-style: italic; }
+.msgmeta { font-size: 10.5px; margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.msgmeta .ok { color: var(--ok); }
+.linkbtn { background: none; border: 0; color: var(--acc2); cursor: pointer; font-size: 10.5px; padding: 0 4px; text-decoration: underline; }
+.chatinput { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.modal.settings { width: 860px; max-width: 96vw; height: 80vh; display: flex; flex-direction: column; }
+.settingsbody { display: grid; grid-template-columns: 170px 1fr; gap: 16px; flex: 1; min-height: 0; }
+.settingsnav { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: 10px; overflow: auto; }
+.settingsnav button { text-align: left; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--tx2); }
+.settingsnav button.on, .settingsnav button:hover { background: var(--accbg); color: var(--tx); }
+.settingspane { overflow: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 8px; }
+.settingspane h4 { margin: 10px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx3); }
+.settingspane .row { grid-template-columns: 170px 1fr; }
+.provcard { border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); }
+.provhead { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: none; border: 0; cursor: pointer; text-align: left; }
+.provhead b { flex: 0 0 auto; } .provhead .muted { flex: 1; }
+.provbody { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }

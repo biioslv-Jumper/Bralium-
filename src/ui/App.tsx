@@ -6,6 +6,7 @@ import {
 import { getState, setState, toast, useStore } from '../store/store';
 import { totalDuration } from '../model/project';
 import { copySelection, paste } from '../store/motion';
+import { loadSettings } from '../store/ai';
 import { Inspector } from './Inspector';
 import { Modals } from './Modals';
 import { Preview } from './Preview';
@@ -58,6 +59,7 @@ export function App() {
   useEffect(() => {
     (async () => {
       try {
+        loadSettings();
         const rec = await host.readRecovery();
         await newProject();
         if (rec && rec.json) setState({ modal: { kind: 'recovery', data: rec } });

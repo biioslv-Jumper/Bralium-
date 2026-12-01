@@ -1,6 +1,6 @@
 'use strict';
 // Processo principal do Electron: janela, protocolo rafa://, diálogos nativos e serviço local.
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, Menu, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { Readable } = require('stream');
@@ -13,7 +13,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 
 const SERVICE_FNS = new Set(['newWorkspace', 'importAsset', 'saveProject', 'openProject', 'listProjects', 'defaultPaths', 'writeRecovery',
   'readRecovery', 'clearRecovery', 'exportBegin', 'exportEnd', 'exportCancel', 'convertAsset', 'detectSpeech', 'audioEnergy', 'ttsVoices', 'ttsSynthesize',
-  'exportHistory', 'addExportHistory', 'clearExportHistory']);
+  'exportHistory', 'addExportHistory', 'clearExportHistory', 'getSettings', 'updateSettings', 'aiChat', 'aiImage', 'aiTts', 'aiTranscribe']);
 
 // Necessário antes de app.ready: a interface e os assets ficam na mesma origem (canvas não fica "contaminado").
 protocol.registerSchemesAsPrivileged([{ scheme: 'rafa', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -111,6 +111,13 @@ function registerIpc() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  // Chaves de API criptografadas com o cofre do sistema (DPAPI no Windows, Keychain no macOS).
+  if (safeStorage.isEncryptionAvailable()) {
+    service.setSecretCodec({
+      encrypt: (s) => 'enc:' + safeStorage.encryptString(s).toString('base64'),
+      decrypt: (s) => (s.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(s.slice(4), 'base64')) : s.startsWith('plain:') ? Buffer.from(s.slice(6), 'base64').toString('utf8') : s),
+    });
+  }
   registerProtocol();
   registerIpc();
   createWindow();

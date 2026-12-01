@@ -7,6 +7,7 @@ import { newProject, openPath, restoreRecovery, saveTo, setProjectSettings, stop
 import { getState, setState, toast, useStore } from '../store/store';
 import { formatBytes, Select } from './controls';
 import { Icon } from './icons';
+import { SettingsDialog } from './Settings';
 
 function Shell({ title, children, onClose, wide, testId }: { title: string; children: React.ReactNode; onClose?: () => void; wide?: boolean; testId?: string }) {
   return (
@@ -27,6 +28,7 @@ export function Modals() {
   switch (modal.kind) {
     case 'export': return <ExportDialog />;
     case 'queue': return <QueueDialog />;
+    case 'settings': return <SettingsDialog tab={modal.tab} />;
     case 'open': return <OpenDialog />;
     case 'saveAs': return <SaveAsDialog />;
     case 'new': return <NewDialog />;

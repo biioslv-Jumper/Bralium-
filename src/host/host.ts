@@ -17,6 +17,9 @@ export interface ExportHistoryEntry {
   width: number; height: number; fps: number; duration: number; size?: number; startedAt: string; finishedAt: string; seconds?: number;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AppSettings = any;
+
 export interface RecoveryData { json: Project; path: string | null; assetsDir: string; writtenAt?: number }
 
 export interface Host {
@@ -48,6 +51,12 @@ export interface Host {
   audioEnergy(assetsDir: string, file: string, windowSec?: number): Promise<{ windowSec: number; values: number[] }>;
   ttsVoices(): Promise<{ engine: string | null; voices: { id: string; name: string; lang: string }[]; help?: string }>;
   ttsSynthesize(o: { assetsDir: string; text: string; voice?: string; rate: number; pitch: number; volume: number }): Promise<{ file: string; size: number; engine: string }>;
+  getSettings(): Promise<AppSettings>;
+  updateSettings(patch: unknown): Promise<AppSettings>;
+  aiChat(o: { provider: string; system: string; messages: { role: 'user' | 'assistant'; content: string }[]; json?: boolean }): Promise<string>;
+  aiImage(o: { provider: string; prompt: string; aspect?: string; assetsDir: string }): Promise<{ file: string; size: number }>;
+  aiTts(o: { provider: string; text: string; voice?: string; assetsDir: string }): Promise<{ file: string; size: number; engine: string }>;
+  aiTranscribe(o: { provider: string; assetsDir: string; file: string; language?: string }): Promise<{ text: string; words: { text: string; start: number; end: number }[] }>;
   revealFile(path: string): Promise<boolean>;
   systemInfo(): Promise<SystemInfo>;
   setDirty(dirty: boolean): void;
@@ -96,6 +105,12 @@ function electronHost(): Host {
     audioEnergy: (assetsDir, file, windowSec) => svc('audioEnergy', { assetsDir, file, windowSec }),
     ttsVoices: () => svc('ttsVoices'),
     ttsSynthesize: (o) => svc('ttsSynthesize', o),
+    getSettings: () => svc('getSettings'),
+    updateSettings: (patch) => svc('updateSettings', patch),
+    aiChat: (o) => svc('aiChat', o),
+    aiImage: (o) => svc('aiImage', o),
+    aiTts: (o) => svc('aiTts', o),
+    aiTranscribe: (o) => svc('aiTranscribe', o),
     revealFile: (p) => n.invoke('shell:reveal', p),
     systemInfo: () => n.invoke('system:info'),
     setDirty: (d) => { n.invoke('app:setDirty', d); },
@@ -144,6 +159,12 @@ function webHost(): Host {
     audioEnergy: (assetsDir, file, windowSec) => call('audioEnergy', { assetsDir, file, windowSec }),
     ttsVoices: () => call('ttsVoices'),
     ttsSynthesize: (o) => call('ttsSynthesize', o),
+    getSettings: () => call('getSettings'),
+    updateSettings: (patch) => call('updateSettings', patch),
+    aiChat: (o) => call('aiChat', o),
+    aiImage: (o) => call('aiImage', o),
+    aiTts: (o) => call('aiTts', o),
+    aiTranscribe: (o) => call('aiTranscribe', o),
     revealFile: (p) => call('revealFile', p),
     systemInfo: () => call('systemInfo'),
     setDirty: () => {},

@@ -9,6 +9,8 @@ const exporter = require('./exporter');
 const { systemInfo } = require('./system');
 const media = require('./media');
 const tts = require('./tts');
+const ai = require('./ai');
+const settings = require('./settings');
 
 const PROJECT_EXT = '.rafa';
 const allowedRoots = new Set();
@@ -211,6 +213,15 @@ function addExportHistory(entry) {
 
 function clearExportHistory() { writeAtomic(historyFile(), '[]'); return []; }
 
+// ---------- Configurações e IA (Fases 6 e 10) ----------
+
+function getSettings() { D(); return settings.getSettings(); }
+function updateSettings(patch) { D(); return settings.updateSettings(patch); }
+function aiChat(o) { return ai.chat(o); }
+function aiImage(o) { D(); return ai.image({ ...o, isAllowed }); }
+function aiTts(o) { D(); return ai.tts({ ...o, isAllowed }); }
+function aiTranscribe({ provider, assetsDir, file, language }) { return ai.transcribe({ provider, filePath: resolveAsset(assetsDir, file), language }); }
+
 /** Caminho de um arquivo qualquer já autorizado (ex.: MP4 exportado) para pré-visualização. */
 function revealTarget(p) {
   if (!isAllowed(p)) throw new Error('Caminho não autorizado.');
@@ -223,5 +234,5 @@ module.exports = {
   writeRecovery, readRecovery, clearRecovery,
   exportBegin, exportFrame: exporter.frame, exportAudio: exporter.audio, exportEnd: exporter.end, exportCancel: exporter.cancel,
   convertAsset, detectSpeech, audioEnergy, ttsVoices, ttsSynthesize, exportHistory, addExportHistory, clearExportHistory,
-  systemInfo, revealTarget,
+  systemInfo, revealTarget, getSettings, updateSettings, aiChat, aiImage, aiTts, aiTranscribe, setSecretCodec: settings.setSecretCodec,
 };

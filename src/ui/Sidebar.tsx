@@ -16,11 +16,14 @@ import { TRANSITIONS } from '../engine/transitions';
 import { addEffect, addParticles, cameraPreset, setTransition } from '../store/motion';
 import { findClip, sceneAt } from '../model/project';
 import { AudioPanel, CaptionsPanel } from './MediaPanels';
+import { ChatPanel, DirectorPanel } from './AiPanels';
 import { addMediaToTimeline } from '../store/media';
 import { formatBytes, IconButton, Select } from './controls';
 import { Icon } from './icons';
 
 const NAV: { id: PanelId; icon: string; label: string }[] = [
+  { id: 'ai', icon: 'sparkle', label: 'Director' },
+  { id: 'chat', icon: 'chat', label: 'Chat IA' },
   { id: 'scenes', icon: 'scenes', label: 'Cenas' },
   { id: 'assets', icon: 'image', label: 'Assets' },
   { id: 'text', icon: 'text', label: 'Texto' },
@@ -53,6 +56,8 @@ export function Sidebar() {
         {panel === 'particles' && <ParticlesPanel />}
         {panel === 'audio' && <AudioPanel />}
         {panel === 'captions' && <CaptionsPanel />}
+        {panel === 'ai' && <DirectorPanel />}
+        {panel === 'chat' && <ChatPanel />}
         {panel === 'system' && <SystemPanel />}
       </div>
     </div>
