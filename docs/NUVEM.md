@@ -2,7 +2,7 @@
 
 ## 1. Projeto no Supabase
 1. Crie um projeto (região São Paulo) em supabase.com.
-2. **SQL Editor** → cole e rode `supabase/migrations/001_rafa_ai.sql`.
+2. **SQL Editor** → rode, em ordem, `supabase/migrations/001_rafa_ai.sql` e `002_funcoes_privadas.sql`.
 3. Libere os e-mails que podem entrar (você e seu amigo):
    ```sql
    insert into public.allowed_emails (email) values ('voce@email.com'), ('amigo@email.com');
