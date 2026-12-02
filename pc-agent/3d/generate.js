@@ -7,7 +7,7 @@ const COLORS = {
   laranja: [0.98, 0.5, 0.1], preto: [0.06, 0.06, 0.07], branco: [0.92, 0.92, 0.94], rosa: [0.95, 0.45, 0.7], dourado: [0.95, 0.72, 0.2],
   cinza: [0.5, 0.52, 0.56], marrom: [0.45, 0.28, 0.14], prata: [0.78, 0.8, 0.84], ciano: [0.1, 0.8, 0.85],
 };
-const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const KINDS = {
   personagem: [['dragao', /dragao|dragon/], ['robo', /robo|robot|androide/], ['gato', /gato|gatinho|cat/], ['cachorro', /cachorro|cao|dog|lobo/], ['passaro', /passaro|ave|aguia|pombo|bird|coruja/], ['peixe', /peixe|tubarao|fish|baleia/], ['humano', /pessoa|humano|boneco|homem|mulher|menino|menina|personagem/]],

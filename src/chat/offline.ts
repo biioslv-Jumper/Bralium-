@@ -2,7 +2,7 @@
 // e usa as ferramentas (vídeo, reunião, 3D, tarefa no PC). Só não conversa livremente.
 import { looksLikeMath } from './mathx';
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export interface OfflineRoute { tool: string; args: Record<string, unknown> }
 
