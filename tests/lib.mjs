@@ -18,17 +18,17 @@ export function checker() {
   return { ok, fail: () => failures++, count: () => failures };
 }
 
-export async function startApp(home, port) {
+export async function startApp(home, port, opts = {}) {
   const server = spawn(process.execPath, [path.join(root, 'web/server.js')], { env: { ...process.env, RAFA_HOME: home, RAFA_PORT: String(port) }, stdio: 'pipe' });
   await new Promise((r) => server.stdout.on('data', (d) => d.toString().includes('http://') && r()));
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage({ viewport: { width: 1600, height: 960 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 960 }, ignoreHTTPSErrors: !!opts.ignoreHTTPSErrors });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForSelector('.loading', { state: 'detached' });
-  return { server, browser, page, errors, close: async () => { await browser.close(); server.kill(); } };
+  return { server, browser, page, errors, url: `http://127.0.0.1:${port}`, close: async () => { await browser.close(); server.kill(); } };
 }
 
 export function helpers(page) {

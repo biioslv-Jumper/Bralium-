@@ -20,11 +20,19 @@ await build({
   minify: process.argv.includes('--minify') || target === 'browser',
   sourcemap: target !== 'browser',
   target: target === 'browser' ? ['chrome110', 'safari16'] : ['chrome120'],
-  define: { 'process.env.NODE_ENV': '"production"', __RAFA_TARGET__: JSON.stringify(target) },
+  define: { 'process.env.NODE_ENV': '"production"', __RAFA_TARGET__: JSON.stringify(target), __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
   loader: { '.json': 'json' },
   logLevel: 'warning',
 });
 copyFileSync(join(root, 'src/styles.css'), join(out, 'styles.css'));
+// Painel de administração (página separada: admin.html)
+await build({
+  entryPoints: [join(root, 'src/admin/main.tsx')], bundle: true, outfile: join(out, 'admin.js'), format: 'iife', jsx: 'automatic',
+  minify: true, target: ['chrome110', 'safari16'], logLevel: 'warning',
+  define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
+});
+copyFileSync(join(root, 'src/admin/admin.html'), join(out, 'admin.html'));
+copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));
 if (target === 'browser') {
   // CSP do navegador: sem rafa://, com blob: (mídia local) e https: (APIs de IA escolhidas pelo usuário).
   const html = readFileSync(join(root, 'src/index.html'), 'utf8')

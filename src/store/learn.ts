@@ -14,6 +14,7 @@ export function learning(): LearningState {
 
 async function persist(L: LearningState) {
   await saveSettings({ learning: { enabled: L.enabled, rules: L.rules, events: L.events.slice(-300), examples: L.examples.slice(-30) } });
+  import('./cloudSync').then((m) => m.scheduleSync()).catch(() => {});
 }
 
 export function learningPrompt() { return promptContext(learning()); }
@@ -34,8 +35,10 @@ export async function finalizePending(): Promise<string[]> {
   if (!corr.length) return [];
   let L = L0;
   for (const c of corr) L = observe(L, c.key, c.value);
+  // "manteve o efeito" ajuda a média das regras, mas não é uma correção de verdade
+  const real = corr.filter((c) => !(c.key.endsWith('.removed') && c.value === 0));
   const ev = L.events.find((e) => e.at === lastEventAt);
-  if (ev) ev.corrections = corr; else L.events.push({ at: new Date().toISOString(), mode: snap.mode, prompt: snap.prompt, summary: snap.summary, corrections: corr });
+  if (ev) { if (real.length) ev.corrections = real; } else if (real.length) L.events.push({ at: new Date().toISOString(), mode: snap.mode, prompt: snap.prompt, summary: snap.summary, corrections: real });
   await persist(L);
   const before = new Set(activeRules(L0).map((r) => r.key));
   return activeRules(L).filter((r) => !before.has(r.key)).map((r) => r.label);
@@ -70,7 +73,7 @@ export async function rateLast(rating: 1 | -1, tags: string[] = [], note = ''): 
 }
 
 export async function setLearningEnabled(enabled: boolean) { const L = learning(); L.enabled = enabled; await persist(L); }
-export async function forgetRule(key: string) { await saveSettings({ learning: { rules: { [key]: null } } }); }
+export async function forgetRule(key: string) { await saveSettings({ learning: { rules: { [key]: null } } }); import('./cloudSync').then((m) => m.scheduleSync()).catch(() => {}); }
 export async function resetLearning() {
   const L = learning();
   const rules: Record<string, null> = {};

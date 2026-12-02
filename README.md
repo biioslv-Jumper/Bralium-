@@ -37,3 +37,7 @@ O mesmo editor roda no navegador do celular, sem servidor: projetos no aparelho,
 ## Aprendizado e IA nos seus PCs
 
 O app aprende o seu gosto com as notas 👍/👎 e com as correções que você faz depois da IA (Configurações → Aprendizado). Para rodar a IA de texto num PC da sua casa e treinar com os seus dados, veja [docs/PCS.md](docs/PCS.md).
+
+## Nuvem e painel de administração
+
+Supabase (login só para e-mails liberados) + painel em `/admin.html` com o que a IA aprendeu, mudanças, tempo de treino, sugestões e tarefas dos PCs. Veja [docs/NUVEM.md](docs/NUVEM.md).

@@ -12,6 +12,7 @@ import { comboOf, SHORTCUT_ACTIONS, shortcutFor } from '../utils/shortcuts';
 import { ColorField, NumberField, Row, Select } from './controls';
 import { activeRules } from '../learning/learning';
 import { exportDataset, forgetRule, learning, resetLearning, setLearningEnabled } from '../store/learn';
+import { cloud, cloudSettings, DEFAULT_CLOUD, syncNow } from '../store/cloudSync';
 
 export const SETTINGS_TABS: { id: string; label: string }[] = [
   { id: 'general', label: 'Geral' },
@@ -22,6 +23,7 @@ export const SETTINGS_TABS: { id: string; label: string }[] = [
   { id: 'export', label: 'Exportação' },
   { id: 'ai', label: 'IA' },
   { id: 'learning', label: 'Aprendizado' },
+  { id: 'cloud', label: 'Nuvem e painel' },
   { id: 'shortcuts', label: 'Atalhos' },
   { id: 'appearance', label: 'Aparência' },
   { id: 'plugins', label: 'Plugins' },
@@ -46,6 +48,7 @@ export function GeneralTabs({ tab }: { tab: string }) {
     case 'plugins': return <PluginsTab />;
     case 'diagnostics': return <DiagnosticsTab />;
     case 'learning': return <LearningTab />;
+    case 'cloud': return <CloudTab />;
     default: return null;
   }
 }
@@ -282,6 +285,52 @@ function LearningTab() {
         <button className="btn small" onClick={exportDataset} disabled={!L.events.length} data-testid="learn-export">Exportar dados de treino</button>
         <button className="btn small danger" onClick={() => setState({ modal: { kind: 'confirm', title: 'Apagar aprendizado', message: 'Apagar tudo o que o app aprendeu (preferências, notas e exemplos)? Isso não pode ser desfeito.', confirmLabel: 'Apagar', onConfirm: () => { resetLearning(); toast('Aprendizado apagado'); } } })} data-testid="learn-reset">Apagar tudo</button>
       </div>
+    </>
+  );
+}
+
+function CloudTab() {
+  const c = useStore((st) => st.settings?.cloud) as Record<string, any> || {}; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const status = useStore((st) => (st as unknown as { cloudStatus?: string }).cloudStatus);
+  const [url, setUrl] = useState(c.url || DEFAULT_CLOUD.url);
+  const [key, setKey] = useState(c.key || DEFAULT_CLOUD.key);
+  const [email, setEmail] = useState(c.session?.email || '');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const signed = !!c.session;
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } catch (e) { toast((e as Error).message, 'error', 8000); } finally { setBusy(false); } };
+  const adminUrl = (host.kind === 'browser' ? location.origin : 'https://rafa-studio-ai.vercel.app') + '/admin.html';
+  return (
+    <>
+      <h4>Nuvem (Supabase) e painel de administração</h4>
+      <p className="hint">Envia o aprendizado deste aparelho (notas, correções e preferências) para o seu banco no Supabase. Lá o <b>painel de administração</b> mostra o que a IA aprendeu, as mudanças, os treinos dos PCs e sugestões. Só os e-mails liberados entram.</p>
+      <Row label="URL do projeto"><input className="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://xxxx.supabase.co" data-testid="cloud-url" /></Row>
+      <Row label="Chave pública"><input className="text" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sb_publishable_… (anon)" data-testid="cloud-key" /></Row>
+      {(url !== (c.url || DEFAULT_CLOUD.url) || key !== (c.key || DEFAULT_CLOUD.key)) && <div className="btnrow"><button className="btn small" onClick={() => saveSettings({ cloud: { url: url.trim(), key: key.trim(), session: null } })} data-testid="cloud-save">Salvar conexão</button></div>}
+      {!signed ? (
+        <>
+          <Row label="Seu e-mail"><input className="text" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" data-testid="cloud-email" /></Row>
+          <div className="btnrow">
+            <button className="btn primary small" disabled={busy || !email || !url || !key} data-testid="cloud-send" onClick={() => run(async () => { await saveSettings({ cloud: { url: url.trim(), key: key.trim() } }); await cloud().sendLogin(email.trim(), host.kind === 'browser' ? location.origin + '/' : undefined); setSent(true); toast('Enviei um e-mail com o link e o código de acesso.'); })}>Enviar link de acesso</button>
+          </div>
+          {sent && (
+            <Row label="Código do e-mail"><div className="btnrow"><input className="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" inputMode="numeric" data-testid="cloud-code" /><button className="btn small" disabled={busy || code.length < 6} data-testid="cloud-verify" onClick={() => run(async () => { await cloud().verifyCode(email.trim(), code.trim()); await syncNow(); toast('Conectado à nuvem!'); })}>Entrar</button></div></Row>
+          )}
+        </>
+      ) : (
+        <>
+          <Row label="Conectado como"><span data-testid="cloud-user"><b>{c.session.email}</b> <button className="linkbtn" onClick={() => { cloud().signOut(); }}>sair</button></span></Row>
+          <Row label="Nome deste aparelho"><input className="text" defaultValue={c.deviceName || ''} placeholder="ex.: Celular do Rafa" onBlur={(e) => saveSettings({ cloud: { deviceName: e.target.value.trim() } })} /></Row>
+          <Row label="Sincronização"><label className="check"><input type="checkbox" checked={c.enabled !== false} onChange={(e) => saveSettings({ cloud: { enabled: e.target.checked } })} /> enviar aprendizado automaticamente</label></Row>
+          <div className="btnrow">
+            <button className="btn small" disabled={busy} onClick={() => run(async () => { const r = await syncNow(); if (r) toast(`Sincronizado: ${r.events} ações, ${r.rules} preferências.`); })} data-testid="cloud-sync">Sincronizar agora</button>
+            <a className="btn small" href={adminUrl} target="_blank" rel="noreferrer" data-testid="cloud-admin">Abrir painel de administração</a>
+          </div>
+          <p className="muted small" data-testid="cloud-status">{status ? `Status: ${status}` : ''}{c.lastSync ? ` · última sincronização: ${new Date(c.lastSync).toLocaleString()}` : ''}</p>
+        </>
+      )}
+      <p className="hint">Primeira vez? Veja o guia <b>docs/NUVEM.md</b> (criar o projeto no Supabase, liberar os e-mails e colocar a URL aqui).</p>
     </>
   );
 }

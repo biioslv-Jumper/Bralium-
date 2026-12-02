@@ -106,12 +106,12 @@
       var localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null;
       var localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
       function advanceTimers(currentTime) {
-        for (var timer = peek(timerQueue); null !== timer; ) {
-          if (null === timer.callback) pop(timerQueue);
-          else if (timer.startTime <= currentTime)
-            pop(timerQueue), timer.sortIndex = timer.expirationTime, push(taskQueue, timer);
+        for (var timer2 = peek(timerQueue); null !== timer2; ) {
+          if (null === timer2.callback) pop(timerQueue);
+          else if (timer2.startTime <= currentTime)
+            pop(timerQueue), timer2.sortIndex = timer2.expirationTime, push(taskQueue, timer2);
           else break;
-          timer = peek(timerQueue);
+          timer2 = peek(timerQueue);
         }
       }
       function handleTimeout(currentTime) {
@@ -17850,9 +17850,9 @@ ${OP_SCHEMA}`;
     const actions = (Array.isArray(j.actions) ? j.actions : []).filter((a) => ["undo", "redo", "export", "play"].includes(a));
     return { ops, reply: String(j.reply || ""), actions, provider };
   }
-  async function planWithLLM(provider, mode, prompt, p, env2, history2 = [], learned = "") {
+  async function planWithLLM(provider, mode, prompt, p, env2, history3 = [], learned = "") {
     const ctx2 = buildContext(p, env2);
-    const messages = [...history2.slice(-8), { role: "user", content: `CONTEXTO DO PROJETO:
+    const messages = [...history3.slice(-8), { role: "user", content: `CONTEXTO DO PROJETO:
 ${JSON.stringify(ctx2)}
 
 PEDIDO:
@@ -18049,11 +18049,11 @@ Valores relativos em texto: "+100", "-50", "*1.2". Coordenadas em pixels com (0,
   }
   function useQueue() {
     (0, import_react2.useSyncExternalStore)(subscribeQueue, () => version);
-    return { jobs, history };
+    return { jobs, history: history2 };
   }
   async function loadHistory() {
     try {
-      history = await host.exportHistory();
+      history2 = await host.exportHistory();
       emit();
     } catch {
     }
@@ -18107,9 +18107,9 @@ Valores relativos em texto: "+100", "-50", "*1.2". Coordenadas em pixels com (0,
       seconds: j.result?.seconds
     };
     try {
-      history = await host.addExportHistory(entry);
+      history2 = await host.addExportHistory(entry);
     } catch {
-      history = [entry, ...history];
+      history2 = [entry, ...history2];
     }
     emit();
   }
@@ -18140,7 +18140,7 @@ Valores relativos em texto: "+100", "-50", "*1.2". Coordenadas em pixels com (0,
     await record(j);
     pump();
   }
-  var import_react2, jobs, history, listeners4, running, version;
+  var import_react2, jobs, history2, listeners4, running, version;
   var init_queue = __esm({
     "src/export/queue.ts"() {
       import_react2 = __toESM(require_react());
@@ -18148,7 +18148,7 @@ Valores relativos em texto: "+100", "-50", "*1.2". Coordenadas em pixels com (0,
       init_project();
       init_exportVideo();
       jobs = [];
-      history = [];
+      history2 = [];
       listeners4 = /* @__PURE__ */ new Set();
       running = false;
       version = 0;
@@ -18272,8 +18272,8 @@ Valores relativos em texto: "+100", "-50", "*1.2". Coordenadas em pixels com (0,
     const s = getState();
     if (provider !== "local") {
       try {
-        const history2 = s.chat.slice(-8).map((m) => ({ role: m.role, content: m.text }));
-        return await planWithLLM(provider, mode, text, s.project, env(), mode === "chat" ? history2 : [], learningPrompt());
+        const history3 = s.chat.slice(-8).map((m) => ({ role: m.role, content: m.text }));
+        return await planWithLLM(provider, mode, text, s.project, env(), mode === "chat" ? history3 : [], learningPrompt());
       } catch (e) {
         toast(`Provider "${provider}" falhou (${e.message}). Usando o interpretador local.`, "error", 8e3);
       }
@@ -18413,6 +18413,219 @@ Ajustado ao seu gosto: ${r.adapted.join(", ")}.` : ""), { provider: plan.provide
     }
   });
 
+  // src/cloud/cloud.ts
+  function eventKey(e) {
+    let h = 2166136261;
+    const s = e.at + "|" + e.prompt;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return e.at + ":" + (h >>> 0).toString(36);
+  }
+  var Cloud;
+  var init_cloud = __esm({
+    "src/cloud/cloud.ts"() {
+      Cloud = class {
+        constructor(cfg, session, onSession) {
+          this.cfg = cfg;
+          this.session = session;
+          this.onSession = onSession;
+        }
+        cfg;
+        session;
+        onSession;
+        get ready() {
+          return !!(this.cfg.url && this.cfg.key);
+        }
+        get signedIn() {
+          return !!this.session;
+        }
+        base() {
+          return this.cfg.url.replace(/\/$/, "");
+        }
+        async req(path, init = {}, auth = true) {
+          if (auth) await this.ensureFresh();
+          const headers = { apikey: this.cfg.key, "content-type": "application/json", ...init.headers || {} };
+          if (auth && this.session) headers.authorization = `Bearer ${this.session.access_token}`;
+          const r = await fetch(this.base() + path, { ...init, headers });
+          if (!r.ok) {
+            const t = await r.text().catch(() => "");
+            let msg = t;
+            try {
+              const j = JSON.parse(t);
+              msg = j.msg || j.message || j.error_description || j.error || t;
+            } catch {
+            }
+            if (r.status === 401 && auth) {
+              this.setSession(null);
+            }
+            throw new Error(`Supabase ${r.status}: ${String(msg).slice(0, 200)}`);
+          }
+          return r;
+        }
+        setSession(s) {
+          this.session = s;
+          this.onSession(s);
+        }
+        fromToken(j, email) {
+          return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at ? j.expires_at * 1e3 : Date.now() + (j.expires_in || 3600) * 1e3, email: j.user?.email || email || "" };
+        }
+        // ---------- login por e-mail (link mágico ou código de 6 dígitos) ----------
+        async sendLogin(email, redirectTo) {
+          await this.req("/auth/v1/otp" + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ""), { method: "POST", body: JSON.stringify({ email, create_user: true }) }, false);
+        }
+        async verifyCode(email, token) {
+          const j = await (await this.req("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "email", email, token }) }, false)).json();
+          this.setSession(this.fromToken(j, email));
+          return this.session;
+        }
+        /** Volta do link mágico: tokens no #hash da URL. */
+        takeSessionFromHash(hash2) {
+          const q = new URLSearchParams(hash2.replace(/^#/, ""));
+          const at = q.get("access_token"), rt = q.get("refresh_token");
+          if (!at || !rt) return false;
+          let email = "";
+          try {
+            email = JSON.parse(atob(at.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || "";
+          } catch {
+          }
+          this.setSession({ access_token: at, refresh_token: rt, expires_at: Number(q.get("expires_at") || 0) * 1e3 || Date.now() + Number(q.get("expires_in") || 3600) * 1e3, email });
+          return true;
+        }
+        async ensureFresh() {
+          const s = this.session;
+          if (!s || s.expires_at - Date.now() > 6e4) return;
+          try {
+            const j = await (await this.req("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }) }, false)).json();
+            this.setSession(this.fromToken(j, s.email));
+          } catch {
+            this.setSession(null);
+          }
+        }
+        signOut() {
+          this.setSession(null);
+        }
+        // ---------- dados ----------
+        async select(table, query = "select=*") {
+          return (await this.req(`/rest/v1/${table}?${query}`)).json();
+        }
+        async insert(table, rows, opts = {}) {
+          const prefer = [opts.returning ? "return=representation" : "return=minimal"];
+          if (opts.upsert) prefer.push(opts.ignoreDuplicates ? "resolution=ignore-duplicates" : "resolution=merge-duplicates");
+          const r = await this.req(`/rest/v1/${table}${opts.onConflict ? `?on_conflict=${opts.onConflict}` : ""}`, { method: "POST", headers: { prefer: prefer.join(",") }, body: JSON.stringify(rows) });
+          return opts.returning ? r.json() : null;
+        }
+        async update(table, filter, patch) {
+          await this.req(`/rest/v1/${table}?${filter}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(patch) });
+        }
+        async rpc(fn, args = {}) {
+          return (await this.req(`/rest/v1/rpc/${fn}`, { method: "POST", body: JSON.stringify(args) })).json();
+        }
+      };
+    }
+  });
+
+  // src/store/cloudSync.ts
+  var cloudSync_exports = {};
+  __export(cloudSync_exports, {
+    DEFAULT_CLOUD: () => DEFAULT_CLOUD,
+    captureLoginFromUrl: () => captureLoginFromUrl,
+    cloud: () => cloud,
+    cloudSettings: () => cloudSettings,
+    scheduleSync: () => scheduleSync,
+    syncNow: () => syncNow
+  });
+  function cloudSettings() {
+    return getState().settings?.cloud || {};
+  }
+  function cloud() {
+    const c = cloudSettings();
+    const cfg = { url: c.url || DEFAULT_CLOUD.url, key: c.key || DEFAULT_CLOUD.key };
+    if (cached && cached.cfg.url === cfg.url && cached.cfg.key === cfg.key && cached.session?.access_token === c.session?.access_token) return cached;
+    cached = new Cloud(cfg, c.session || null, (s) => {
+      saveSettings({ cloud: { session: s } }).catch(() => {
+      });
+    });
+    return cached;
+  }
+  function deviceId() {
+    const c = cloudSettings();
+    if (c.deviceId) return c.deviceId;
+    const id = "dev_" + Math.random().toString(36).slice(2, 10);
+    saveSettings({ cloud: { deviceId: id } }).catch(() => {
+    });
+    return id;
+  }
+  function scheduleSync(delay = 2500) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      syncNow().catch(() => {
+      });
+    }, delay);
+  }
+  async function syncNow() {
+    const c = cloud();
+    if (!c.ready || !c.signedIn || cloudSettings().enabled === false) return null;
+    setState({ cloudStatus: "sincronizando" });
+    try {
+      const L = learning();
+      const sys = await host.systemInfo().catch(() => null);
+      const dev = deviceId();
+      await c.insert("devices", [{ id: dev, name: cloudSettings().deviceName || defaultName(), kind: host.kind === "browser" ? matchMedia("(pointer: coarse)").matches ? "celular" : "navegador" : "pc", roles: ["rafa-studio"], specs: sys ? { cpu: sys.cpu, ramMB: sys.ramTotalMB, gpu: sys.gpu, platform: sys.platform } : {}, status: "online", last_seen: (/* @__PURE__ */ new Date()).toISOString() }], { upsert: true, onConflict: "id" });
+      const evs = L.events.slice(-80).map((e) => ({ local_key: eventKey(e), device_id: dev, at: e.at, mode: e.mode, prompt: e.prompt.slice(0, 4e3), summary: (e.summary || "").slice(0, 4e3), rating: e.rating ?? null, tags: e.tags || [], note: e.note || null, corrections: e.corrections || [] }));
+      if (evs.length) await c.insert("learning_events", evs, { upsert: true, onConflict: "local_key" });
+      const act = new Set(activeRules(L).map((r) => r.key));
+      const sent = new Set(cloudSettings().sentActive || []);
+      const keys2 = /* @__PURE__ */ new Set([...act, ...sent]);
+      const rules = [...keys2].map((key) => {
+        const r = L.rules[key];
+        return r && act.has(key) ? { key, label: describe(key, ruleValue(key, r)), value: ruleValue(key, r), n: r.n, explicit: !!r.explicit, active: true, updated_at: r.at || (/* @__PURE__ */ new Date()).toISOString() } : { key, label: r ? describe(key, ruleValue(key, r)) : describe(key, key.endsWith(".removed") ? 1 : 1.0001), value: r ? ruleValue(key, r) : 1, n: r?.n || 0, explicit: !!r?.explicit, active: false, updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+      });
+      if (rules.length) await c.insert("learned_rules", rules, { upsert: true, onConflict: "user_email,key" });
+      const at = (/* @__PURE__ */ new Date()).toISOString();
+      await saveSettings({ cloud: { lastSync: at, sentActive: [...act] } });
+      setState({ cloudStatus: "ok" });
+      return { events: evs.length, rules: rules.length };
+    } catch (e) {
+      setState({ cloudStatus: "erro: " + e.message });
+      throw e;
+    }
+  }
+  function defaultName() {
+    const ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) return "iPhone";
+    if (/Android/.test(ua)) return "Android";
+    if (/Windows/.test(ua)) return "PC Windows";
+    if (/Mac/.test(ua)) return "Mac";
+    return "Linux";
+  }
+  function captureLoginFromUrl() {
+    if (typeof location === "undefined" || !location.hash.includes("access_token")) return false;
+    const ok = cloud().takeSessionFromHash(location.hash);
+    history.replaceState(null, "", location.pathname + location.search);
+    if (ok) setTimeout(() => syncNow().catch(() => {
+    }), 1500);
+    return ok;
+  }
+  var DEFAULT_CLOUD, cached, timer;
+  var init_cloudSync = __esm({
+    "src/store/cloudSync.ts"() {
+      init_cloud();
+      init_learning();
+      init_host();
+      init_ai();
+      init_learn();
+      init_store();
+      DEFAULT_CLOUD = {
+        url: true ? "" : "",
+        key: true ? "" : ""
+      };
+      cached = null;
+      timer = null;
+    }
+  });
+
   // src/store/learn.ts
   var learn_exports = {};
   __export(learn_exports, {
@@ -18433,6 +18646,8 @@ Ajustado ao seu gosto: ${r.adapted.join(", ")}.` : ""), { provider: plan.provide
   }
   async function persist2(L) {
     await saveSettings({ learning: { enabled: L.enabled, rules: L.rules, events: L.events.slice(-300), examples: L.examples.slice(-30) } });
+    Promise.resolve().then(() => (init_cloudSync(), cloudSync_exports)).then((m) => m.scheduleSync()).catch(() => {
+    });
   }
   function learningPrompt() {
     return promptContext(learning());
@@ -18454,9 +18669,11 @@ Ajustado ao seu gosto: ${r.adapted.join(", ")}.` : ""), { provider: plan.provide
     if (!corr.length) return [];
     let L = L0;
     for (const c of corr) L = observe(L, c.key, c.value);
+    const real = corr.filter((c) => !(c.key.endsWith(".removed") && c.value === 0));
     const ev = L.events.find((e) => e.at === lastEventAt);
-    if (ev) ev.corrections = corr;
-    else L.events.push({ at: (/* @__PURE__ */ new Date()).toISOString(), mode: snap2.mode, prompt: snap2.prompt, summary: snap2.summary, corrections: corr });
+    if (ev) {
+      if (real.length) ev.corrections = real;
+    } else if (real.length) L.events.push({ at: (/* @__PURE__ */ new Date()).toISOString(), mode: snap2.mode, prompt: snap2.prompt, summary: snap2.summary, corrections: real });
     await persist2(L);
     const before = new Set(activeRules(L0).map((r) => r.key));
     return activeRules(L).filter((r) => !before.has(r.key)).map((r) => r.label);
@@ -18496,6 +18713,8 @@ Ajustado ao seu gosto: ${r.adapted.join(", ")}.` : ""), { provider: plan.provide
   }
   async function forgetRule(key) {
     await saveSettings({ learning: { rules: { [key]: null } } });
+    Promise.resolve().then(() => (init_cloudSync(), cloudSync_exports)).then((m) => m.scheduleSync()).catch(() => {
+    });
   }
   async function resetLearning() {
     const L = learning();
@@ -21467,6 +21686,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
   init_perf();
   init_learning();
   init_learn();
+  init_cloudSync();
   var import_jsx_runtime9 = __toESM(require_jsx_runtime());
   var SETTINGS_TABS = [
     { id: "general", label: "Geral" },
@@ -21477,6 +21697,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     { id: "export", label: "Exporta\xE7\xE3o" },
     { id: "ai", label: "IA" },
     { id: "learning", label: "Aprendizado" },
+    { id: "cloud", label: "Nuvem e painel" },
     { id: "shortcuts", label: "Atalhos" },
     { id: "appearance", label: "Apar\xEAncia" },
     { id: "plugins", label: "Plugins" },
@@ -21512,6 +21733,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(DiagnosticsTab, {});
       case "learning":
         return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(LearningTab, {});
+      case "cloud":
+        return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CloudTab, {});
       default:
         return null;
     }
@@ -21860,6 +22083,85 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
           resetLearning();
           toast("Aprendizado apagado");
         } } }), "data-testid": "learn-reset", children: "Apagar tudo" })
+      ] })
+    ] });
+  }
+  function CloudTab() {
+    const c = useStore((st) => st.settings?.cloud) || {};
+    const status = useStore((st) => st.cloudStatus);
+    const [url, setUrl] = (0, import_react9.useState)(c.url || DEFAULT_CLOUD.url);
+    const [key, setKey] = (0, import_react9.useState)(c.key || DEFAULT_CLOUD.key);
+    const [email, setEmail] = (0, import_react9.useState)(c.session?.email || "");
+    const [code, setCode] = (0, import_react9.useState)("");
+    const [sent, setSent] = (0, import_react9.useState)(false);
+    const [busy, setBusy] = (0, import_react9.useState)(false);
+    const signed = !!c.session;
+    const run = async (fn) => {
+      setBusy(true);
+      try {
+        await fn();
+      } catch (e) {
+        toast(e.message, "error", 8e3);
+      } finally {
+        setBusy(false);
+      }
+    };
+    const adminUrl = (host.kind === "browser" ? location.origin : "https://rafa-studio-ai.vercel.app") + "/admin.html";
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h4", { children: "Nuvem (Supabase) e painel de administra\xE7\xE3o" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint", children: [
+        "Envia o aprendizado deste aparelho (notas, corre\xE7\xF5es e prefer\xEAncias) para o seu banco no Supabase. L\xE1 o ",
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "painel de administra\xE7\xE3o" }),
+        " mostra o que a IA aprendeu, as mudan\xE7as, os treinos dos PCs e sugest\xF5es. S\xF3 os e-mails liberados entram."
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "URL do projeto", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { className: "text", value: url, onChange: (e) => setUrl(e.target.value), placeholder: "https://xxxx.supabase.co", "data-testid": "cloud-url" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Chave p\xFAblica", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { className: "text", value: key, onChange: (e) => setKey(e.target.value), placeholder: "sb_publishable_\u2026 (anon)", "data-testid": "cloud-key" }) }),
+      (url !== (c.url || DEFAULT_CLOUD.url) || key !== (c.key || DEFAULT_CLOUD.key)) && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn small", onClick: () => saveSettings({ cloud: { url: url.trim(), key: key.trim(), session: null } }), "data-testid": "cloud-save", children: "Salvar conex\xE3o" }) }),
+      !signed ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Seu e-mail", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { className: "text", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "voce@email.com", "data-testid": "cloud-email" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "btnrow", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn primary small", disabled: busy || !email || !url || !key, "data-testid": "cloud-send", onClick: () => run(async () => {
+          await saveSettings({ cloud: { url: url.trim(), key: key.trim() } });
+          await cloud().sendLogin(email.trim(), host.kind === "browser" ? location.origin + "/" : void 0);
+          setSent(true);
+          toast("Enviei um e-mail com o link e o c\xF3digo de acesso.");
+        }), children: "Enviar link de acesso" }) }),
+        sent && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "C\xF3digo do e-mail", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "btnrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { className: "text", value: code, onChange: (e) => setCode(e.target.value), placeholder: "123456", inputMode: "numeric", "data-testid": "cloud-code" }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn small", disabled: busy || code.length < 6, "data-testid": "cloud-verify", onClick: () => run(async () => {
+            await cloud().verifyCode(email.trim(), code.trim());
+            await syncNow();
+            toast("Conectado \xE0 nuvem!");
+          }), children: "Entrar" })
+        ] }) })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Conectado como", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { "data-testid": "cloud-user", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: c.session.email }),
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "linkbtn", onClick: () => {
+            cloud().signOut();
+          }, children: "sair" })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Nome deste aparelho", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { className: "text", defaultValue: c.deviceName || "", placeholder: "ex.: Celular do Rafa", onBlur: (e) => saveSettings({ cloud: { deviceName: e.target.value.trim() } }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: "Sincroniza\xE7\xE3o", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { type: "checkbox", checked: c.enabled !== false, onChange: (e) => saveSettings({ cloud: { enabled: e.target.checked } }) }),
+          " enviar aprendizado automaticamente"
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "btnrow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { className: "btn small", disabled: busy, onClick: () => run(async () => {
+            const r = await syncNow();
+            if (r) toast(`Sincronizado: ${r.events} a\xE7\xF5es, ${r.rules} prefer\xEAncias.`);
+          }), "data-testid": "cloud-sync", children: "Sincronizar agora" }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("a", { className: "btn small", href: adminUrl, target: "_blank", rel: "noreferrer", "data-testid": "cloud-admin", children: "Abrir painel de administra\xE7\xE3o" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "muted small", "data-testid": "cloud-status", children: [
+          status ? `Status: ${status}` : "",
+          c.lastSync ? ` \xB7 \xFAltima sincroniza\xE7\xE3o: ${new Date(c.lastSync).toLocaleString()}` : ""
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint", children: [
+        "Primeira vez? Veja o guia ",
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "docs/NUVEM.md" }),
+        " (criar o projeto no Supabase, liberar os e-mails e colocar a URL aqui)."
       ] })
     ] });
   }
@@ -22323,7 +22625,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     ] });
   }
   function QueueDialog() {
-    const { jobs: jobs2, history: history2 } = useQueue();
+    const { jobs: jobs2, history: history3 } = useQueue();
     (0, import_react11.useEffect)(() => {
       loadHistory();
     }, []);
@@ -22360,8 +22662,8 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       ] }, j.id)) }),
       /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h5", { className: "subhead", children: "Hist\xF3rico" }),
       /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "queuelist history", "data-testid": "export-history", children: [
-        !history2.length && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "muted small", children: "Vazio." }),
-        history2.slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "hitem", children: [
+        !history3.length && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "muted small", children: "Vazio." }),
+        history3.slice(0, 30).map((h) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "hitem", children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: `qstatus ${h.status}`, children: statusLabel[h.status] }),
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("b", { children: h.name }),
           /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "muted small", children: [
@@ -24786,6 +25088,14 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       (async () => {
         try {
           await loadSettings();
+          Promise.resolve().then(() => (init_cloudSync(), cloudSync_exports)).then((m) => {
+            if (m.captureLoginFromUrl()) toast("Conectado \xE0 nuvem!");
+            setTimeout(() => m.syncNow().catch(() => {
+            }), 4e3);
+            setInterval(() => m.syncNow().catch(() => {
+            }), 5 * 60 * 1e3);
+          }).catch(() => {
+          });
           const st = getState().settings;
           if (st?.preview?.quality) setState({ previewQuality: st.preview.quality });
           await loadPlugins();
@@ -24799,10 +25109,10 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
         }
         setState({ ready: true });
       })();
-      let timer = 0;
+      let timer2 = 0;
       const schedule2 = () => {
         const sec = getState().settings?.general?.autosaveSeconds || 2;
-        timer = window.setTimeout(async () => {
+        timer2 = window.setTimeout(async () => {
           await autosaveTick();
           schedule2();
         }, sec * 1e3);
@@ -24820,7 +25130,7 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
       window.addEventListener("error", onErr);
       window.addEventListener("unhandledrejection", onRej);
       return () => {
-        clearTimeout(timer);
+        clearTimeout(timer2);
         clearInterval(prune);
         window.removeEventListener("error", onErr);
         window.removeEventListener("unhandledrejection", onRej);

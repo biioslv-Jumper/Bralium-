@@ -109,6 +109,12 @@ export function App() {
     (async () => {
       try {
         await loadSettings();
+        // nuvem: volta do link mágico + sincronização periódica (se conectado)
+        import('../store/cloudSync').then((m) => {
+          if (m.captureLoginFromUrl()) toast('Conectado à nuvem!');
+          setTimeout(() => m.syncNow().catch(() => {}), 4000);
+          setInterval(() => m.syncNow().catch(() => {}), 5 * 60 * 1000);
+        }).catch(() => {});
         const st = getState().settings;
         if (st?.preview?.quality) setState({ previewQuality: st.preview.quality });
         await loadPlugins();

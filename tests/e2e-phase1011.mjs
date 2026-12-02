@@ -22,7 +22,7 @@ const closeModal = () => page.locator('.modal-back').click({ position: { x: 4, y
 try {
   console.log('1. Configurações: aparência, projeto, salvamento, áudio, exportação');
   await openSettings('appearance');
-  ok(await page.locator('.settingsnav button').count() === 12, '12 categorias (Geral, Projeto, Prévia, Desempenho/GPU, Áudio, Exportação, IA, Aprendizado, Atalhos, Aparência, Plugins, Diagnóstico)');
+  ok(await page.locator('.settingsnav button').count() === 13, '13 categorias (Geral, Projeto, Prévia, Desempenho/GPU, Áudio, Exportação, IA, Aprendizado, Nuvem, Atalhos, Aparência, Plugins, Diagnóstico)');
   await page.getByTestId('set-theme').selectOption('light');
   await h.setField('set-uiscale', 110);
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' && document.body.style.zoom === '1.1');
