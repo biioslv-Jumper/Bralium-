@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Cloud, Session } from '../cloud/cloud';
 import { I } from '../meet/ui/icons';
-import { Brain, ChatMsg, converse, explain, testBrain, ToolCard } from './llm';
+import { Brain, ChatMsg, converse, explain, learnedOf, testBrain, ToolCard } from './llm';
 import { OFFLINE_HELP, routeOffline } from './offline';
 import { Viewer3D } from '../three/Viewer3D';
 import { generateInBrowser } from '../three/viewer';
@@ -47,6 +47,7 @@ export function ChatApp() {
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
   const [editing, setEditing] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const learned = useRef('');
   const list = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const conv = st.convs.find((c) => c.id === st.current) || null;
@@ -56,7 +57,7 @@ export function ChatApp() {
   }, [cloud]);
   useEffect(() => {
     if (!st.brain.url) { setStatus('off'); return; }
-    testBrain(st.brain).then((r) => setStatus(r.ok ? 'ok' : 'off'));
+    testBrain(st.brain).then((r) => { setStatus(r.ok ? 'ok' : 'off'); if (r.ok) learnedOf(st.brain).then((l) => { learned.current = l; }); });
   }, [st.brain.url, st.brain.model]);
   useEffect(() => { if (stick.current) list.current?.scrollTo({ top: list.current.scrollHeight }); });
 
@@ -89,7 +90,7 @@ export function ChatApp() {
     setBusy(true);
     const ac = new AbortController(); abort.current = ac;
     try {
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + (learned.current ? '\n\n' + learned.current : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       const added = await converse(st.brain, history, tools, {

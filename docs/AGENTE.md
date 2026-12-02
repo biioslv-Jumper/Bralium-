@@ -44,3 +44,36 @@ Sem nenhum PC com o Ollama ligado, o chat ainda faz:
 - **contas exatas**.
 
 Só não conversa livremente.
+
+## Treino (etapa 4)
+
+Ligue o agente no PC de treino com o papel de treino:
+`node rafa-agent.js --papeis 3d,treino --cerebro http://127.0.0.1:11434`
+
+No painel → **Treinos** → **Treinar**. O PC então:
+
+1. Baixa as suas avaliações (👍/👎, motivos, correções do Rafa Studio) e as preferências aprendidas. Só PCs com o papel `treino` recebem esses dados.
+2. Monta os dados de treino:
+   - exemplos aprovados;
+   - o que evitar (os motivos dos 👎 mais repetidos);
+   - as preferências;
+   - a taxa de aprovação.
+3. Cria o modelo **`rafa-ai`** no Ollama daquele PC (`ollama create`).
+4. Registra no painel quanto tempo levou, quantos exemplos usou, as métricas (loss, aprovação) e uma linha em **Mudanças**.
+
+No chat, toque em **Conectar cérebro** e escolha o modelo `rafa-ai`. O chat também lê do modelo o que ele aprendeu e soma ao próprio jeito de responder.
+
+### Dois modos
+
+| Modo | O que muda | Precisa de |
+|---|---|---|
+| **Por exemplos** (padrão) | O modelo passa a seguir as suas preferências e os exemplos aprovados (instruções e exemplos dentro do modelo). Leva segundos. | Ollama |
+| **LoRA** | Ajusta os **pesos** do modelo com as respostas aprovadas. Mostra o loss a cada passo e o eval_loss no fim. | Python com `torch transformers peft datasets accelerate safetensors`, uma placa de vídeo e **dezenas de 👍** |
+
+Sobre o LoRA nas suas placas AMD (RX 6600/7600): o PyTorch com GPU AMD funciona bem no **Linux com ROCm**. Na RX 7600 use `HSA_OVERRIDE_GFX_VERSION=11.0.0`, na RX 6600 use `10.3.0`. No Windows a GPU AMD quase não funciona para treino e ele vai para a CPU, que é muito lenta.
+
+O LoRA usa por padrão o `meta-llama/Llama-3.2-3B-Instruct`, que no Ollama corresponde ao `llama3.2:3b`. O Ollama só aceita adaptador LoRA para Llama, Mistral e Gemma.
+
+Se o PC não tiver Python com torch, o treino LoRA vira automaticamente o treino **por exemplos**.
+
+**Limitação:** o modo LoRA foi testado aqui com um Python simulado. O script real (`pc-agent/train/lora_train.py`) não rodou numa GPU de verdade neste ambiente. O modo por exemplos é o caminho seguro.

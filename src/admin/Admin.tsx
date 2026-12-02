@@ -17,14 +17,14 @@ function saveLS(p: Partial<ReturnType<typeof loadLS>>) {
   try { localStorage.setItem(LS, JSON.stringify({ ...loadLS(), ...p })); } catch { /* armazenamento bloqueado */ }
 }
 
-type Tab = 'geral' | 'aprendizado' | 'treinos' | 'mudancas' | 'sugestoes' | 'pcs';
-const TABS: [Tab, string][] = [['geral', 'Visão geral'], ['aprendizado', 'Aprendizado'], ['treinos', 'Treinos'], ['mudancas', 'Mudanças'], ['sugestoes', 'Sugestões'], ['pcs', 'PCs e tarefas']];
+type Tab = 'geral' | 'aprendizado' | 'treinos' | 'mudancas' | 'sugestoes' | 'pcs' | 'claude';
+const TABS: [Tab, string][] = [['geral', 'Visão geral'], ['aprendizado', 'Aprendizado'], ['treinos', 'Treinos'], ['mudancas', 'Mudanças'], ['sugestoes', 'Sugestões'], ['pcs', 'PCs e tarefas'], ['claude', 'Claude']];
 
 interface Rule { key: string; label: string; value: number; n: number; explicit: boolean; active: boolean; updated_at: string; user_email: string }
 interface Hist { id: number; key: string; label: string; active: boolean; at: string; user_email: string }
 interface Change { id: number; at: string; kind: string; title: string; details: string | null; author: string | null }
 interface Sug { id: string; fingerprint: string | null; title: string; details: string | null; status: string; source: string; at: string }
-interface Data { evs: (Ev & { user_email: string; summary: string | null; note: string | null; id: string })[]; rules: Rule[]; hist: Hist[]; runs: (Run & { id: string; device_id: string | null; kind: string; metrics: Record<string, number>; notes: string | null })[]; changes: Change[]; sugs: Sug[]; devs: (Dev & { kind: string; roles: string[]; specs: Record<string, unknown> })[]; jobs: (Job & { id: string; device_id: string | null; payload: Record<string, unknown>; needs_confirmation: boolean; result: JobResult | null; progress?: number; log?: string | null; claimed_by?: string | null })[]; toks: { device_id: string; created_at: string }[] }
+interface Data { evs: (Ev & { user_email: string; summary: string | null; note: string | null; id: string })[]; rules: Rule[]; hist: Hist[]; runs: (Run & { id: string; device_id: string | null; kind: string; metrics: Record<string, number>; notes: string | null })[]; changes: Change[]; sugs: Sug[]; devs: (Dev & { kind: string; roles: string[]; specs: Record<string, unknown> })[]; jobs: (Job & { id: string; device_id: string | null; payload: Record<string, unknown>; needs_confirmation: boolean; result: JobResult | null; progress?: number; log?: string | null; claimed_by?: string | null })[]; toks: { device_id: string; created_at: string }[]; keys: { id: string; label: string; created_at: string; last_used_at: string | null; revoked: boolean; created_by: string | null }[] }
 interface JobResult { files?: { name: string; path: string; type: string; size: number }[]; preview?: string; erro?: string; aviso?: string; spec?: Record<string, unknown> }
 
 const when = (s: string | null) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -85,7 +85,7 @@ function Panel({ cloud }: { cloud: Cloud }) {
   const [err, setErr] = useState('');
   const load = useCallback(async () => {
     try {
-      const [evs, rules, hist, runs, changes, sugs, devs, jobs, toks] = await Promise.all([
+      const [evs, rules, hist, runs, changes, sugs, devs, jobs, toks, keys] = await Promise.all([
         cloud.select('learning_events', 'select=*&order=at.desc&limit=1000'),
         cloud.select('learned_rules', 'select=*&order=updated_at.desc'),
         cloud.select('rule_history', 'select=*&order=at.desc&limit=200'),
@@ -95,8 +95,9 @@ function Panel({ cloud }: { cloud: Cloud }) {
         cloud.select('devices', 'select=*&order=last_seen.desc.nullslast'),
         cloud.select('jobs', 'select=*&order=created_at.desc&limit=200'),
         cloud.select('device_tokens', 'select=device_id,created_at').catch(() => []),
+        cloud.select('mcp_keys', 'select=id,label,created_at,last_used_at,revoked,created_by&order=created_at.desc').catch(() => []),
       ]);
-      setD({ evs, rules, hist, runs, changes, sugs, devs, jobs, toks } as unknown as Data); setErr('');
+      setD({ evs, rules, hist, runs, changes, sugs, devs, jobs, toks, keys } as unknown as Data); setErr('');
     } catch (e) { setErr((e as Error).message); }
   }, [cloud]);
   const busy = !!d?.jobs.some((j) => j.status === 'executando' || (j.status === 'pendente' && (!j.needs_confirmation || j.confirmed_at)));
@@ -116,10 +117,11 @@ function Panel({ cloud }: { cloud: Cloud }) {
         <main className="main">
           {tab === 'geral' && <Overview d={d} go={setTab} />}
           {tab === 'aprendizado' && <Learning d={d} />}
-          {tab === 'treinos' && <Training d={d} />}
+          {tab === 'treinos' && <Training d={d} cloud={cloud} reload={load} />}
           {tab === 'mudancas' && <Changes d={d} cloud={cloud} reload={load} />}
           {tab === 'sugestoes' && <Suggestions d={d} cloud={cloud} reload={load} />}
           {tab === 'pcs' && <Pcs d={d} cloud={cloud} reload={load} />}
+          {tab === 'claude' && <ClaudeTab d={d} cloud={cloud} reload={load} />}
         </main>
       )}
     </div>
@@ -208,7 +210,38 @@ function Learning({ d }: { d: Data }) {
   );
 }
 
-function Training({ d }: { d: Data }) {
+function TrainNow({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () => void }) {
+  const trainers = d.devs.filter((x) => (x.roles || []).includes('treino'));
+  const [pc, setPc] = useState(''); const [modo, setModo] = useState<'exemplos' | 'lora'>('exemplos');
+  const [base, setBase] = useState('qwen2.5:7b'); const [nome, setNome] = useState('rafa-ai'); const [msg, setMsg] = useState('');
+  const running = d.jobs.some((j) => j.kind === 'treino' && (j.status === 'pendente' || j.status === 'executando'));
+  const rated = d.evs.filter((e) => e.rating === 1 || e.rating === -1).length;
+  const go = async () => {
+    setMsg('');
+    try {
+      await cloud.insert('jobs', [{ kind: 'treino', device_id: pc || null, needs_confirmation: true, confirmed_at: new Date().toISOString(), status: 'pendente',
+        payload: { modo, base: base.trim(), nome: nome.trim() || 'rafa-ai', detalhes: `Treinar "${nome.trim() || 'rafa-ai'}" (${modo === 'lora' ? 'LoRA' : 'por exemplos'}) a partir de ${base.trim()}` } }]);
+      setMsg('Treino enviado. O PC de treino começa assim que estiver ligado (acompanhe em "PCs e tarefas").'); reload();
+    } catch (e) { setMsg((e as Error).message); }
+  };
+  return (
+    <section className="card" data-testid="adm-train">
+      <h3>Treinar agora</h3>
+      <p className="muted small">Usa as suas avaliações ({rated} até agora) e as preferências aprendidas para criar um modelo seu no Ollama do PC. <b>Por exemplos</b>: rápido, funciona em qualquer PC (ensina preferências e exemplos aprovados). <b>LoRA</b>: ajusta os pesos de verdade; precisa de Python com PyTorch (ROCm na placa AMD) e de muitos exemplos 👍 — se o PC não tiver, ele faz por exemplos.</p>
+      {!trainers.length && <p className="muted small">Nenhum PC com o papel de treino. Ligue o agente com <code>node rafa-agent.js --papeis 3d,treino</code>.</p>}
+      <div className="row wrap">
+        <select className="in" value={pc} onChange={(e) => setPc(e.target.value)} data-testid="adm-train-pc"><option value="">Qualquer PC de treino</option>{trainers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <select className="in" value={modo} onChange={(e) => setModo(e.target.value as 'exemplos' | 'lora')} data-testid="adm-train-mode"><option value="exemplos">Por exemplos (rápido)</option><option value="lora">LoRA (pesos, precisa de GPU)</option></select>
+        <input className="in" value={base} onChange={(e) => setBase(e.target.value)} placeholder="modelo base" title="Modelo base no Ollama" style={{ width: 150 }} />
+        <input className="in" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="nome" title="Nome do modelo treinado" style={{ width: 120 }} />
+        <button className="b primary" onClick={go} disabled={running} data-testid="adm-train-go">{running ? 'Treinando…' : 'Treinar'}</button>
+      </div>
+      {msg && <p className="muted small" data-testid="adm-train-msg">{msg}</p>}
+    </section>
+  );
+}
+
+function Training({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () => void }) {
   const total = d.runs.reduce((s, r) => s + (r.duration_s ?? (r.status === 'executando' ? (Date.now() - Date.parse(r.started_at)) / 1000 : 0)), 0);
   return (
     <>
@@ -217,6 +250,7 @@ function Training({ d }: { d: Data }) {
         <Stat v={d.runs.filter((r) => r.status === 'concluido').length} l="treinos concluídos" />
         <Stat v={d.runs.filter((r) => r.status === 'executando').length} l="treinando agora" />
       </div>
+      <TrainNow d={d} cloud={cloud} reload={reload} />
       <section className="card">
         <h3>Treinos nos PCs</h3>
         {!d.runs.length && <p className="muted">Nenhum treino ainda. Quando o PC de treino rodar, cada sessão aparece aqui com duração, dados usados e resultado.</p>}
@@ -272,6 +306,55 @@ function Suggestions({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () =
         ))}</div>
       </section>
       {!!decided.length && <section className="card"><h3>Decididas</h3><ul className="timeline">{decided.map((s) => <li key={s.id}><span className="when">{when(s.at)}</span><span className={'pill ' + s.status}>{s.status}</span> {s.title}</li>)}</ul></section>}
+    </>
+  );
+}
+
+function ClaudeTab({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () => void }) {
+  const [label, setLabel] = useState('Claude');
+  const [made, setMade] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [copied, setCopied] = useState('');
+  const url = made ? `${cloud.url.replace(/\/$/, '')}/functions/v1/mcp/k/${made}` : '';
+  const make = async () => {
+    setErr('');
+    try {
+      const b = crypto.getRandomValues(new Uint8Array(24));
+      const key = 'rk_' + Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('');
+      await cloud.insert('mcp_keys', [{ key_hash: await sha256hex(key), label: label.trim() || 'Claude' }]);
+      setMade(key); reload();
+    } catch (e) { setErr((e as Error).message); }
+  };
+  const copy = (t: string, k: string) => navigator.clipboard?.writeText(t).then(() => { setCopied(k); setTimeout(() => setCopied(''), 1500); });
+  const revoke = async (id: string) => { if (!confirm('Revogar esta chave? O Claude perde o acesso na hora.')) return; await cloud.update('mcp_keys', `id=eq.${id}`, { revoked: true }); reload(); };
+  const active = (d.keys || []).filter((k) => !k.revoked);
+  return (
+    <>
+      <section className="card" data-testid="adm-mcp">
+        <h3>Conectar o Claude à sua ferramenta</h3>
+        <p className="muted small">Com o conector, o Claude (no claude.ai, no app ou no Claude Code) consegue ver o status dos seus PCs, o que a IA aprendeu, os treinos e as tarefas — e pedir 3D ou treino aos PCs. <b>Ele não aprova nada:</b> o que ele pedir fica aguardando o seu "Permitir" em PCs e tarefas.</p>
+        {!made ? (
+          <div className="row"><input className="in" value={label} onChange={(e) => setLabel(e.target.value.slice(0, 40))} placeholder="Nome (ex.: Claude do Rafa)" style={{ width: 200 }} /><button className="b primary" onClick={make} data-testid="adm-mcp-new">Gerar link do conector</button></div>
+        ) : (
+          <ol className="steps">
+            <li>Copie o link (ele é a senha — não compartilhe; aparece só agora):
+              <div className="codebox"><code data-testid="adm-mcp-url">{url}</code><button className="b small ghost" onClick={() => copy(url, 'url')}>{copied === 'url' ? 'Copiado' : 'Copiar'}</button></div></li>
+            <li><b>claude.ai / app do Claude:</b> Configurações → Conectores → <i>Adicionar conector personalizado</i> → cole o link (nome: Rafa AI) → Adicionar. Depois, numa conversa, ative o "Rafa AI" no menu de ferramentas.</li>
+            <li><b>Claude Code:</b> <div className="codebox"><code data-testid="adm-mcp-cmd">{`claude mcp add --transport http rafa-ai ${url}`}</code><button className="b small ghost" onClick={() => copy(`claude mcp add --transport http rafa-ai ${url}`, 'cmd')}>{copied === 'cmd' ? 'Copiado' : 'Copiar'}</button></div></li>
+            <li>Teste pedindo ao Claude: "use o Rafa AI e me diga o status dos meus PCs".</li>
+          </ol>
+        )}
+        {made && <button className="b small ghost" onClick={() => setMade(null)}>Pronto</button>}
+        {err && <p className="err">{err}{/mcp_keys|relation|404/.test(err) ? ' — falta criar a tabela no Supabase (migração 005).' : ''}</p>}
+      </section>
+      <section className="card">
+        <h3>Chaves ({active.length} ativa{active.length === 1 ? '' : 's'})</h3>
+        {!d.keys?.length && <p className="muted">Nenhuma chave ainda.</p>}
+        <table className="tbl" data-testid="adm-mcp-keys"><tbody>{(d.keys || []).map((k) => (
+          <tr key={k.id}><td><b>{k.label}</b><div className="muted small">criada {when(k.created_at)}{k.created_by ? ` por ${k.created_by}` : ''}</div></td><td className="small">{k.last_used_at ? `usada ${ago(k.last_used_at)}` : 'nunca usada'}</td>
+            <td>{k.revoked ? <span className="pill cancelado">revogada</span> : <button className="b small ghost" onClick={() => revoke(k.id)} data-testid="adm-mcp-revoke">Revogar</button>}</td></tr>
+        ))}</tbody></table>
+      </section>
     </>
   );
 }

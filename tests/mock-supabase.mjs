@@ -8,7 +8,7 @@ import path from 'path';
 export async function startMockSupabase(port, allowed) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mocksb-'));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj /CN=127.0.0.1 2>/dev/null`);
-  const db = { device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
+  const db = { mcp_keys: [], device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
   const log = [];
   let seq = 1;
   const tok = (email) => 'h.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.s';
@@ -33,6 +33,11 @@ export async function startMockSupabase(port, allowed) {
       const j = body ? JSON.parse(body) : null;
       log.push({ method: req.method, path: u.pathname, body: j });
       const send = (code, obj) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(obj === undefined ? '' : JSON.stringify(obj)); };
+      if (u.pathname.startsWith('/functions/v1/mcp')) {
+        const { httpHandler } = await import('../supabase/functions/mcp/logic.ts');
+        const r = await httpHandler(mcpStore(db), { method: req.method, path: u.pathname, headers: req.headers, body });
+        res.writeHead(r.status, r.headers || {}); return res.end(r.body ?? '');
+      }
       if (req.headers.apikey !== 'pk_test') return send(401, { message: 'Invalid API key' });
       if (u.pathname === '/functions/v1/agent') {
         const { handle, HttpError } = await import('../supabase/functions/agent/logic.ts');
@@ -64,6 +69,7 @@ export async function startMockSupabase(port, allowed) {
           if (t === 'changes') { r.id = seq++; r.at = r.at || new Date().toISOString(); }
           if (t === 'suggestions') { r.id = r.id || 's' + seq++; r.at = new Date().toISOString(); }
           if (t === 'jobs') { r.id = r.id || 'job' + seq++; r.created_at = new Date().toISOString(); r.created_by = email; }
+          if (t === 'mcp_keys') { r.id = 'key' + seq++; r.created_by = email; r.created_at = new Date().toISOString(); r.revoked = false; r.last_used_at = null; }
           if (t === 'device_pairings') { r.id = 'pair' + seq++; r.created_by = email; r.created_at = new Date().toISOString(); r.expires_at = new Date(Date.now() + 900000).toISOString(); r.used_at = null; }
           if (t === 'meet_rooms') { r.owner_id = 'u-' + email; r.locked = false; r.ended = false; r.blocked = []; r.created_at = new Date().toISOString(); }
           const k = keys[t];
@@ -109,6 +115,25 @@ function agentStore(db) {
     async signedUpload(p) { return { url: `/object/upload/sign/resultados/${p}?token=t${n++}`, path: p }; },
     async addChange(r) { db.changes.push({ id: n++, at: new Date().toISOString(), ...r }); },
     async insertTraining(r) { const row = { id: 'tr' + n++, ...r }; db.training_runs.push(row); return { id: row.id }; },
+    async dataset(limit) { return { events: db.learning_events.slice(-limit), rules: db.learned_rules.filter((r) => r.active !== false) }; },
     async updateTraining(id, dev, patch) { const r = db.training_runs.find((x) => x.id === id && x.device_id === dev); if (!r) return false; Object.assign(r, patch); return true; },
+  };
+}
+
+function mcpStore(db) {
+  let n = 5000;
+  return {
+    async keyByHash(h) { return db.mcp_keys.find((k) => k.key_hash === h) || null; },
+    async touchKey(id) { db.mcp_keys.find((k) => k.id === id).last_used_at = new Date().toISOString(); },
+    async devices() { return db.devices; },
+    async jobs(limit, status) { return db.jobs.filter((j) => !status || j.status === status).slice(-limit).reverse(); },
+    async jobById(id) { return db.jobs.find((j) => j.id === id) || null; },
+    async createJob(row) { const j = { id: 'job' + n++, created_at: new Date().toISOString(), ...row }; db.jobs.push(j); return { id: j.id }; },
+    async signedUrl(p) { return `/object/sign/resultados/${p}?token=ok`; },
+    async rules() { return db.learned_rules; },
+    async events(l) { return db.learning_events.slice(-l); },
+    async runs(l) { return db.training_runs.slice(-l); },
+    async addSuggestion(r) { db.suggestions.push({ id: 's' + n++, at: new Date().toISOString(), status: 'aberta', ...r }); },
+    async addChange(r) { db.changes.push({ id: n++, at: new Date().toISOString(), ...r }); },
   };
 }

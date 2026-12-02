@@ -19,6 +19,17 @@ export async function testBrain(b: Brain): Promise<{ ok: boolean; models: string
   }
 }
 
+/** O que o modelo treinado aprendeu (parte "### Aprendido…" do system do Modelfile, via /api/show do Ollama). */
+export async function learnedOf(b: Brain): Promise<string> {
+  try {
+    const r = await fetch(base(b.url) + '/api/show', { method: 'POST', headers: { 'content-type': 'application/json', ...(b.key ? { authorization: `Bearer ${b.key}` } : {}) }, body: JSON.stringify({ model: b.model }) });
+    if (!r.ok) return '';
+    const sys = String((await r.json()).system || '');
+    const i = sys.indexOf('### Aprendido com as suas avaliações');
+    return i < 0 ? '' : sys.slice(i, i + 3000).trim();
+  } catch { return ''; }
+}
+
 export function explain(e: unknown): string {
   const m = (e as Error)?.message || String(e);
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {

@@ -134,6 +134,38 @@ try {
   ok(await drawn(av) > 300, 'painel abre o modelo do PC em 3D (gato andando)');
   await adm.screenshot({ path: path.join(shots, 'admin-pcs-3d.png'), fullPage: true });
 
+  console.log('4b. Treinar pelo painel');
+  await adm.getByTestId('adm-tab-treinos').click();
+  await adm.getByTestId('adm-train-mode').selectOption('exemplos');
+  await adm.getByTestId('adm-train-go').click();
+  await adm.getByTestId('adm-train-msg').waitFor();
+  const tjob = sb.db.jobs.at(-1);
+  ok(tjob.kind === 'treino' && tjob.status === 'pendente' && tjob.confirmed_at && tjob.payload.modo === 'exemplos' && tjob.payload.nome === 'rafa-ai', 'botão Treinar cria a tarefa de treino já permitida');
+  await adm.getByTestId('adm-tab-pcs').click();
+
+  console.log('4c. Conector do Claude (MCP)');
+  await adm.getByTestId('adm-tab-claude').click();
+  await adm.getByTestId('adm-mcp-new').click();
+  const mcpUrl = (await adm.getByTestId('adm-mcp-url').textContent()).trim();
+  ok(/\/functions\/v1\/mcp\/k\/rk_[a-f0-9]{48}$/.test(mcpUrl) && sb.db.mcp_keys.length === 1 && !JSON.stringify(sb.db.mcp_keys).includes(mcpUrl.split('/k/')[1]), 'gera o link do conector (no banco só o hash)');
+  ok((await adm.getByTestId('adm-mcp-cmd').textContent()) === `claude mcp add --transport http rafa-ai ${mcpUrl}`, 'mostra o comando do Claude Code');
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+  const mc = async (method, params) => (await (await fetch(mcpUrl, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json());
+  const init = await mc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'teste', version: '1' } });
+  const st = await mc('tools/call', { name: 'rafa_status', arguments: {} });
+  ok(init.result.serverInfo.name === 'rafa-ai' && /ryzen/.test(st.result.content[0].text), 'Claude conecta pelo link e lê o status dos PCs');
+  await mc('tools/call', { name: 'rafa_pedir_tarefa', arguments: { tipo: '3d.modelo', detalhes: 'castelo roxo' } });
+  await adm.getByTestId('adm-tab-pcs').click(); await adm.getByTestId('adm-refresh').click();
+  await adm.waitForFunction(() => /castelo roxo/.test(document.querySelector('[data-testid=adm-jobs]')?.textContent || ''));
+  ok(sb.db.jobs.at(-1).status === 'aguardando_confirmacao' && (await adm.getByTestId('adm-job-confirm').count()) >= 1, 'pedido do Claude aparece no painel esperando o seu Permitir');
+  await adm.getByTestId('adm-tab-claude').click();
+  adm.once('dialog', (dl) => dl.accept());
+  await adm.getByTestId('adm-mcp-revoke').click();
+  await adm.waitForTimeout(400);
+  const after = await fetch(mcpUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) });
+  ok(after.status === 401, 'revogar no painel corta o Claude na hora');
+  await adm.getByTestId('adm-tab-pcs').click();
+
   console.log('5. Desconectar o PC');
   adm.once('dialog', (d) => d.accept());
   await adm.getByTestId('adm-dev-revoke').first().click();

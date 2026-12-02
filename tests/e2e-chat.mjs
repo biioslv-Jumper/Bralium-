@@ -25,6 +25,7 @@ let slow = false;
 const brain = http.createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*'); res.setHeader('access-control-allow-headers', '*');
   if (req.method === 'OPTIONS') return res.end();
+  if (req.url === '/api/show') { let b = ''; req.on('data', (d) => (b += d)); return req.on('end', () => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ system: 'Você é o Rafa AI.\n\n### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas' })); }); }
   if (req.url === '/v1/models') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ data: [{ id: 'qwen2.5:7b' }, { id: 'llama3.1:8b' }] })); }
   let body = ''; req.on('data', (d) => { body += d; });
   req.on('end', async () => {
@@ -78,7 +79,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && reqs[0].tools.length === 5 && ['criar_3d', 'calcular'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções e as 5 ferramentas (com 3D e calculadora)');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 5 && ['criar_3d', 'calcular'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 5 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');

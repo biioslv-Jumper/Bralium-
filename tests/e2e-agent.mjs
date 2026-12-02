@@ -31,6 +31,7 @@ const store = {
   async signedUpload(p) { return { url: `/object/upload/sign/resultados/${p}?token=t${seq++}`, path: p }; },
   async addChange(r) { db.changes.push(r); },
   async insertTraining(r) { const row = { id: 'tr' + seq++, ...r }; db.training.push(row); return { id: row.id }; },
+  async dataset(limit) { return { events: (db.events || []).slice(0, limit), rules: db.rules || [] }; },
   async updateTraining(id, dev, patch) { const r = db.training.find((x) => x.id === id && x.device_id === dev); if (!r) return false; Object.assign(r, patch); return true; },
 };
 const job = (o) => { const j = { id: 'job' + seq++, kind: '3d.personagem', status: 'pendente', device_id: null, needs_confirmation: true, confirmed_at: null, claimed_by: null, payload: {}, created_at: new Date().toISOString(), ...o }; db.jobs.push(j); return j; };
@@ -137,6 +138,84 @@ await handle(store, { action: 'training', id: t.id, status: 'concluido', metrics
 assert.equal(db.training[0].status, 'concluido'); assert.ok(db.training[0].finished_at); assert.deepEqual(db.training[0].metrics, { loss: 0.42 });
 await assert.rejects(handle(store, { action: 'training', id: t.id, status: 'erro' }, 'tok-b'), /não encontrado/);
 step('PC registra treino (início/fim/métricas) só no próprio nome');
+
+// 7. treino de verdade pelo agente (Ollama e Python simulados por programas falsos no PATH)
+const BIN = fs.mkdtempSync(path.join(os.tmpdir(), 'rafa-bin-'));
+const OLLAMA_LOG = path.join(BIN, 'ollama.log');
+fs.writeFileSync(path.join(BIN, 'ollama'), `#!/usr/bin/env node
+const fs = require('fs'); const a = process.argv.slice(2);
+if (a[0] === '--version') process.exit(0);
+fs.appendFileSync(${JSON.stringify(OLLAMA_LOG)}, JSON.stringify({ args: a, modelfile: a[0] === 'create' ? fs.readFileSync(a[3], 'utf8') : null }) + '\\n');
+`, { mode: 0o755 });
+fs.writeFileSync(path.join(BIN, 'fakepy'), `#!/usr/bin/env node
+const fs = require('fs'); const a = process.argv.slice(2);
+if (a[0] === '--version' || a[0] === '-c') process.exit(0);
+const out = a[a.indexOf('--saida') + 1]; const n = fs.readFileSync(a[a.indexOf('--dados') + 1], 'utf8').trim().split('\\n').length;
+console.log(JSON.stringify({ evento: 'inicio', dispositivo: 'cuda', gpu: 'AMD Radeon RX 7600' }));
+for (let i = 1; i <= 4; i++) console.log(JSON.stringify({ evento: 'passo', passo: i, de: 4, loss: 2 - i * 0.3 }));
+fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(out + '/adapter_model.safetensors', 'x');
+console.log(JSON.stringify({ evento: 'fim', loss: 0.8, eval_loss: 0.95, exemplos: n }));
+`, { mode: 0o755 });
+db.events = [
+  ...Array.from({ length: 8 }, (_, i) => ({ app: 'rafa-chat', prompt: 'Pergunta ' + i, summary: 'Resposta curta e direta ' + i, rating: 1, tags: [] })),
+  { app: 'rafa-chat', prompt: 'explica isso', summary: 'texto enorme...', rating: -1, tags: ['muito-longo'], note: 'muito enrolado' },
+  { app: 'rafa-chat', prompt: 'outra', summary: 'enorme de novo', rating: -1, tags: ['muito-longo'] },
+  { app: 'rafa-studio', mode: 'director', prompt: 'vídeo de foguete', summary: '3 cenas, câmera subindo, fumaça atrás', rating: 1, tags: [] },
+];
+db.rules = [{ key: 'dur', label: 'Prefere vídeos de até 15 s', value: 15, n: 4 }];
+const envBin = { ...process.env, PATH: BIN + ':' + process.env.PATH, RAFA_AGENT_HOME: HOME };
+const agentEnv = (...a) => new Promise((resolve) => {
+  const p = spawn(process.execPath, [path.join(ROOT, 'pc-agent/agent.js'), '--url', URL_, '--chave', 'pk_test', ...a], { env: envBin });
+  let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d)); p.on('close', (code) => resolve({ code, out }));
+});
+// PC sem papel de treino não recebe treino nem dados
+await store.setToken('ryzen-5500', await sha256(conf.token));
+const t1 = job({ kind: 'treino', confirmed_at: new Date().toISOString(), payload: { modo: 'exemplos', base: 'qwen2.5:7b', nome: 'rafa-ai' } });
+r = await agentEnv('--uma-vez');
+assert.equal(db.jobs.find((x) => x.id === t1.id).status, 'pendente', r.out);
+await assert.rejects(handle(store, { action: 'dataset' }, conf.token), /papel "treino"/);
+step('PC sem o papel "treino" não pega treino nem baixa os dados');
+
+db.devices.find((d) => d.id === 'ryzen-5500').roles = ['3d', 'treino'];
+const nRuns = db.training.length;
+r = await agentEnv('--uma-vez', '--papeis', '3d,treino');
+let tj = db.jobs.find((x) => x.id === t1.id);
+assert.equal(tj.status, 'feito', r.out);
+const run1 = db.training[nRuns];
+assert.equal(run1.status, 'concluido'); assert.equal(run1.kind, 'exemplos'); assert.equal(run1.dataset_size, 9);
+assert.equal(run1.metrics.bons, 9); assert.equal(run1.metrics.ruins, 2); assert.ok(run1.metrics.aprovacao > 0.8 && run1.metrics.aprovacao < 0.9);
+const created = fs.readFileSync(OLLAMA_LOG, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+assert.deepEqual(created[0].args.slice(0, 2), ['create', 'rafa-ai']);
+const mf = created[0].modelfile;
+assert.match(mf, /^FROM qwen2\.5:7b$/m); assert.match(mf, /Prefere vídeos de até 15 s/); assert.match(mf, /respostas longas demais \(2x\)/); assert.match(mf, /muito enrolado/);
+assert.match(mf, /MESSAGE user """Pergunta/); assert.ok(!/ADAPTER/.test(mf));
+assert.ok(db.changes.some((c) => c.kind === 'treino' && /Treino concluído/.test(c.title)));
+assert.match(tj.result.dica, /rafa-ai/); assert.ok(db.files[`${t1.id}/treino.json`]);
+step('treino "por exemplos": baixa avaliações, cria o modelo rafa-ai no Ollama com preferências, o que evitar e exemplos; registra tempo e métricas');
+
+const t2 = job({ kind: 'treino', confirmed_at: new Date().toISOString(), payload: { modo: 'lora', nome: 'rafa-lora', base_lora: 'llama3.2:3b' } });
+r = await agentEnv('--uma-vez', '--papeis', 'treino', '--python', path.join(BIN, 'fakepy'));
+tj = db.jobs.find((x) => x.id === t2.id);
+assert.equal(tj.status, 'feito', r.out + JSON.stringify(tj));
+const run2 = db.training.at(-1);
+assert.equal(run2.kind, 'lora'); assert.equal(run2.metrics.loss, 0.8); assert.equal(run2.metrics.eval_loss, 0.95); assert.equal(run2.metrics.dispositivo, 'AMD Radeon RX 7600');
+const mf2 = fs.readFileSync(OLLAMA_LOG, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).at(-1).modelfile;
+assert.match(mf2, /^FROM llama3\.2:3b$/m); assert.match(mf2, /^ADAPTER .*adaptador$/m);
+step('treino LoRA: roda o script com progresso (loss), cria o modelo com o adaptador e guarda loss/eval_loss/GPU');
+
+const t3 = job({ kind: 'treino', confirmed_at: new Date().toISOString(), payload: { modo: 'lora', nome: 'x' } });
+r = await agentEnv('--uma-vez', '--papeis', 'treino', '--python', '/nao/existe/python');
+tj = db.jobs.find((x) => x.id === t3.id);
+assert.equal(tj.status, 'feito', r.out); assert.equal(tj.result.modo, 'exemplos'); assert.match(tj.log, /LoRA indisponível/);
+step('sem Python/torch no PC, o LoRA cai para o treino por exemplos (sem quebrar)');
+
+db.events = []; db.rules = [];
+const t4 = job({ kind: 'treino', confirmed_at: new Date().toISOString(), payload: {} });
+r = await agentEnv('--uma-vez', '--papeis', 'treino');
+tj = db.jobs.find((x) => x.id === t4.id);
+assert.equal(tj.status, 'erro'); assert.match(tj.result.erro, /Ainda não há avaliações/); assert.equal(db.training.at(-1).status, 'erro');
+step('sem avaliações, explica o que fazer e marca o treino como erro');
+fs.rmSync(BIN, { recursive: true, force: true });
 
 srv.close();
 fs.rmSync(HOME, { recursive: true, force: true });

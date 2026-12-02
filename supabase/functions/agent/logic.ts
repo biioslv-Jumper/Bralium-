@@ -19,6 +19,7 @@ export interface Store {
   addChange(row: { kind: string; title: string; details?: string; author?: string }): Promise<void>;
   insertTraining(row: Record<string, unknown>): Promise<{ id: string }>;
   updateTraining(id: string, deviceId: string, patch: Record<string, unknown>): Promise<boolean>;
+  dataset(limit: number): Promise<{ events: Record<string, unknown>[]; rules: Record<string, unknown>[] }>;
 }
 
 /** Tarefas que o agente sabe executar com segurança (não há comandos livres no sistema). */
@@ -119,6 +120,13 @@ export async function handle(store: Store, body: Record<string, unknown>, token:
     return { ok: true };
   }
 
+  if (action === 'dataset') {
+    // Dados para treinar: avaliações (👍/👎, motivos, correções) e preferências aprendidas. Só para PCs de treino.
+    if (!(dev.roles || []).includes('treino')) throw new HttpError(403, 'Este PC não tem o papel "treino". Ligue o agente com --papeis 3d,treino.');
+    const lim = Math.max(1, Math.min(5000, Number(body.limit) || 3000));
+    return store.dataset(lim);
+  }
+
   if (action === 'training') {
     // Treinos (etapa 4): o PC abre e fecha um registro — o painel mostra quanto tempo ficou aprendendo.
     const id = str(body.id, 60);
@@ -136,6 +144,7 @@ export async function handle(store: Store, body: Record<string, unknown>, token:
       return { id: r.id };
     }
     if (!(await store.updateTraining(id, dev.id, row))) throw new HttpError(404, 'Treino não encontrado para este PC.');
+    if (st === 'concluido') await store.addChange({ kind: 'treino', title: `Treino concluído no ${dev.name}: ${row.model || 'modelo'}`, details: typeof row.notes === 'string' ? row.notes : undefined });
     return { ok: true };
   }
 

@@ -10,6 +10,7 @@ const { spawn, spawnSync } = require('child_process');
 const { specFromText, build } = require('./3d/generate');
 const { writeGlb } = require('./3d/gltf');
 const { render, png, bounds, triangles, animDuration } = require('./3d/render');
+const { buildDataset, buildModelfile } = require('./train/dataset');
 
 const VERSION = '1.0.0';
 const DEFAULT_URL = typeof __RAFA_URL__ !== 'undefined' ? __RAFA_URL__ : process.env.RAFA_SUPABASE_URL || '';
@@ -47,6 +48,7 @@ if (A.ajuda || A.help) {
     --cerebro URL           Ollama para entender pedidos complicados (ex.: http://127.0.0.1:11434)
     --modelo NOME           modelo do Ollama (padrão: qwen2.5:7b)
     --sem-video             não gera o vídeo .mp4 (só .glb e prévia)
+    --python CAMINHO        Python com torch/peft para o treino LoRA (padrão: python3 / python)
     --uma-vez               pega no máximo uma tarefa e sai (teste)
     --esquecer              apaga o token deste PC
 `);
@@ -66,6 +68,27 @@ function ffmpegPath() {
   const cand = [process.env.FFMPEG, 'ffmpeg'].filter(Boolean);
   for (const c of cand) { try { const r = spawnSync(c, ['-version'], { stdio: 'ignore', timeout: 5000 }); if (r.status === 0) return (_ff = c); } catch { /* sem ffmpeg */ } }
   return (_ff = null);
+}
+
+function findBin(cands, args = ['--version']) {
+  for (const c of cands.filter(Boolean)) { try { const r = spawnSync(c, args, { stdio: 'ignore', timeout: 15000 }); if (r.status === 0) return c; } catch { /* não tem */ } }
+  return null;
+}
+let _ollama, _py;
+const ollamaPath = () => (_ollama !== undefined ? _ollama : (_ollama = findBin([process.env.OLLAMA_BIN, 'ollama'])));
+const pythonPath = () => (_py !== undefined ? _py : (_py = findBin([A.python, process.env.RAFA_PYTHON, 'python3', 'python'].filter(Boolean).map(String))));
+function hasTorch(py) { try { return spawnSync(py, ['-c', 'import torch, peft, transformers'], { stdio: 'ignore', timeout: 120000 }).status === 0; } catch { return false; } }
+function loraScript() { try { const s = require('./train/lora_train.py'); if (typeof s === 'string') return s; } catch { /* rodando do código-fonte */ } return fs.readFileSync(path.join(__dirname, 'train', 'lora_train.py'), 'utf8'); }
+/** Roda um programa com argumentos fixos (sem shell) e entrega cada linha da saída. */
+function runLines(cmd, args, onLine, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+    let buf = '', err = '';
+    p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) onLine(l); } });
+    p.stderr.on('data', (d) => { err = (err + d).slice(-4000); });
+    p.on('error', reject);
+    p.on('close', (code) => { if (buf.trim()) onLine(buf.trim()); code === 0 ? resolve() : reject(Object.assign(new Error(err.trim().split('\n').slice(-3).join(' ') || `saiu com código ${code}`), { code })); });
+  });
 }
 
 // ---------- conversa com a nuvem ----------
@@ -163,7 +186,64 @@ const EXECUTORS = {
     return { spec, files, preview: files[1].path, ...(video ? {} : { aviso: ffmpegPath() ? undefined : 'Instale o ffmpeg neste PC para gerar também o vídeo .mp4.' }) };
   },
 };
-const ROLE_KINDS = { '3d': ['3d.modelo', '3d.personagem', '3d.cenario'], base: ['ping'] };
+EXECUTORS.treino = async function treino(job, api, progress) {
+  const p = job.payload || {};
+  const base = String(p.base || 'qwen2.5:7b').replace(/[^\w.:\-\/]/g, '').slice(0, 80);
+  const name = String(p.nome || 'rafa-ai').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) || 'rafa-ai';
+  let mode = p.modo === 'lora' ? 'lora' : 'exemplos';
+  const t0 = Date.now();
+  const run = await api.call({ action: 'training', model: `${name} (${base})`, kind: mode === 'lora' ? 'lora' : 'exemplos' });
+  const finish = async (status, extra) => api.call({ action: 'training', id: run.id, status, ...extra }).catch(() => {});
+  try {
+    await progress(5, 'Baixando as avaliações da nuvem…');
+    const { events, rules } = await api.call({ action: 'dataset', limit: 3000 });
+    const ds = buildDataset(events, rules);
+    await progress(15, `Dados: ${ds.stats.bons} 👍, ${ds.stats.ruins} 👎, ${ds.stats.preferencias} preferências → ${ds.stats.exemplos} exemplos.`);
+    if (!ds.stats.avaliacoes && !ds.prefs.length) throw new Error('Ainda não há avaliações. Use 👍/👎 no chat e no Rafa Studio antes de treinar.');
+    const dir = path.join(WORK, job.id); fs.mkdirSync(dir, { recursive: true });
+    const jsonl = path.join(dir, 'dados.jsonl');
+    fs.writeFileSync(jsonl, ds.sft.map((x) => JSON.stringify(x)).join('\n') + '\n');
+    const metrics = { ...ds.stats };
+    let adapter = null;
+    if (mode === 'lora') {
+      const py = pythonPath();
+      if (!py || !hasTorch(py)) { mode = 'exemplos'; await progress(20, 'Treino LoRA indisponível neste PC (falta Python com torch/peft) — fazendo o ajuste por exemplos.'); }
+      else {
+        const script = path.join(HOME, 'lora_train.py'); fs.writeFileSync(script, loraScript());
+        const out = path.join(dir, 'adaptador');
+        const hf = String(p.base_hf || 'meta-llama/Llama-3.2-3B-Instruct').replace(/[^\w.\-\/]/g, '');
+        await progress(20, `Treinando LoRA sobre ${hf}…`);
+        await runLines(py, [script, '--dados', jsonl, '--base', hf, '--saida', out, '--epocas', String(Math.min(5, Number(p.epocas) || 2))], (l) => {
+          let j; try { j = JSON.parse(l); } catch { return; }
+          if (j.evento === 'passo') { metrics.loss = j.loss; progress(20 + Math.round((60 * j.passo) / j.de), `Passo ${j.passo}/${j.de} · loss ${j.loss}`).catch(() => {}); }
+          if (j.evento === 'fim') { metrics.loss = j.loss; if (j.eval_loss != null) metrics.eval_loss = j.eval_loss; }
+          if (j.evento === 'inicio') metrics.dispositivo = j.dispositivo === 'cuda' ? (j.gpu || 'gpu') : 'cpu';
+          if (j.evento === 'erro') metrics.erro = j.erro;
+        });
+        adapter = out;
+      }
+    }
+    const modelfile = path.join(dir, 'Modelfile');
+    fs.writeFileSync(modelfile, buildModelfile(mode === 'lora' && adapter ? String(p.base_lora || 'llama3.2:3b') : base, ds, adapter ? { adapter } : {}));
+    const ol = ollamaPath();
+    let aviso;
+    if (ol) {
+      await progress(85, `Criando o modelo "${name}" no Ollama…`);
+      await runLines(ol, ['create', name, '-f', modelfile], () => {});
+    } else aviso = 'Ollama não encontrado neste PC: o Modelfile foi salvo, mas o modelo não foi criado. Instale o Ollama e treine de novo.';
+    metrics.minutos = Math.round((Date.now() - t0) / 600) / 100;
+    const summary = path.join(dir, 'treino.json');
+    fs.writeFileSync(summary, JSON.stringify({ modelo: name, base, modo: mode, metricas: metrics, preferencias: ds.prefs, evitar: ds.avoid }, null, 2));
+    const files = [{ name: 'treino.json', path: await api.upload(job.id, summary, 'application/json'), type: 'json', size: fs.statSync(summary).size }];
+    await finish('concluido', { dataset_size: ds.stats.exemplos, metrics, notes: `${mode === 'lora' ? 'LoRA' : 'Ajuste por exemplos'} → modelo "${name}"${ol ? '' : ' (sem Ollama)'}` });
+    return { modelo: name, modo: mode, metricas: metrics, files, ...(aviso ? { aviso } : { dica: `No chat, toque em "Conectar cérebro" e escolha o modelo "${name}".` }) };
+  } catch (e) {
+    await finish('erro', { notes: e.message.slice(0, 500) });
+    throw e;
+  }
+};
+
+const ROLE_KINDS = { '3d': ['3d.modelo', '3d.personagem', '3d.cenario'], treino: ['treino'], base: ['ping'] };
 const executorFor = (kind) => (kind.startsWith('3d.') ? EXECUTORS['3d'] : EXECUTORS[kind]);
 
 async function runJob(api, job) {

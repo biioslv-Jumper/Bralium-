@@ -52,7 +52,7 @@ if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/
 copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));
 // Agente dos PCs num arquivo só (baixado pelo painel), já com o endereço da nuvem (chave publicável — nunca a de serviço)
 await build({
-  entryPoints: [join(root, 'pc-agent/agent.js')], bundle: true, outfile: join(out, 'rafa-agent.js'), platform: 'node', format: 'cjs', target: 'node18', logLevel: 'warning',
+  entryPoints: [join(root, 'pc-agent/agent.js')], bundle: true, outfile: join(out, 'rafa-agent.js'), platform: 'node', format: 'cjs', target: 'node18', logLevel: 'warning', loader: { '.py': 'text' },
   define: { __RAFA_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __RAFA_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 if (target === 'browser') {

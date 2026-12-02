@@ -28,6 +28,11 @@ const store: Store = {
   async signedUpload(path) { const d = ok(await sb.storage.from('resultados').createSignedUploadUrl(path, { upsert: true })) as { signedUrl: string; path: string }; return { url: d.signedUrl, path: d.path }; },
   async addChange(row) { ok(await sb.from('changes').insert(row)); },
   async insertTraining(row) { return ok(await sb.from('training_runs').insert(row).select('id').single()) as { id: string }; },
+  async dataset(limit) {
+    const events = ok(await sb.from('learning_events').select('app, mode, prompt, summary, rating, tags, note, corrections, at').order('at', { ascending: false }).limit(limit)) as Record<string, unknown>[];
+    const rules = ok(await sb.from('learned_rules').select('key, label, value, n, explicit').eq('active', true)) as Record<string, unknown>[];
+    return { events, rules };
+  },
   async updateTraining(id, deviceId, patch) { const d = ok(await sb.from('training_runs').update(patch).eq('id', id).eq('device_id', deviceId).select('id')); return (d || []).length === 1; },
 };
 
