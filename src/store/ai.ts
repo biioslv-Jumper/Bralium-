@@ -3,6 +3,7 @@
 import { applyOps } from '../ai/executor';
 import { planChat } from '../ai/chat';
 import { planDirector, type DirectorOptions } from '../ai/director';
+import { adaptDirectorResult, finalizePending, learningPrompt, startObserving } from './learn';
 import { analyzeSubject } from '../ai/vision';
 import { renderSceneryPng, sceneryIn } from '../scenery/scenery';
 import { norm } from '../ai/nlp';
@@ -36,13 +37,15 @@ export function activeProvider(cap: 'text' | 'image' | 'stt' | 'tts'): string | 
 function env() { const s = getState(); return { time: s.time, selectedClipId: s.selection.clipId }; }
 
 /** Aplica um plano: um commit (desfazível) + registro no histórico de IA. */
-export function applyPlan(plan: AiPlan, prompt: string): { changed: boolean; summary: string[]; warnings: string[] } {
+export function applyPlan(plan: AiPlan, prompt: string, mode: 'director' | 'chat' = 'chat'): { changed: boolean; summary: string[]; warnings: string[]; adapted: string[] } {
   let summary: string[] = [], warnings: string[] = [];
-  let created: string[] = [];
+  let created: string[] = [], createdScenes: string[] = [], adapted: string[] = [];
   if (plan.ops.length) {
     commit('IA: ' + (prompt.length > 40 ? prompt.slice(0, 38) + '…' : prompt), (p) => {
       const r = applyOps(p, plan.ops, env());
-      summary = r.summary; warnings = r.warnings; created = r.createdClips;
+      summary = r.summary; warnings = r.warnings; created = r.createdClips; createdScenes = r.createdScenes;
+      // Director: o perfil aprendido ajusta o resultado (no mesmo passo de desfazer)
+      if (mode === 'director') adapted = adaptDirectorResult(p, created, createdScenes);
       p.aiHistory.push({ id: uid('ai_'), at: new Date().toISOString(), prompt, summary: summary.join('; ') || plan.reply, provider: plan.provider });
       if (p.aiHistory.length > 200) p.aiHistory.splice(0, p.aiHistory.length - 200);
     });
@@ -61,7 +64,8 @@ export function applyPlan(plan: AiPlan, prompt: string): { changed: boolean; sum
     }
   }
   if (created.length === 1) select({ clipId: created[0] });
-  return { changed: plan.ops.length > 0 && summary.length > 0, summary, warnings };
+  if (plan.ops.length && summary.length) startObserving(mode, prompt, summary.join('; ') || plan.reply, created, createdScenes).catch(() => {});
+  return { changed: plan.ops.length > 0 && summary.length > 0, summary, warnings, adapted };
 }
 
 async function makePlan(mode: 'director' | 'chat', text: string, opts: { replace?: boolean; extra?: Partial<DirectorOptions> } = {}): Promise<AiPlan & { missingVisuals?: string[] }> {
@@ -70,7 +74,7 @@ async function makePlan(mode: 'director' | 'chat', text: string, opts: { replace
   if (provider !== 'local') {
     try {
       const history = s.chat.slice(-8).map((m) => ({ role: m.role, content: m.text }));
-      return await planWithLLM(provider, mode, text, s.project, env(), mode === 'chat' ? history : []);
+      return await planWithLLM(provider, mode, text, s.project, env(), mode === 'chat' ? history : [], learningPrompt());
     } catch (e) {
       toast(`Provider "${provider}" falhou (${(e as Error).message}). Usando o interpretador local.`, 'error', 8000);
     }
@@ -144,9 +148,9 @@ export async function runDirector(prompt: string, opts: { replace: boolean; gene
       extra.subjects = await prepareSubjects(scenery?.assetId);
       plan = await makePlan('director', prompt, { ...opts, extra }); // replaneja já com as imagens nos assets
     }
-    const r = applyPlan(plan, prompt);
+    const r = applyPlan(plan, prompt, 'director');
     pushMessage('user', prompt);
-    pushMessage('assistant', plan.reply, { provider: plan.provider, changed: r.changed, warnings: r.warnings });
+    pushMessage('assistant', plan.reply + (r.adapted.length ? `\n\nAjustado ao seu gosto: ${r.adapted.join(', ')}.` : ''), { provider: plan.provider, changed: r.changed, warnings: r.warnings });
     setState({ time: 0 });
     return { plan, ...r };
   } finally { setState({ aiBusy: false }); }

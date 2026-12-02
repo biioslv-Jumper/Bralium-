@@ -7,6 +7,7 @@ import { doUndo } from '../store/actions';
 import { getState, setState, useStore } from '../store/store';
 import { revertTo } from '../store/polish';
 import { Icon } from './icons';
+import { FeedbackBar } from './Feedback';
 
 const DIRECTOR_EXAMPLES = [
   'Crie um vídeo vertical de 20 segundos sobre um dragão vermelho voando sobre uma cidade. Comece mostrando o olho do dragão, faça um zoom para trás, revele o corpo inteiro, faça ele abrir as asas e voar sobre a cidade. Coloque fumaça, fogo e iluminação cinematográfica.',
@@ -58,6 +59,7 @@ export function DirectorPanel() {
           {last && <button className="btn small" onClick={() => { doUndo(); setLast(null); }}>Desfazer</button>}
         </div>
         {last && <div className="aireply" data-testid="director-reply">{last.reply}{last.warnings.length ? <div className="warn">{last.warnings.join(' · ')}</div> : null}</div>}
+        {last && <FeedbackBar key={last.reply + project.aiHistory.length} />}
         <p className="hint">O Director cria cenas, câmera, textos, partículas, efeitos, transições e áudio usando os assets do projeto (imagens com o nome do elemento, ex.: "dragao.png", ou personagens cadastrados). Tudo fica editável e pode ser desfeito.</p>
         <h5 className="subhead">Histórico de IA do projeto</h5>
         <div className="aihist" data-testid="ai-history">
@@ -76,6 +78,7 @@ export function ChatView({ compact = false }: { compact?: boolean }) {
   const busy = useStore((s) => s.aiBusy);
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
+  const lastChanged = [...chat].reverse().find((m) => m.role === 'assistant' && m.changed)?.id;
   useEffect(() => { listRef.current?.scrollTo(0, listRef.current.scrollHeight); }, [chat.length]);
   const send = async () => { const t = text.trim(); if (!t || busy) return; setText(''); await sendChat(t); };
   return (
@@ -101,6 +104,7 @@ export function ChatView({ compact = false }: { compact?: boolean }) {
                   else go();
                 }}>voltar até aqui</button>}
                 {m.warnings?.length ? <div className="warn">{m.warnings.join(' · ')}</div> : null}
+                {m.changed && m.id === lastChanged && <FeedbackBar compact key={m.id} />}
               </div>
             )}
           </div>

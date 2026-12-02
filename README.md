@@ -33,3 +33,7 @@ npm test        # testes de unidade + ponta a ponta
 ## Versão celular (web / Vercel)
 
 O mesmo editor roda no navegador do celular, sem servidor: projetos no aparelho, exportação MP4 com WebCodecs, interface de toque e instalação na tela inicial. Veja [docs/MOBILE.md](docs/MOBILE.md) para publicar na Vercel em poucos cliques.
+
+## Aprendizado e IA nos seus PCs
+
+O app aprende o seu gosto com as notas 👍/👎 e com as correções que você faz depois da IA (Configurações → Aprendizado). Para rodar a IA de texto num PC da sua casa e treinar com os seus dados, veja [docs/PCS.md](docs/PCS.md).

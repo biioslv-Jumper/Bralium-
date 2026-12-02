@@ -10,6 +10,8 @@ import { recentLogs } from '../utils/log';
 import { PERF_MODES, perfId, recommendMode } from '../utils/perf';
 import { comboOf, SHORTCUT_ACTIONS, shortcutFor } from '../utils/shortcuts';
 import { ColorField, NumberField, Row, Select } from './controls';
+import { activeRules } from '../learning/learning';
+import { exportDataset, forgetRule, learning, resetLearning, setLearningEnabled } from '../store/learn';
 
 export const SETTINGS_TABS: { id: string; label: string }[] = [
   { id: 'general', label: 'Geral' },
@@ -19,6 +21,7 @@ export const SETTINGS_TABS: { id: string; label: string }[] = [
   { id: 'audio', label: 'Áudio' },
   { id: 'export', label: 'Exportação' },
   { id: 'ai', label: 'IA' },
+  { id: 'learning', label: 'Aprendizado' },
   { id: 'shortcuts', label: 'Atalhos' },
   { id: 'appearance', label: 'Aparência' },
   { id: 'plugins', label: 'Plugins' },
@@ -42,6 +45,7 @@ export function GeneralTabs({ tab }: { tab: string }) {
     case 'appearance': return <AppearanceTab />;
     case 'plugins': return <PluginsTab />;
     case 'diagnostics': return <DiagnosticsTab />;
+    case 'learning': return <LearningTab />;
     default: return null;
   }
 }
@@ -239,6 +243,44 @@ function DiagnosticsTab() {
         {[...recentLogs().map((l) => ({ ...l, source: 'interface:' + l.source })), ...server].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 150).map((l, i) => (
           <div key={i} className={`logline ${l.level}`}><span>{l.t.slice(11, 19)}</span><b>{l.level}</b><em>{l.source}</em><span>{l.message}</span></div>
         ))}
+      </div>
+    </>
+  );
+}
+
+function LearningTab() {
+  useStore((s) => s.settings?.learning);
+  const L = learning();
+  const rules = activeRules({ ...L, enabled: true });
+  const rated = L.events.filter((e) => e.rating);
+  const up = rated.filter((e) => e.rating === 1).length;
+  const corr = L.events.filter((e) => e.corrections?.length).length;
+  return (
+    <>
+      <h4>Aprendizado</h4>
+      <Row label="Aprender comigo"><label className="check"><input type="checkbox" checked={L.enabled} onChange={(e) => setLearningEnabled(e.target.checked)} data-testid="learn-enabled" /> ajustar o Director pelo meu gosto (notas 👍/👎 e correções que eu faço)</label></Row>
+      <p className="hint">O app não treina um modelo sozinho: ele aprende as suas <b>preferências</b>. Um motivo marcado no 👎 vale na hora; uma correção que você faz depois da IA vira padrão quando se repete 2 vezes. Tudo fica neste aparelho.</p>
+      <div className="statrow" data-testid="learn-stats">
+        <div><b>{L.events.length}</b><span>ações de IA</span></div>
+        <div><b>{up}/{rated.length}</b><span>aprovadas</span></div>
+        <div><b>{corr}</b><span>com correções</span></div>
+      </div>
+      <h4>O que eu já aprendi</h4>
+      {!rules.length && <p className="muted small">Nada ainda. Avalie os resultados do AI Director e do chat (👍/👎) ou corrija o que ele criou — eu vou percebendo.</p>}
+      <div className="learnlist" data-testid="learn-rules">
+        {rules.map((r) => (
+          <div key={r.key} className="learnrule">
+            <span>{r.label}</span>
+            <span className="muted small">{r.explicit ? 'você pediu' : `visto ${r.n}×`}</span>
+            <button className="linkbtn" onClick={() => forgetRule(r.key)} data-testid={'learn-forget-' + r.key}>esquecer</button>
+          </div>
+        ))}
+      </div>
+      <h4>Treinar nos seus PCs</h4>
+      <p className="muted small">Exporta tudo (pedidos, o que a IA fez, notas e correções) em JSONL — o formato usado para treinar modelos. Use no PC com placa de vídeo, junto com as imagens aprovadas.</p>
+      <div className="btnrow">
+        <button className="btn small" onClick={exportDataset} disabled={!L.events.length} data-testid="learn-export">Exportar dados de treino</button>
+        <button className="btn small danger" onClick={() => setState({ modal: { kind: 'confirm', title: 'Apagar aprendizado', message: 'Apagar tudo o que o app aprendeu (preferências, notas e exemplos)? Isso não pode ser desfeito.', confirmLabel: 'Apagar', onConfirm: () => { resetLearning(); toast('Aprendizado apagado'); } } })} data-testid="learn-reset">Apagar tudo</button>
       </div>
     </>
   );

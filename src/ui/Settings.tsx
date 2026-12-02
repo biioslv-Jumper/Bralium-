@@ -43,7 +43,7 @@ function AiSettings() {
       <Row label="Transcrição (STT)"><Select value={active.stt || ''} options={[{ value: '', label: 'Nenhum' }, ...providersFor('stt').map((p) => ({ value: p.id, label: p.label }))]} onChange={(v) => setActive('stt', v || null)} testId="active-stt" /></Row>
       <p className="hint">Sem provider externo, o Director e o chat usam o interpretador local (offline). {settings.secureStorage ? 'Chaves de API ficam criptografadas pelo sistema operacional.' : 'Neste modo as chaves ficam no arquivo de configurações local (no app desktop são criptografadas pelo sistema).'}</p>
       <h4>Providers</h4>
-      {PROVIDERS.filter((p) => p.fields.length && !(host.kind === 'browser' && p.kind === 'local')).map((p) => (
+      {PROVIDERS.filter((p) => p.fields.length && !(host.kind === 'browser' && p.kind === 'local' && p.id !== 'ollama')).map((p) => (
         <ProviderCard key={p.id} id={p.id} open={open === p.id} onToggle={() => setOpen(open === p.id ? null : p.id)} />
       ))}
       <h4>Em preparação</h4>

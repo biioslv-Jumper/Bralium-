@@ -37,6 +37,7 @@ const SETTINGS_DEFAULTS = {
       openai: { model: 'gpt-4o-mini', imageModel: 'gpt-image-1', ttsModel: 'gpt-4o-mini-tts', ttsVoice: 'alloy', sttModel: 'whisper-1', baseUrl: 'https://api.openai.com/v1' },
       anthropic: { model: 'claude-sonnet-4-5', baseUrl: 'https://api.anthropic.com/v1' },
       google: { model: 'gemini-2.0-flash', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' },
+      ollama: { model: 'qwen2.5:7b', baseUrl: '' },
       custom: { model: '', baseUrl: '', imageModel: '' },
       stability: { model: 'core', baseUrl: 'https://api.stability.ai/v2beta' },
     } as Record<string, Record<string, unknown>>,
@@ -209,7 +210,15 @@ export function browserHost(): Host & { exportCanvasFrame: (jobId: string, canva
         const r = await http(`${String(c.baseUrl).replace(/\/$/, '')}/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.apiKey)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: json ? { responseMimeType: 'application/json' } : {} }) });
         return (await r.json()).candidates?.[0]?.content?.parts?.map((p: { text: string }) => p.text).join('') || '';
       }
-      throw new Error(`O provider "${provider}" não está disponível no celular (use OpenAI, Anthropic, Google ou um servidor compatível acessível pela internet).`);
+      if (provider === 'ollama') {
+        // Ollama num PC da casa (via Tailscale/HTTPS). Usa a API compatível com OpenAI do próprio Ollama.
+        const base = String(c.baseUrl || '').replace(/\/$/, '');
+        if (!base) throw new Error('Configure a URL do Ollama em Configurações → IA.');
+        if (location.protocol === 'https:' && base.startsWith('http:')) throw new Error('No celular o endereço do Ollama precisa ser HTTPS (ex.: https://seu-pc.tailnet.ts.net). Veja o guia "IA nos seus PCs".');
+        const r = await http(base + '/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: system }, ...messages], ...(json ? { response_format: { type: 'json_object' } } : {}) }) });
+        return (await r.json()).choices?.[0]?.message?.content || '';
+      }
+      throw new Error(`O provider "${provider}" não está disponível no celular (use OpenAI, Anthropic, Google, Ollama via HTTPS ou um servidor compatível).`);
     },
     async aiImage({ provider, prompt, aspect, assetsDir }) {
       const c = await prov(provider);

@@ -46,9 +46,9 @@ export function parsePlan(text: string, provider: string): AiPlan {
   return { ops, reply: String(j.reply || ''), actions, provider };
 }
 
-export async function planWithLLM(provider: string, mode: 'director' | 'chat', prompt: string, p: Project, env: { time: number; selectedClipId: string | null }, history: { role: 'user' | 'assistant'; content: string }[] = []): Promise<AiPlan> {
+export async function planWithLLM(provider: string, mode: 'director' | 'chat', prompt: string, p: Project, env: { time: number; selectedClipId: string | null }, history: { role: 'user' | 'assistant'; content: string }[] = [], learned = ''): Promise<AiPlan> {
   const ctx = buildContext(p, env);
   const messages = [...history.slice(-8), { role: 'user' as const, content: `CONTEXTO DO PROJETO:\n${JSON.stringify(ctx)}\n\nPEDIDO:\n${prompt}` }];
-  const text = await host.aiChat({ provider, system: system(mode), messages, json: true });
+  const text = await host.aiChat({ provider, system: system(mode) + learned, messages, json: true });
   return parsePlan(text, provider);
 }

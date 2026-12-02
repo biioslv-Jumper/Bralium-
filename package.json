@@ -11,7 +11,7 @@
     "web": "npm run build && node web/server.js",
     "test": "npm run build && node --import tsx --test tests/unit/*.test.ts && npm run test:e2e",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
-    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs && node tests/e2e-phase1011.mjs && node tests/e2e-mobile.mjs",
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs && node tests/e2e-phase1011.mjs && node tests/e2e-learning.mjs && node tests/e2e-mobile.mjs",
     "dist:win": "npm run build -- --minify && electron-builder --win nsis",
     "dist:mac": "npm run build -- --minify && electron-builder --mac",
     "dist:linux": "npm run build -- --minify && electron-builder --linux AppImage",

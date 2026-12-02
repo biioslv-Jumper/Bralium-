@@ -36,6 +36,7 @@ export async function newProject(presetId = 'tiktok', fps = 30, name = 'Projeto 
 }
 
 export async function save(): Promise<boolean> {
+  import('./learn').then((m) => m.finalizePending()).catch(() => {});
   const s = getState();
   if (!s.projectPath) return saveAs();
   return saveTo(s.projectPath);
