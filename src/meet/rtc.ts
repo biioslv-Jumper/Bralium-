@@ -1,0 +1,218 @@
+// Malha WebRTC (P2P): uma conexão por participante, "perfect negotiation" (sem colisão de ofertas),
+// reinício de ICE quando a rede cai/muda, e banda ajustada pelo número de pessoas e pela qualidade.
+import { QUALITY, Quality } from './media';
+
+export interface RemotePeer {
+  id: string;
+  pc: RTCPeerConnection;
+  cam: MediaStream | null;
+  screen: MediaStream | null;
+  audio: MediaStream | null;
+  state: RTCPeerConnectionState;
+  slow: boolean;
+}
+type Signal = { to: string; from: string; description?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit | null };
+
+export class Mesh {
+  peers = new Map<string, RemotePeer & { polite: boolean; makingOffer: boolean; ignoreOffer: boolean; senders: Map<string, RTCRtpSender>; discTimer?: ReturnType<typeof setTimeout>; streamIds: { cam?: string; screen?: string }; pendingIce: (RTCIceCandidateInit | null)[]; tracksAdded: boolean; waitTimer?: ReturnType<typeof setTimeout>; watchdog?: ReturnType<typeof setTimeout>; restarts: number }>();
+  private local = { audio: null as MediaStreamTrack | null, cam: null as MediaStreamTrack | null, screen: null as MediaStreamTrack | null, screenAudio: null as MediaStreamTrack | null };
+  readonly camStream = new MediaStream();
+  readonly screenStream = new MediaStream();
+  quality: Quality = 'alta';
+  onChange: () => void = () => {};
+  private statsTimer: ReturnType<typeof setInterval>;
+
+  constructor(public selfId: string, private send: (s: Signal) => void, public iceServers: RTCIceServer[]) {
+    this.statsTimer = setInterval(() => this.checkStats(), 3000);
+  }
+
+  // ---------- participantes ----------
+  ensurePeer(id: string, streamIds: { cam?: string; screen?: string } = {}) {
+    let p = this.peers.get(id);
+    if (p) { p.streamIds = { ...p.streamIds, ...streamIds }; this.classify(p); return p; }
+    const pc = new RTCPeerConnection({ iceServers: this.iceServers, bundlePolicy: 'max-bundle' });
+    p = { id, pc, cam: null, screen: null, audio: null, state: 'new', slow: false, polite: this.selfId > id, makingOffer: false, ignoreOffer: false, senders: new Map(), streamIds, pendingIce: [], tracksAdded: false, restarts: 0 };
+    const peer = p;
+    this.peers.set(id, peer);
+    pc.onnegotiationneeded = async () => {
+      try {
+        peer.makingOffer = true;
+        await pc.setLocalDescription();
+        this.send({ to: id, from: this.selfId, description: pc.localDescription!.toJSON() });
+      } catch (e) { console.warn('negociação', e); } finally { peer.makingOffer = false; }
+    };
+    pc.onicecandidate = ({ candidate }) => this.send({ to: id, from: this.selfId, candidate: candidate ? candidate.toJSON() : null });
+    pc.ontrack = (ev) => {
+      const s = ev.streams[0] || new MediaStream([ev.track]);
+      (ev.track as MediaStreamTrack & { _sid?: string })._sid = s.id;
+      if (ev.track.kind === 'audio' && s.id !== peer.streamIds.screen) peer.audio = s;
+      (peer as unknown as { _streams: Map<string, MediaStream> })._streams ??= new Map();
+      (peer as unknown as { _streams: Map<string, MediaStream> })._streams.set(s.id, s);
+      s.onremovetrack = () => { this.classify(peer); this.onChange(); };
+      ev.track.onunmute = () => this.onChange();
+      ev.track.onended = () => { this.classify(peer); this.onChange(); };
+      this.classify(peer);
+      this.onChange();
+    };
+    pc.onconnectionstatechange = () => {
+      peer.state = pc.connectionState;
+      if (pc.connectionState === 'failed') pc.restartIce();
+      if (pc.connectionState !== 'connected') this.arm(peer); else peer.restarts = 0;
+      if (pc.connectionState === 'disconnected') {
+        clearTimeout(peer.discTimer);
+        peer.discTimer = setTimeout(() => { if (pc.connectionState === 'disconnected') pc.restartIce(); }, 4000);
+      }
+      this.onChange();
+    };
+    // Evita colisão de ofertas: o lado "não educado" começa; o "educado" espera a oferta (ou 1,5 s).
+    if (!peer.polite) this.addLocalTracks(peer);
+    else peer.waitTimer = setTimeout(() => this.addLocalTracks(peer), 1500);
+    this.arm(peer);
+    this.onChange();
+    return peer;
+  }
+
+  private addLocalTracks(peer: ReturnType<Mesh['peers']['get']> & object) {
+    if (peer.tracksAdded || peer.pc.signalingState === 'closed') return;
+    clearTimeout(peer.waitTimer);
+    peer.tracksAdded = true;
+    for (const kind of ['audio', 'cam', 'screen', 'screenAudio'] as const) {
+      const t = this.local[kind];
+      if (t && !peer.senders.has(kind)) peer.senders.set(kind, peer.pc.addTrack(t, kind === 'screen' || kind === 'screenAudio' ? this.screenStream : this.camStream));
+    }
+    this.applyBitrates();
+  }
+
+  /** Vigia: se a conexão não fechar em alguns segundos, reinicia o ICE (resolve travas e troca de rede). */
+  private arm(peer: ReturnType<Mesh['peers']['get']> & object) {
+    clearTimeout(peer.watchdog);
+    peer.watchdog = setTimeout(() => {
+      if (!this.peers.has(peer.id) || peer.pc.signalingState === 'closed') return;
+      const st = peer.pc.connectionState;
+      if (st !== 'connected') {
+        if (!peer.tracksAdded) this.addLocalTracks(peer);
+        if (peer.pc.signalingState === 'stable') { peer.restarts++; peer.pc.restartIce(); }
+        this.arm(peer);
+      }
+    }, Math.min(15000, 6000 + peer.restarts * 3000));
+  }
+
+  /** Decide qual stream remoto é câmera e qual é tela (os IDs chegam pela presença). */
+  private classify(p: RemotePeer & { streamIds: { cam?: string; screen?: string } }) {
+    const all = (p as unknown as { _streams?: Map<string, MediaStream> })._streams;
+    if (!all) return;
+    const live = (s: MediaStream) => s.getVideoTracks().some((t) => t.readyState === 'live');
+    p.screen = null; p.cam = null;
+    for (const s of all.values()) {
+      if (s.id === p.streamIds.screen) { if (live(s)) p.screen = s; }
+      else if (s.getVideoTracks().length && live(s)) p.cam = s;
+    }
+  }
+
+  removePeer(id: string) {
+    const p = this.peers.get(id);
+    if (!p) return;
+    clearTimeout(p.waitTimer); clearTimeout(p.watchdog); clearTimeout(p.discTimer);
+    p.pc.close(); this.peers.delete(id);
+    this.applyBitrates(); this.onChange();
+  }
+
+  async onSignal(s: Signal) {
+    if (s.to !== this.selfId) return;
+    const p = this.ensurePeer(s.from);
+    const pc = p.pc;
+    try {
+      if (s.description) {
+        const collision = s.description.type === 'offer' && (p.makingOffer || pc.signalingState !== 'stable');
+        p.ignoreOffer = !p.polite && collision;
+        if (p.ignoreOffer) return;
+        await pc.setRemoteDescription(s.description);
+        // candidatos que chegaram antes da descrição
+        for (const c of p.pendingIce.splice(0)) { try { await pc.addIceCandidate(c || undefined); } catch { /* candidato velho */ } }
+        if (s.description.type === 'offer') {
+          await pc.setLocalDescription();
+          this.send({ to: s.from, from: this.selfId, description: pc.localDescription!.toJSON() });
+          if (!p.tracksAdded) this.addLocalTracks(p); // agora sim manda a minha mídia (renegocia)
+        }
+      } else if (s.candidate !== undefined) {
+        if (!pc.remoteDescription) { p.pendingIce.push(s.candidate); return; }
+        try { await pc.addIceCandidate(s.candidate || undefined); } catch (e) { if (!p.ignoreOffer) throw e; }
+      }
+    } catch (e) { console.warn('sinal', e); }
+  }
+
+  // ---------- mídia local ----------
+  private setTrack(kind: 'audio' | 'cam' | 'screen' | 'screenAudio', t: MediaStreamTrack | null) {
+    const stream = kind === 'screen' || kind === 'screenAudio' ? this.screenStream : this.camStream;
+    const old = this.local[kind];
+    if (old) { stream.removeTrack(old); if (old !== t) old.stop(); }
+    this.local[kind] = t;
+    if (t) stream.addTrack(t);
+    for (const p of this.peers.values()) {
+      if (!p.tracksAdded) continue; // vai receber tudo quando a conexão começar
+      const sender = p.senders.get(kind);
+      if (t && sender) { sender.replaceTrack(t).catch(() => {}); continue; }
+      if (t && !sender) p.senders.set(kind, p.pc.addTrack(t, stream));
+      if (!t && sender) {
+        if (kind === 'cam' || kind === 'audio') sender.replaceTrack(null).catch(() => {}); // mantém o canal (religar é instantâneo)
+        else { try { p.pc.removeTrack(sender); } catch { /* já removido */ } p.senders.delete(kind); }
+      }
+    }
+    this.applyBitrates();
+    this.onChange();
+  }
+  setAudio(t: MediaStreamTrack | null) { this.setTrack('audio', t); }
+  setCam(t: MediaStreamTrack | null) { this.setTrack('cam', t); }
+  setScreen(s: MediaStream | null) {
+    this.setTrack('screen', s?.getVideoTracks()[0] || null);
+    this.setTrack('screenAudio', s?.getAudioTracks()[0] || null);
+  }
+  get localTracks() { return this.local; }
+
+  /** Banda por conexão: o orçamento da qualidade escolhida dividido entre os participantes. */
+  applyBitrates() {
+    const n = Math.max(1, this.peers.size);
+    const budget = QUALITY[this.quality].kbps * 1000;
+    for (const p of this.peers.values()) {
+      for (const [kind, sender] of p.senders) {
+        if (!sender.track || sender.track.kind !== 'video') continue;
+        const params = sender.getParameters();
+        if (!params.encodings?.length) continue;
+        const screen = kind === 'screen';
+        const max = screen ? Math.max(400_000, 2_500_000 / Math.sqrt(n)) : Math.max(150_000, budget / Math.sqrt(n) / (p.slow ? 2 : 1));
+        params.encodings[0].maxBitrate = Math.round(max);
+        params.encodings[0].scaleResolutionDownBy = screen ? 1 : n > 4 || p.slow ? 2 : 1;
+        if (screen) (params as RTCRtpSendParameters & { degradationPreference?: string }).degradationPreference = 'maintain-resolution';
+        sender.setParameters(params).catch(() => {});
+      }
+    }
+  }
+
+  /** Detecta conexão lenta (perda de pacotes / pouca banda) e reduz a qualidade enviada. */
+  private async checkStats() {
+    for (const p of this.peers.values()) {
+      if (p.pc.connectionState !== 'connected') continue;
+      try {
+        const st = await p.pc.getStats();
+        let lost = 0, recv = 0, avail = Infinity, rtt = 0;
+        st.forEach((r) => {
+          if (r.type === 'inbound-rtp' && r.kind === 'video') { lost += r.packetsLost || 0; recv += r.packetsReceived || 0; }
+          if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') { if (r.availableOutgoingBitrate) avail = r.availableOutgoingBitrate; rtt = r.currentRoundTripTime || 0; }
+        });
+        const loss = recv + lost ? lost / (recv + lost) : 0;
+        const slow = loss > 0.05 || avail < 250_000 || rtt > 0.6;
+        if (slow !== p.slow) { p.slow = slow; this.applyBitrates(); this.onChange(); }
+      } catch { /* conexão fechando */ }
+    }
+  }
+
+  /** Rede mudou (wi-fi ↔ 4G): reinicia o ICE de todos. */
+  restartAll() { for (const p of this.peers.values()) p.pc.restartIce(); }
+
+  close() {
+    clearInterval(this.statsTimer);
+    for (const p of this.peers.values()) p.pc.close();
+    this.peers.clear();
+    for (const t of Object.values(this.local)) t?.stop();
+  }
+}

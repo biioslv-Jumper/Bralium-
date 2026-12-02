@@ -32,6 +32,15 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 copyFileSync(join(root, 'src/admin/admin.html'), join(out, 'admin.html'));
+// Rafa Meet (reuniões de vídeo): meet.html + /room/:id
+await build({
+  entryPoints: [join(root, 'src/meet/main.tsx')], bundle: true, outfile: join(out, 'meet.js'), format: 'iife', jsx: 'automatic',
+  minify: true, target: ['chrome110', 'safari16', 'firefox115'], logLevel: 'warning',
+  define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
+});
+copyFileSync(join(root, 'src/meet/meet.html'), join(out, 'meet.html'));
+copyFileSync(join(root, 'src/meet/meet.css'), join(out, 'meet.css'));
+if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/icon.svg'), join(out, 'icon.svg'));
 copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));
 if (target === 'browser') {
   // CSP do navegador: sem rafa://, com blob: (mídia local) e https: (APIs de IA escolhidas pelo usuário).

@@ -18506,7 +18506,39 @@ Ajustado ao seu gosto: ${r.adapted.join(", ")}.` : ""), { provider: plan.provide
         signOut() {
           this.setSession(null);
         }
+        // ---------- login com senha (Rafa Meet) ----------
+        async signUp(email, password, data = {}, redirectTo) {
+          const j = await (await this.req("/auth/v1/signup" + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ""), { method: "POST", body: JSON.stringify({ email, password, data }) }, false)).json();
+          if (j.access_token) {
+            this.setSession(this.fromToken(j, email));
+            return "ok";
+          }
+          return "confirmar";
+        }
+        async signInPassword(email, password) {
+          const j = await (await this.req("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) }, false)).json();
+          this.setSession(this.fromToken(j, email));
+        }
+        async recover(email, redirectTo) {
+          await this.req("/auth/v1/recover" + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ""), { method: "POST", body: JSON.stringify({ email }) }, false);
+        }
+        async getUser() {
+          return (await this.req("/auth/v1/user")).json();
+        }
+        async updateUser(patch) {
+          return (await this.req("/auth/v1/user", { method: "PUT", body: JSON.stringify(patch) })).json();
+        }
+        /** Chama uma Edge Function do Supabase. */
+        async fn(name, body = {}) {
+          return (await this.req(`/functions/v1/${name}`, { method: "POST", body: JSON.stringify(body) }, this.signedIn)).json();
+        }
         // ---------- dados ----------
+        get url() {
+          return this.cfg.url;
+        }
+        get key() {
+          return this.cfg.key;
+        }
         async select(table, query = "select=*") {
           return (await this.req(`/rest/v1/${table}?${query}`)).json();
         }

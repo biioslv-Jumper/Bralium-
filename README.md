@@ -41,3 +41,7 @@ O app aprende o seu gosto com as notas 👍/👎 e com as correções que você 
 ## Nuvem e painel de administração
 
 Supabase (login só para e-mails liberados) + painel em `/admin.html` com o que a IA aprendeu, mudanças, tempo de treino, sugestões e tarefas dos PCs. Veja [docs/NUVEM.md](docs/NUVEM.md).
+
+## Rafa Meet (reuniões de vídeo)
+
+Vídeo, áudio, compartilhamento de tela e chat em tempo real (WebRTC), com salas, organizador e layout para celular: `/meet`. Arquitetura, instalação, TURN, testes e limitações em [docs/MEET.md](docs/MEET.md).

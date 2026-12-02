@@ -59,7 +59,33 @@ export class Cloud {
   }
   signOut() { this.setSession(null); }
 
+  // ---------- login com senha (Rafa Meet) ----------
+  async signUp(email: string, password: string, data: Record<string, unknown> = {}, redirectTo?: string): Promise<'ok' | 'confirmar'> {
+    const j = await (await this.req('/auth/v1/signup' + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''), { method: 'POST', body: JSON.stringify({ email, password, data }) }, false)).json();
+    if (j.access_token) { this.setSession(this.fromToken(j, email)); return 'ok'; }
+    return 'confirmar'; // o projeto exige confirmar o e-mail antes
+  }
+  async signInPassword(email: string, password: string) {
+    const j = await (await this.req('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) }, false)).json();
+    this.setSession(this.fromToken(j, email));
+  }
+  async recover(email: string, redirectTo?: string) {
+    await this.req('/auth/v1/recover' + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''), { method: 'POST', body: JSON.stringify({ email }) }, false);
+  }
+  async getUser(): Promise<{ id: string; email: string; user_metadata: Record<string, unknown> }> {
+    return (await this.req('/auth/v1/user')).json();
+  }
+  async updateUser(patch: { password?: string; data?: Record<string, unknown> }) {
+    return (await this.req('/auth/v1/user', { method: 'PUT', body: JSON.stringify(patch) })).json();
+  }
+  /** Chama uma Edge Function do Supabase. */
+  async fn<T = unknown>(name: string, body: unknown = {}): Promise<T> {
+    return (await this.req(`/functions/v1/${name}`, { method: 'POST', body: JSON.stringify(body) }, this.signedIn)).json();
+  }
+
   // ---------- dados ----------
+  get url() { return this.cfg.url; }
+  get key() { return this.cfg.key; }
   async select<T = Record<string, unknown>>(table: string, query = 'select=*'): Promise<T[]> {
     return (await this.req(`/rest/v1/${table}?${query}`)).json();
   }

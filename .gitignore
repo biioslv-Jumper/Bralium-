@@ -2,3 +2,5 @@ node_modules/
 tests/output/
 *.log
 dist-web/
+.env
+meet-server/data/
