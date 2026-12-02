@@ -23207,6 +23207,11 @@ Responda {"title":"\u2026","hook":"frase de gancho curta","points":["${n} frases
     const selected = useStore((s) => !!(s.selection.clipId || s.selection.cameraSceneId || s.selection.trackId));
     const toasts = useStore((s) => s.toasts);
     const ready = useStore((s) => s.ready);
+    (0, import_react18.useEffect)(() => {
+      const on = () => toast('Este navegador n\xE3o deixou salvar no aparelho (aba privada?). Voc\xEA pode editar e exportar, mas o projeto some ao fechar. Use o Safari normal ou "Adicionar \xE0 Tela de In\xEDcio".', "error", 9e3);
+      window.addEventListener("rafa-storage-fallback", on);
+      return () => window.removeEventListener("rafa-storage-fallback", on);
+    }, []);
     const open = (panel, title) => {
       setState({ panel });
       setSheet({ kind: "panel", panel, title });

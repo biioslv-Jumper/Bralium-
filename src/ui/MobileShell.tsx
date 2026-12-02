@@ -1,9 +1,9 @@
 // INTERFACE MOBILE: prévia no topo, timeline compacta, barra de abas embaixo e painéis em gavetas.
 // Reaproveita todos os painéis e o Inspector do desktop.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { host } from '../host/host';
 import { addSceneAfterSelected, doRedo, doUndo, openProjectDialog, save, saveAs, stop } from '../store/actions';
-import { PanelId, setState, useStore } from '../store/store';
+import { PanelId, setState, toast, useStore } from '../store/store';
 import { ChatView, DirectorPanel } from './AiPanels';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Icon } from './icons';
@@ -33,6 +33,11 @@ export function MobileShell() {
   const selected = useStore((s) => !!(s.selection.clipId || s.selection.cameraSceneId || s.selection.trackId));
   const toasts = useStore((s) => s.toasts);
   const ready = useStore((s) => s.ready);
+  useEffect(() => {
+    const on = () => toast('Este navegador não deixou salvar no aparelho (aba privada?). Você pode editar e exportar, mas o projeto some ao fechar. Use o Safari normal ou "Adicionar à Tela de Início".', 'error', 9000);
+    window.addEventListener('rafa-storage-fallback', on);
+    return () => window.removeEventListener('rafa-storage-fallback', on);
+  }, []);
   const open = (panel: PanelId, title: string) => { setState({ panel }); setSheet({ kind: 'panel', panel, title }); };
   const tab = (id: string) => (sheet && ((sheet.kind === 'panel' && sheet.panel === id) || sheet.kind === id) ? 'on' : '');
 

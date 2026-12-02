@@ -30,6 +30,11 @@ const srv = http.createServer((req, res) => {
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+// Simula o Safari do iPhone, que recusa gravar Blob/File no IndexedDB ("Error preparing Blob/File data…").
+await ctx.addInitScript(() => {
+  const orig = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (v, k) { if (v instanceof Blob) throw new DOMException('Error preparing Blob/File data to be stored in object store', 'UnknownError'); return orig.call(this, v, k); };
+});
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -153,7 +158,7 @@ try {
   ok((await page.getByTestId('export-path').textContent()).includes('short-celular.mp4'), 'exportação concluída');
   const b64 = await page.evaluate(() => new Promise((res) => {
     const r = indexedDB.open('rafa-studio');
-    r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get('exports/short-celular.mp4'); q.onsuccess = async () => { const buf = new Uint8Array(await q.result.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); res(btoa(s)); }; };
+    r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get('exports/short-celular.mp4'); q.onsuccess = async () => { const v = q.result; const buf = new Uint8Array(v.__rafaBlob ? v.data : await v.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); res(btoa(s)); }; };
   }));
   const out = path.join(shots, 'mobile-export.mp4');
   fs.writeFileSync(out, Buffer.from(b64, 'base64'));
