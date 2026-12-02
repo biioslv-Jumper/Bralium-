@@ -41,7 +41,9 @@ test('Director: exemplo do dragão vira cenas reais', () => {
   assert.ok(p.scenes.slice(1).every((s) => s.transition.type !== 'none'), 'transições entre cenas');
   const fly = p.scenes.find((s) => /voar/.test(s.notes || ''))!;
   assert.ok(fly.clips.some((c) => c.keyframes.x?.length === 2), 'dragão atravessa a tela ao voar');
-  assert.ok(p.scenes[0].clips.some((c) => c.type === 'text'), 'título na abertura');
+  // o título vai para a primeira cena sem close (o zoom no olho cortaria o texto)
+  const ti = p.scenes.findIndex((s) => s.clips.some((c) => c.type === 'text'));
+  assert.ok(ti >= 0 && (p.scenes[ti].camera.keyframes.zoom || []).every((k) => k.value < 200), 'título numa cena sem close');
 });
 
 test('Director sem imagem avisa o que falta (não inventa)', () => {

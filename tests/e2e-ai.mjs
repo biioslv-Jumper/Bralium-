@@ -75,9 +75,9 @@ try {
   let reply = await chat('Deixa o texto maior');
   let txt = (await all()).find((c) => c.type === 'text');
   ok(txt.style.size === 150, `texto aumentado (120 → ${txt.style.size}): "${reply}"`);
-  const dragX = (await all()).find((c) => c.type === 'image').transform.x;
+  const dragX = (await all()).find((c) => c.type === 'image' && c.name.startsWith('dragao')).transform.x;
   await chat('Coloca o dragão mais para a direita');
-  ok((await all()).find((c) => c.type === 'image').transform.x === dragX + 130, 'dragão movido para a direita');
+  ok((await all()).find((c) => c.type === 'image' && c.name.startsWith('dragao')).transform.x === dragX + 130, 'dragão movido para a direita');
   await chat('Adicione uma transição wipe entre a cena 2 e a 3');
   ok((await h.state()).project.scenes[2].transition.type === 'wipe', 'transição wipe entre cenas 2 e 3');
   await chat('Faça a câmera se mover mais rápido');

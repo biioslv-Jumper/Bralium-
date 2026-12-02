@@ -33,7 +33,7 @@ export function applyCamera(ctx: CanvasRenderingContext2D | OffscreenCanvasRende
   ctx.translate(-W / 2 - cam.x - cam.shakeX, -H / 2 - cam.y - cam.shakeY);
 }
 
-export type CameraPresetId = 'pan' | 'zoomIn' | 'zoomOut' | 'dolly' | 'shake' | 'rotate' | 'cinematic' | 'reveal';
+export type CameraPresetId = 'pan' | 'zoomIn' | 'zoomOut' | 'dolly' | 'shake' | 'rotate' | 'cinematic' | 'reveal' | 'closeUp';
 
 export const CAMERA_PRESETS: { id: CameraPresetId; label: string; hint: string }[] = [
   { id: 'pan', label: 'Pan', hint: 'Desliza da esquerda para a direita' },
@@ -44,6 +44,7 @@ export const CAMERA_PRESETS: { id: CameraPresetId; label: string; hint: string }
   { id: 'rotate', label: 'Rotate', hint: 'Gira levemente com zoom' },
   { id: 'cinematic', label: 'Cinematic', hint: 'Movimento lento, deriva e zoom' },
   { id: 'reveal', label: 'Revelar', hint: 'Começa bem perto do foco e se afasta' },
+  { id: 'closeUp', label: 'Close', hint: 'Fica bem perto do foco (ex.: um olho), aproximando devagar' },
 ];
 
 /**
@@ -92,6 +93,10 @@ export function applyCameraPreset(p: Project, scene: Scene, preset: CameraPreset
       k('rotation', 0, -0.8 * intensity); k('rotation', D, 0.8 * intensity);
       scene.camera.transform.shake = 2;
       scene.camera.shakeSpeed = 1.5;
+      break;
+    case 'closeUp':
+      k('zoom', 0, 100 + 380 * intensity, 'easeInOut'); k('zoom', D, 100 + 440 * intensity, 'easeInOut');
+      scene.camera.transform.x = fx; scene.camera.transform.y = fy;
       break;
     case 'reveal':
       k('zoom', 0, 100 + 400 * intensity, 'easeInOut'); k('zoom', D * 0.85, 100, 'easeInOut');

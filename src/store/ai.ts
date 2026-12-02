@@ -2,7 +2,9 @@
 // ("IA: …") e fica registrada no histórico de IA do projeto.
 import { applyOps } from '../ai/executor';
 import { planChat } from '../ai/chat';
-import { planDirector } from '../ai/director';
+import { planDirector, type DirectorOptions } from '../ai/director';
+import { analyzeSubject } from '../ai/vision';
+import { renderSceneryPng, sceneryIn } from '../scenery/scenery';
 import { norm } from '../ai/nlp';
 import { planWithLLM } from '../ai/providers/llm';
 import type { AiPlan } from '../ai/types';
@@ -62,7 +64,7 @@ export function applyPlan(plan: AiPlan, prompt: string): { changed: boolean; sum
   return { changed: plan.ops.length > 0 && summary.length > 0, summary, warnings };
 }
 
-async function makePlan(mode: 'director' | 'chat', text: string, opts: { replace?: boolean } = {}): Promise<AiPlan & { missingVisuals?: string[] }> {
+async function makePlan(mode: 'director' | 'chat', text: string, opts: { replace?: boolean; extra?: Partial<DirectorOptions> } = {}): Promise<AiPlan & { missingVisuals?: string[] }> {
   const provider = activeProvider('text') || 'local';
   const s = getState();
   if (provider !== 'local') {
@@ -73,7 +75,7 @@ async function makePlan(mode: 'director' | 'chat', text: string, opts: { replace
       toast(`Provider "${provider}" falhou (${(e as Error).message}). Usando o interpretador local.`, 'error', 8000);
     }
   }
-  return mode === 'director' ? planDirector(text, s.project, { replace: opts.replace ?? true }) : planChat(text, s.project, env());
+  return mode === 'director' ? planDirector(text, s.project, { replace: opts.replace ?? true, ...opts.extra }) : planChat(text, s.project, env());
 }
 
 /** Gera uma imagem com o provider ativo e adiciona aos assets (com o nome informado). */
@@ -90,18 +92,57 @@ export async function generateImageAsset(prompt: string, name: string): Promise<
   return asset;
 }
 
+/** Cenário do prompt ("sobre uma cidade"…): usa uma imagem importada com esse nome, gera com a IA de imagem
+ *  (se configurada) ou desenha um cenário procedural. */
+async function prepareScenery(prompt: string, generateImages: boolean): Promise<DirectorOptions['scenery']> {
+  const sc = sceneryIn(norm(prompt));
+  if (!sc) return null;
+  const s = getState();
+  const word = norm(sc.label);
+  const existing = s.project.assets.find((a) => a.kind === 'image' && (norm(a.name).includes(word) || norm(a.name).includes('cenario')) && (a.folder === 'Cenários' || norm(a.name).includes(word)));
+  if (existing) return { assetId: existing.id, label: sc.label };
+  if (generateImages && activeProvider('image')) {
+    try {
+      toast(`Gerando cenário: ${sc.label}…`);
+      const a = await generateImageAsset(`${sc.label} vista ampla, cenário de fundo cinematográfico, sem personagens. Contexto: ${prompt}`, 'cenario-' + word);
+      if (a) return { assetId: a.id, label: sc.label };
+    } catch (e) { toast(`Cenário por IA falhou (${(e as Error).message}); desenhando um cenário local.`, 'error', 6000); }
+  }
+  const vertical = /vertical|tiktok|shorts|reels|9:16|stories/.test(norm(prompt)) || s.project.settings.height > s.project.settings.width;
+  const W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080;
+  const bytes = await renderSceneryPng(sc.kind, W, H);
+  const r = await host.importAsset(s.assetsDir, `cenario-${word}.png`, bytes);
+  const meta = await probeMedia(host.assetUrl(s.assetsDir, r.file), 'image');
+  const asset: Asset = { id: uid('ast_'), name: `cenario-${word}.png`, file: r.file, kind: 'image', mime: 'image/png', size: r.size, folder: 'Cenários', source: 'procedural:' + sc.kind, ...meta };
+  commit('IA: cenário ' + sc.label, (p) => { p.assets.push(asset); if (!p.assetFolders.includes('Cenários')) p.assetFolders.push('Cenários'); });
+  return { assetId: asset.id, label: sc.label };
+}
+
+async function prepareSubjects(exclude?: string): Promise<DirectorOptions['subjects']> {
+  const s = getState();
+  const out: NonNullable<DirectorOptions['subjects']> = {};
+  for (const a of s.project.assets) {
+    if (a.kind !== 'image' || a.id === exclude || a.folder === 'Cenários') continue;
+    try { out[a.id] = await analyzeSubject(host.assetUrl(s.assetsDir, a.file)); } catch { /* imagem ilegível: sem foco automático */ }
+  }
+  return out;
+}
+
 export async function runDirector(prompt: string, opts: { replace: boolean; generateImages: boolean }) {
   if (!prompt.trim()) return null;
   setState({ aiBusy: true });
   try {
-    let plan = await makePlan('director', prompt, opts);
+    const scenery = await prepareScenery(prompt, opts.generateImages);
+    const extra = { scenery, subjects: await prepareSubjects(scenery?.assetId) };
+    let plan = await makePlan('director', prompt, { ...opts, extra });
     if (opts.generateImages && plan.missingVisuals?.length && activeProvider('image')) {
       for (const subject of plan.missingVisuals.slice(0, 4)) {
         toast(`Gerando imagem: ${subject}…`);
         try { await generateImageAsset(`${subject}, ilustração de alta qualidade, fundo transparente ou neutro, estilo cinematográfico. Contexto: ${prompt}`, subject); }
         catch (e) { toast(`Imagem "${subject}": ${(e as Error).message}`, 'error', 8000); }
       }
-      plan = await makePlan('director', prompt, opts); // replaneja já com as imagens nos assets
+      extra.subjects = await prepareSubjects(scenery?.assetId);
+      plan = await makePlan('director', prompt, { ...opts, extra }); // replaneja já com as imagens nos assets
     }
     const r = applyPlan(plan, prompt);
     pushMessage('user', prompt);

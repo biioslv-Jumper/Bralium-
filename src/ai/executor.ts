@@ -41,6 +41,19 @@ function track(p: Project, kind: TrackKind, role?: AudioRole, scene?: Scene, sta
   return nt.id;
 }
 
+/** Faixa com nome fixo em posição de fundo: 'Cenário' fica abaixo de tudo; 'Atrás' (partículas) fica logo acima do cenário. */
+function layerTrack(p: Project, kind: TrackKind, name: string, scene: Scene, start: number, end: number): string {
+  const free = p.tracks.find((t) => t.kind === kind && t.name === name && !t.locked && !scene.clips.some((c) => c.trackId === t.id && c.start < end - 1e-6 && c.start + c.duration > start + 1e-6));
+  if (free) return free.id;
+  const nt = createTrack(kind, 1);
+  nt.name = name;
+  const bg = p.tracks.findIndex((t) => t.name === 'Cenário');
+  const firstAudio = p.tracks.findIndex((t) => t.kind === 'audio');
+  const at = name === 'Cenário' ? (firstAudio < 0 ? p.tracks.length : firstAudio) : bg >= 0 ? bg : firstAudio < 0 ? p.tracks.length : firstAudio;
+  p.tracks.splice(at, 0, nt);
+  return nt.id;
+}
+
 export function applyOps(p: Project, ops: Op[], env: ExecEnv): ApplyResult {
   const res: ApplyResult = { summary: [], createdScenes: [], createdClips: [], warnings: [] };
   const W = () => p.settings.width, H = () => p.settings.height;
@@ -146,7 +159,9 @@ export function applyOps(p: Project, ops: Op[], env: ExecEnv): ApplyResult {
           const a = p.assets.find((x) => x.id === o.asset) || p.assets.find((x) => x.kind === 'image' && norm(x.name).includes(norm(o.asset)));
           if (!s || !a || a.kind !== 'image') { res.warnings.push(`Imagem "${o.asset}" não encontrada nos assets`); break; }
           const st = placeStart(s, o.start);
-          const c = createImageClip(track(p, 'image', undefined, s, st, st + (o.duration ?? s.duration)), a, st, round3(Math.min(o.duration ?? s.duration - st, s.duration - st)));
+          const en = st + (o.duration ?? s.duration);
+          const c = createImageClip(o.background ? layerTrack(p, 'image', 'Cenário', s, st, en) : track(p, 'image', undefined, s, st, en), a, st, round3(Math.min(o.duration ?? s.duration - st, s.duration - st)));
+          if (o.background) { c.fit = 'cover'; c.name = 'Cenário: ' + a.name.replace(/\.[^.]+$/, ''); }
           if (o.x != null) c.transform.x = o.x;
           if (o.y != null) c.transform.y = o.y;
           if (o.scale != null) c.transform.scale = o.scale;
@@ -163,9 +178,14 @@ export function applyOps(p: Project, ops: Op[], env: ExecEnv): ApplyResult {
           const st = placeStart(s, o.start);
           const params = presetParams(o.preset, W(), H());
           if (o.count) params.count = o.count;
-          const c = createParticleClip(track(p, 'particles', undefined, s, st, st + (o.duration ?? s.duration)), st, round3(Math.min(o.duration ?? s.duration - st, s.duration - st)), o.preset, params);
+          // Atrás do personagem (cenário): emissor largo, como uma cidade pegando fogo / névoa no horizonte.
+          if (o.behind && o.preset === 'smoke') Object.assign(params, { emitterW: W() * 1.2, emitterH: 80, count: 110, size: 170, speed: 70, color1: '#8f8a93', color2: '#2a2228', grow: 2 });
+          if (o.behind && o.preset === 'fire') Object.assign(params, { emitterW: W() * 0.95, count: 320, size: 40 });
+          const pen = st + (o.duration ?? s.duration);
+          const c = createParticleClip(o.behind ? layerTrack(p, 'particles', 'Atrás', s, st, pen) : track(p, 'particles', undefined, s, st, pen), st, round3(Math.min(o.duration ?? s.duration - st, s.duration - st)), o.preset, params);
           c.name = PARTICLE_NAMES[o.preset] || 'Partículas';
-          if (o.preset === 'fire' || o.preset === 'smoke' || o.preset === 'sparks') c.transform.y = Math.round(H() * 0.3);
+          if (o.preset === 'fire' || o.preset === 'smoke' || o.preset === 'sparks') c.transform.y = Math.round(H() * (o.behind ? 0.4 : 0.3));
+          if (o.opacity != null) c.transform.opacity = o.opacity;
           s.clips.push(c);
           created(c.id, o.label);
           res.summary.push(`Partículas: ${c.name}`);
@@ -301,7 +321,17 @@ export function applyOps(p: Project, ops: Op[], env: ExecEnv): ApplyResult {
           const s = scene(o.scene);
           if (!s) break;
           const fc = o.focus != null ? clip(o.focus) : null;
-          applyCameraPreset(p, s, o.preset, fc ? { x: fc.transform.x, y: fc.transform.y } : undefined, o.intensity ?? 1);
+          let focus = fc ? { x: fc.transform.x, y: fc.transform.y } : undefined;
+          // Ponto dentro da imagem (ex.: o olho): converte de 0–1 da imagem para coordenadas do quadro.
+          if (fc && o.focusUV && fc.type === 'image') {
+            const a = p.assets.find((x) => x.id === (fc as { assetId: string }).assetId);
+            if (a?.width && a.height) {
+              const fit = (fc as { fit?: string }).fit === 'cover' ? Math.max(W() / a.width, H() / a.height) : Math.min(W() / a.width, H() / a.height);
+              const k = fit * (fc.transform.scale / 100);
+              focus = { x: Math.round(fc.transform.x + (o.focusUV.u - 0.5) * a.width * k), y: Math.round(fc.transform.y + (o.focusUV.v - 0.5) * a.height * k) };
+            }
+          }
+          applyCameraPreset(p, s, o.preset, focus, o.intensity ?? 1);
           res.summary.push(`Câmera "${o.preset}" na cena "${s.name}"`);
           break;
         }

@@ -6,7 +6,13 @@ import type { ParticlePreset, Project, TransitionType } from '../model/types';
 import { findSeconds, has, norm, quoted } from './nlp';
 import type { AiPlan, Op } from './types';
 
-export interface DirectorOptions { replace: boolean }
+export interface DirectorOptions {
+  replace: boolean;
+  /** Pontos encontrados na imagem de cada asset (olho/cabeça), em 0–1. */
+  subjects?: Record<string, { eye: { u: number; v: number } | null; head: { u: number; v: number } }>;
+  /** Cenário (imagem gerada ou importada) para colocar atrás de tudo. */
+  scenery?: { assetId: string; label: string } | null;
+}
 
 const PARTICLES: [RegExp, ParticlePreset][] = [
   [/fumaca|nevoa|neblina|vapor/, 'smoke'], [/fogo|chama|queim|incendio|lava|inferno/, 'fire'], [/chuva|chovendo|tempestade/, 'rain'],
@@ -72,7 +78,7 @@ function titleCase(s: string) { return s.split(' ').map((w) => (w ? w.charAt(0).
 
 function subjectsMatching(p: Project, t: string) {
   const words = new Set(t.split(/[^a-z0-9]+/).filter((w) => w.length > 2));
-  const assetHits = p.assets.filter((a) => a.kind === 'image').filter((a) => norm(a.name.replace(/\.[^.]+$/, '')).split(/[^a-z0-9]+/).some((w) => w.length > 2 && words.has(w)));
+  const assetHits = p.assets.filter((a) => a.kind === 'image' && a.folder !== 'Cenários').filter((a) => norm(a.name.replace(/\.[^.]+$/, '')).split(/[^a-z0-9]+/).some((w) => w.length > 2 && words.has(w)));
   const charHits = p.characters.filter((c) => norm(c.name).split(' ').some((w) => w.length > 2 && words.has(w)));
   return { assetHits, charHits };
 }
@@ -125,6 +131,9 @@ export function planDirector(prompt: string, p: Project, opts: DirectorOptions):
   const missing = new Set<string>();
   const sceneNotes: string[] = [];
   let lastFocusClip: string | null = null;
+  let prevCam: string | null = null;
+  const camOf: string[] = [];
+  let lastFocusUV: { u: number; v: number } | undefined;
   const topicHits = subjectsMatching(p, norm(topic || ''));
 
   actionBeats.slice(0, n).forEach((beat, i) => {
@@ -138,13 +147,23 @@ export function planDirector(prompt: string, p: Project, opts: DirectorOptions):
     const asset = hits.assetHits[0] || hits.charHits[0] && p.assets.find((a) => a.id === hits.charHits[0].assetId) || topicHits.assetHits[0]
       || (topicHits.charHits[0] && p.assets.find((a) => a.id === topicHits.charHits[0].assetId));
     let focusRef: string | null = null;
+    const flying = /voa|voando|voar|atravess|passa por/.test(t);
+    if (opts.scenery) {
+      ops.push({ op: 'addImage', scene: ref, asset: opts.scenery.assetId, background: true, animIn: i === 0 ? 'fade' : 'none', label: 'bg' + i, scale: 104 });
+      // paralaxe: o cenário desliza devagar no sentido contrário ao voo
+      ops.push({ op: 'animate', clip: '@bg' + i, prop: 'x', from: flying ? dims.W * 0.05 : -dims.W * 0.015, to: flying ? -dims.W * 0.05 : dims.W * 0.015, easing: 'linear' });
+    }
     if (asset) {
-      ops.push({ op: 'addImage', scene: ref, asset: asset.id, animIn: i === 0 ? 'fade' : 'none', label: 'el' + i });
+      const { W, H } = dims;
+      ops.push({ op: 'addImage', scene: ref, asset: asset.id, animIn: i === 0 ? 'fade' : 'none', label: 'el' + i, ...(flying ? { scale: 62, y: Math.round(-H * 0.12) } : opts.scenery ? { scale: 84, y: Math.round(H * 0.03) } : {}) });
       focusRef = '@el' + i;
       lastFocusClip = focusRef;
-      const { W, H } = dims;
-      if (/voa|voando|voar|atravess|passa por/.test(t)) ops.push({ op: 'animate', clip: focusRef, prop: 'x', from: -W * 0.75, to: W * 0.75, easing: 'easeInOut' });
-      if (/abr\w* as asas|cresc|aument|fica maior|revel\w* o corpo|corpo inteiro/.test(t)) ops.push({ op: 'animate', clip: focusRef, prop: 'scale', from: 70, to: 115, easing: 'back' });
+      if (flying) {
+        ops.push({ op: 'animate', clip: focusRef, prop: 'x', from: -W * 0.42, to: W * 0.42, easing: 'easeInOut' });
+        ops.push({ op: 'animate', clip: focusRef, prop: 'rotation', from: -4, to: 3, easing: 'easeInOut' });
+      }
+      if (/abr\w* as asas|cresc|aument|fica maior/.test(t) && !flying) ops.push({ op: 'animate', clip: focusRef, prop: 'scale', from: 80, to: 100, easing: 'back' });
+      if (/revel\w* o corpo|corpo inteiro/.test(t)) ops.push({ op: 'animate', clip: focusRef, prop: 'scale', from: 82, to: 92, easing: 'easeOut' });
       if (/\bcai|despenc|desce/.test(t)) ops.push({ op: 'animate', clip: focusRef, prop: 'y', from: -H * 0.7, to: 0, easing: 'bounce' });
       if (/gira|girando|rodopi/.test(t)) ops.push({ op: 'animate', clip: focusRef, prop: 'rotation', from: 0, to: 360, easing: 'easeInOut' });
       if (/entra|aparece|surge/.test(t)) ops.push({ op: 'setClip', clip: focusRef, animIn: 'pop' });
@@ -154,17 +173,35 @@ export function planDirector(prompt: string, p: Project, opts: DirectorOptions):
         || /\b(dragao|personagem|carro|casa|homem|mulher|crianca|cachorro|gato|robo|navio|aviao|monstro|heroi|castelo|planeta|predio|tubarao|baleia|foguete|nave)\b/.exec(norm(topic || ''));
       if (subj) missing.add(subj[1]);
     }
-    const cam = cameraFor(t, !!asset) || (cinematic ? 'cinematic' : i % 2 ? 'pan' : 'zoomIn');
-    ops.push({ op: 'camera', scene: ref, preset: cam, focus: cam === 'reveal' || cam === 'zoomIn' ? (focusRef || lastFocusClip || undefined) : undefined, intensity: cam === 'reveal' ? 0.8 : 1 });
-    for (const pp of particlesIn(t)) ops.push({ op: 'addParticles', scene: ref, preset: pp });
-    for (const pp of globalParticles) if (!particlesIn(t).includes(pp)) ops.push({ op: 'addParticles', scene: ref, preset: pp });
+    let cam: CameraPresetId = cameraFor(t, !!asset) || (cinematic ? 'cinematic' : i % 2 ? 'pan' : 'zoomIn');
+    const subj = asset ? opts.subjects?.[asset.id] : undefined;
+    let focusUV: { u: number; v: number } | undefined;
+    const wantsDetail = /olho|rosto|close|detalhe|bem perto/.test(t) && !/afast|para tras|zoom out|recu/.test(t);
+    if (wantsDetail && asset) { cam = 'closeUp'; focusUV = /olho/.test(t) ? (subj?.eye || subj?.head) : subj?.head; }
+    else if (cam === 'zoomOut' && prevCam === 'closeUp') { cam = 'reveal'; focusUV = lastFocusUV; } // continua do close e abre o plano
+    else if (cam === 'reveal' && (prevCam === 'reveal' || prevCam === 'zoomOut')) cam = cinematic ? 'cinematic' : 'zoomIn'; // já revelado: não volta para o close
+    if (flying) cam = 'dolly';
+    const needsFocus = cam === 'reveal' || cam === 'zoomIn' || cam === 'closeUp';
+    ops.push({ op: 'camera', scene: ref, preset: cam, focus: needsFocus ? (focusRef || lastFocusClip || undefined) : undefined, focusUV, intensity: cam === 'reveal' ? (focusUV ? 1.1 : 0.8) : 1 });
+    prevCam = cam; lastFocusUV = focusUV;
+    const pfx = (pp: ParticlePreset): Op => ({ op: 'addParticles', scene: ref, preset: pp, ...(pp === 'smoke' || pp === 'fire' ? { behind: true, opacity: pp === 'smoke' ? 32 : 95 } : {}) });
+    // fogo antes da fumaça: a faixa criada depois fica por baixo, então o fogo aparece na frente da névoa
+    const order = (a: ParticlePreset, b: ParticlePreset) => (a === 'fire' ? -1 : b === 'fire' ? 1 : 0);
+    const scenePs = particlesIn(t);
+    for (const pp of [...scenePs, ...globalParticles.filter((x) => !scenePs.includes(x))].sort(order)) ops.push(pfx(pp));
     const q = quoted(beat);
     if (q) ops.push({ op: 'addText', scene: ref, text: q, preset: 'shorts', animIn: 'pop' });
-    else if (i === 0 && topicOriginal) ops.push({ op: 'addText', scene: ref, text: shortTitle(topicOriginal), preset: 'titulo', animIn: 'slideUp', y: Math.round(dims.H * -0.28) });
+    camOf.push(cam);
     if (/glitch/.test(t)) ops.push({ op: 'addEffect', scene: ref, effect: 'glitch' });
     if (i > 0) ops.push({ op: 'transition', scene: ref, type: transition, duration: energetic ? 0.25 : 0.5 });
     sceneNotes.push(`${i + 1}. ${beat} → câmera ${cam}`);
   });
+
+  // Título: na primeira cena em que a câmera não está em close (senão o zoom corta o texto).
+  if (topicOriginal && !actionBeats.slice(0, n).some((b) => quoted(b))) {
+    const k = camOf.findIndex((c) => c !== 'closeUp' && c !== 'reveal');
+    ops.push({ op: 'addText', scene: `$${(k < 0 ? n - 1 : k) + 1}`, text: shortTitle(topicOriginal), preset: 'titulo', animIn: 'slideUp', y: Math.round(dims.H * -0.3) });
+  }
 
   // Estilo global
   for (let i = 1; i <= n; i++) {

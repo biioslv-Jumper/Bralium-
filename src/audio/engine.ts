@@ -124,7 +124,17 @@ export async function startPlayback(p: Project, assetsDir: string, from: number)
     if (s) sources.push(s);
   }
   playing = { sources, ctxStart: when0, from };
-  return { now: () => from + Math.max(0, c.currentTime - when0) };
+  // Sem áudio no projeto, ou com o áudio "congelado" (no iPhone o contexto pode ficar suspenso/interrompido
+  // no modo silencioso), o relógio passa a ser o do sistema: a prévia nunca trava.
+  const w0 = performance.now(), a0 = c.currentTime;
+  let wall = sources.length === 0;
+  return {
+    now: () => {
+      const elapsed = (performance.now() - w0) / 1000;
+      if (!wall && elapsed > 0.35 && c.currentTime - a0 < elapsed * 0.25) wall = true;
+      return wall ? from + elapsed : from + Math.max(0, c.currentTime - when0);
+    },
+  };
 }
 
 export function stopPlayback() {
