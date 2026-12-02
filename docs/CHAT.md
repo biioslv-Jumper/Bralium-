@@ -29,3 +29,18 @@ várias conversas (barra lateral / gaveta no celular) · tema claro/escuro · av
 - A qualidade depende do modelo do PC: um 7–8B é bom para conversa e para usar as ferramentas, mas **bem abaixo de Claude/GPT/Grok** em raciocínio longo.
 - Sem busca na internet e sem leitura de arquivos nesta versão.
 - O app do celular só alcança o PC com o **Tailscale ligado** no celular.
+
+## Contas e idiomas
+
+- **Calculadora exata (ferramenta `calcular`):** o cérebro é instruído a nunca fazer conta de cabeça. Ela cobre:
+  - porcentagem;
+  - potência e raiz;
+  - trigonometria (em graus se escrever "graus");
+  - log;
+  - fatorial, combinação e arranjo com inteiros gigantes exatos;
+  - MDC, MMC e mod;
+  - média, mediana e desvio;
+  - equações em x: exatas no 1º e no 2º grau (inclusive raízes complexas) e numéricas nas outras.
+
+  Funciona até sem cérebro.
+- **Idiomas:** responde no idioma em que você escrever e traduz quando pedir. O qwen2.5 vai bem em cerca de 30 idiomas. Em idiomas raros ele pode errar, e avisa.

@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Cloud, Session } from '../cloud/cloud';
 import { Dev, Ev, fmtDuration, Job, overview, Run, suggest } from './suggest';
 import { FEEDBACK_TAGS } from '../learning/learning';
+import { Viewer3D } from '../three/Viewer3D';
 const tagLabel = (t: string) => FEEDBACK_TAGS.find((x) => x.id === t)?.label || t;
 
 declare const __SUPABASE_URL__: string;
@@ -23,7 +24,8 @@ interface Rule { key: string; label: string; value: number; n: number; explicit:
 interface Hist { id: number; key: string; label: string; active: boolean; at: string; user_email: string }
 interface Change { id: number; at: string; kind: string; title: string; details: string | null; author: string | null }
 interface Sug { id: string; fingerprint: string | null; title: string; details: string | null; status: string; source: string; at: string }
-interface Data { evs: (Ev & { user_email: string; summary: string | null; note: string | null; id: string })[]; rules: Rule[]; hist: Hist[]; runs: (Run & { id: string; device_id: string | null; kind: string; metrics: Record<string, number>; notes: string | null })[]; changes: Change[]; sugs: Sug[]; devs: (Dev & { kind: string; roles: string[]; specs: Record<string, unknown> })[]; jobs: (Job & { id: string; device_id: string | null; payload: Record<string, unknown>; needs_confirmation: boolean; result: unknown })[] }
+interface Data { evs: (Ev & { user_email: string; summary: string | null; note: string | null; id: string })[]; rules: Rule[]; hist: Hist[]; runs: (Run & { id: string; device_id: string | null; kind: string; metrics: Record<string, number>; notes: string | null })[]; changes: Change[]; sugs: Sug[]; devs: (Dev & { kind: string; roles: string[]; specs: Record<string, unknown> })[]; jobs: (Job & { id: string; device_id: string | null; payload: Record<string, unknown>; needs_confirmation: boolean; result: JobResult | null; progress?: number; log?: string | null; claimed_by?: string | null })[]; toks: { device_id: string; created_at: string }[] }
+interface JobResult { files?: { name: string; path: string; type: string; size: number }[]; preview?: string; erro?: string; aviso?: string; spec?: Record<string, unknown> }
 
 const when = (s: string | null) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const ago = (s: string | null) => {
@@ -83,7 +85,7 @@ function Panel({ cloud }: { cloud: Cloud }) {
   const [err, setErr] = useState('');
   const load = useCallback(async () => {
     try {
-      const [evs, rules, hist, runs, changes, sugs, devs, jobs] = await Promise.all([
+      const [evs, rules, hist, runs, changes, sugs, devs, jobs, toks] = await Promise.all([
         cloud.select('learning_events', 'select=*&order=at.desc&limit=1000'),
         cloud.select('learned_rules', 'select=*&order=updated_at.desc'),
         cloud.select('rule_history', 'select=*&order=at.desc&limit=200'),
@@ -92,11 +94,13 @@ function Panel({ cloud }: { cloud: Cloud }) {
         cloud.select('suggestions', 'select=*&order=at.desc&limit=200'),
         cloud.select('devices', 'select=*&order=last_seen.desc.nullslast'),
         cloud.select('jobs', 'select=*&order=created_at.desc&limit=200'),
+        cloud.select('device_tokens', 'select=device_id,created_at').catch(() => []),
       ]);
-      setD({ evs, rules, hist, runs, changes, sugs, devs, jobs } as unknown as Data); setErr('');
+      setD({ evs, rules, hist, runs, changes, sugs, devs, jobs, toks } as unknown as Data); setErr('');
     } catch (e) { setErr((e as Error).message); }
   }, [cloud]);
-  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  const busy = !!d?.jobs.some((j) => j.status === 'executando' || (j.status === 'pendente' && (!j.needs_confirmation || j.confirmed_at)));
+  useEffect(() => { load(); const t = setInterval(load, busy ? 4000 : 20000); return () => clearInterval(t); }, [load, busy]);
   useEffect(() => { history.replaceState(null, '', '#' + tab); }, [tab]);
   return (
     <div className="app">
@@ -272,25 +276,105 @@ function Suggestions({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () =
   );
 }
 
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+async function sha256hex(t: string) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join(''); }
+
+function PairPc({ cloud, reload }: { cloud: Cloud; reload: () => void }) {
+  const [code, setCode] = useState<{ code: string; exp: number } | null>(null);
+  const [name, setName] = useState('ryzen');
+  const [err, setErr] = useState('');
+  const [copied, setCopied] = useState(false);
+  const make = async () => {
+    setErr('');
+    try {
+      const r = crypto.getRandomValues(new Uint8Array(8));
+      const c = Array.from(r).map((x) => CODE_ABC[x % CODE_ABC.length]).join('');
+      await cloud.insert('device_pairings', [{ code_hash: await sha256hex(c) }]);
+      setCode({ code: c, exp: Date.now() + 15 * 60000 });
+      setTimeout(reload, 30000);
+    } catch (e) { setErr((e as Error).message); }
+  };
+  const shown = code ? code.code.slice(0, 4) + '-' + code.code.slice(4) : '';
+  const slugName = name.trim().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || 'pc';
+  const cmd = `node rafa-agent.js --parear ${shown} --nome ${slugName}`;
+  return (
+    <section className="card" data-testid="adm-pair">
+      <h3>Conectar um PC</h3>
+      <p className="muted small">O agente fica ligado no PC, pega as tarefas que você aprovar aqui e devolve o resultado (modelos 3D animados, prévias e vídeos). Ele só faz tarefas de uma lista fechada — não roda comandos livres no seu PC.</p>
+      {!code ? <button className="b primary" onClick={make} data-testid="adm-pair-new">Gerar código de pareamento</button> : (
+        <ol className="steps">
+          <li>Instale o <b>Node.js</b> (versão LTS, em nodejs.org) no PC. Para gerar vídeos, instale também o <b>ffmpeg</b> (opcional).</li>
+          <li><a href="rafa-agent.js" download data-testid="adm-pair-download">Baixe o agente (rafa-agent.js)</a> e coloque numa pasta, por exemplo <code>C:\RafaAI</code>.</li>
+          <li>Nome deste PC: <input className="in inline" value={name} onChange={(e) => setName(e.target.value.slice(0, 30))} style={{ width: 140 }} /></li>
+          <li>Abra o terminal nessa pasta e rode (vale 15 minutos, uma vez só):
+            <div className="codebox"><code data-testid="adm-pair-cmd">{cmd}</code><button className="b small ghost" onClick={() => { navigator.clipboard?.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? 'Copiado' : 'Copiar'}</button></div>
+            <div className="muted small">Código: <b className="paircode" data-testid="adm-pair-code">{shown}</b></div>
+          </li>
+          <li>Depois, para deixar ligado: <code>node rafa-agent.js</code> (com o Ollama: <code>node rafa-agent.js --cerebro http://127.0.0.1:11434</code>).</li>
+        </ol>
+      )}
+      {code && <button className="b small ghost" onClick={make}>Gerar outro código</button>}
+      {err && <p className="err">{err}</p>}
+    </section>
+  );
+}
+
+function JobFiles({ job, cloud }: { job: Data['jobs'][number]; cloud: Cloud }) {
+  const files = job.result?.files || [];
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [open3d, setOpen3d] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    Promise.all(files.map(async (f) => [f.path, await cloud.signedUrl('resultados', f.path).catch(() => '')] as const)).then((pairs) => alive && setUrls(Object.fromEntries(pairs)));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job.id, files.length]);
+  if (!files.length) return null;
+  const glb = files.find((f) => f.type === 'glb'), png = files.find((f) => f.type === 'png'), mp4 = files.find((f) => f.type === 'mp4');
+  return (
+    <div className="jobfiles" data-testid="adm-job-files">
+      {png && urls[png.path] && !open3d && <img src={urls[png.path]} alt="prévia" className="jobprev" onClick={() => glb && setOpen3d(true)} data-testid="adm-job-preview" />}
+      {open3d && glb && urls[glb.path] && <Viewer3D url={urls[glb.path]} name={glb.name} height={280} />}
+      <div className="row">
+        {glb && <button className="b small primary" onClick={() => setOpen3d(!open3d)} data-testid="adm-job-3d">{open3d ? 'Fechar 3D' : 'Ver em 3D'}</button>}
+        {mp4 && urls[mp4.path] && <a className="b small ghost" href={urls[mp4.path]} target="_blank" rel="noreferrer">Vídeo .mp4</a>}
+        {glb && urls[glb.path] && !open3d && <a className="b small ghost" href={urls[glb.path]} download={glb.name}>Baixar .glb</a>}
+      </div>
+    </div>
+  );
+}
+
 function Pcs({ d, cloud, reload }: { d: Data; cloud: Cloud; reload: () => void }) {
   const act = async (id: string, patch: Record<string, unknown>) => { await cloud.update('jobs', `id=eq.${id}`, { ...patch, updated_at: new Date().toISOString() }); reload(); };
+  const hasTok = new Set((d.toks || []).map((t) => t.device_id));
+  const revoke = async (id: string) => { if (!confirm(`Desconectar o PC "${id}"? Ele para de receber tarefas até ser pareado de novo.`)) return; await cloud.remove('device_tokens', `device_id=eq.${encodeURIComponent(id)}`); reload(); };
   return (
     <>
+      <PairPc cloud={cloud} reload={reload} />
       <section className="card">
         <h3>Aparelhos</h3>
-        {!d.devs.length && <p className="muted">Nenhum ainda. Conecte o Rafa Studio à nuvem (Configurações → Nuvem e painel) e, depois, o agente dos PCs.</p>}
+        {!d.devs.length && <p className="muted">Nenhum ainda. Conecte um PC acima, ou o Rafa Studio à nuvem (Configurações → Nuvem e painel).</p>}
         <div className="devs" data-testid="adm-devs">{d.devs.map((x) => {
-          const on = x.last_seen && Date.now() - Date.parse(x.last_seen) < 10 * 60000;
-          return <div key={x.id} className="dev"><span className={'dot ' + (on ? 'on' : '')} /><div><b>{x.name}</b><div className="muted small">{x.kind}{x.roles?.length ? ' · ' + x.roles.join(', ') : ''} · {ago(x.last_seen)}</div>{x.specs && Object.keys(x.specs).length ? <div className="muted small">{[x.specs.cpu, x.specs.gpu, x.specs.ramMB ? Math.round(Number(x.specs.ramMB) / 1024) + ' GB' : ''].filter(Boolean).join(' · ')}</div> : null}</div></div>;
+          const on = x.last_seen && Date.now() - Date.parse(x.last_seen) < 3 * 60000 && x.status !== 'offline';
+          return <div key={x.id} className="dev"><span className={'dot ' + (on ? 'on' : '')} /><div style={{ flex: 1 }}><b>{x.name}</b><div className="muted small">{x.kind}{x.roles?.length ? ' · ' + x.roles.join(', ') : ''} · {ago(x.last_seen)}</div>{x.specs && Object.keys(x.specs).length ? <div className="muted small">{[x.specs.cpu, x.specs.gpu, x.specs.ramMB ? Math.round(Number(x.specs.ramMB) / 1024) + ' GB' : '', x.specs.ffmpeg === false ? 'sem ffmpeg' : ''].filter(Boolean).join(' · ')}</div> : null}</div>
+            {hasTok.has(x.id) && <button className="b small ghost" onClick={() => revoke(x.id)} data-testid="adm-dev-revoke">Desconectar</button>}</div>;
         })}</div>
       </section>
       <section className="card">
         <h3>Tarefas</h3>
-        {!d.jobs.length && <p className="muted">Nenhuma tarefa ainda. Quando o assistente pedir algo aos PCs (renderizar, gerar 3D, comandos), aparece aqui — e o que for arriscado espera a sua confirmação.</p>}
+        {!d.jobs.length && <p className="muted">Nenhuma tarefa ainda. Peça no chat (ex.: "gera um dragão vermelho voando em 3D no PC") — aparece aqui e só roda depois que você permitir.</p>}
         <table className="tbl" data-testid="adm-jobs"><tbody>{d.jobs.map((j) => (
-          <tr key={j.id}><td className="nowrap">{when(j.created_at)}</td><td><b>{j.kind}</b><div className="muted small">{JSON.stringify(j.payload).slice(0, 120)}</div></td><td><span className={'pill ' + j.status}>{j.status.replace('_', ' ')}</span></td>
+          <tr key={j.id} data-testid="adm-job-row"><td className="nowrap">{when(j.created_at)}</td>
+            <td><b>{j.kind}</b>{j.device_id ? <span className="muted small"> → {j.device_id}</span> : null}<div className="muted small">{String(j.payload?.detalhes ?? JSON.stringify(j.payload)).slice(0, 160)}</div>
+              {j.status === 'executando' && <div className="progress" data-testid="adm-job-progress"><i style={{ width: (j.progress || 0) + '%' }} /></div>}
+              {j.log && <div className="muted small joblog">{j.log.split('\n').slice(-1)[0]}{j.claimed_by ? ` — ${j.claimed_by}` : ''}</div>}
+              {j.result?.erro && <div className="err small">{j.result.erro}</div>}
+              {j.result?.aviso && <div className="muted small">{j.result.aviso}</div>}
+              {j.status === 'feito' && <JobFiles job={j} cloud={cloud} />}
+            </td>
+            <td><span className={'pill ' + j.status}>{j.status.replace('_', ' ')}{j.status === 'executando' ? ` ${j.progress || 0}%` : ''}</span></td>
             <td className="nowrap">{j.status === 'aguardando_confirmacao' && <><button className="b small primary" onClick={() => act(j.id, { status: 'pendente', confirmed_at: new Date().toISOString() })} data-testid="adm-job-confirm">Permitir</button> <button className="b small ghost" onClick={() => act(j.id, { status: 'cancelado' })}>Negar</button></>}
-              {j.status === 'pendente' && <button className="b small ghost" onClick={() => act(j.id, { status: 'cancelado' })}>Cancelar</button>}</td></tr>
+              {(j.status === 'pendente' || j.status === 'executando') && <button className="b small ghost" onClick={() => act(j.id, { status: 'cancelado' })} data-testid="adm-job-cancel">Cancelar</button>}</td></tr>
         ))}</tbody></table>
       </section>
     </>

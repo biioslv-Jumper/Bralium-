@@ -50,3 +50,13 @@ html, body { margin: 0; background: var(--bg0); color: var(--tx); font: 15px/1.5
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tx3); margin-top: 6px; flex: none; } .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 @media (max-width: 600px) { .hide-sm { display: none; } .tbl thead { display: none; } .main { padding: 4px 10px; } }
 @media (prefers-color-scheme: light) { :root { --bg0:#f6f5fb; --bg1:#fff; --bg2:#f1f0f7; --line:#e2e0ee; --tx:#17151f; --tx2:#4a4660; --tx3:#7a7690; } .top { background: rgba(246,245,251,.92); } .bar i { background: #d9d3f5; } }
+.steps { padding-left: 20px; line-height: 1.6; } .steps li { margin: 6px 0; }
+.codebox { display: flex; gap: 8px; align-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; overflow-x: auto; }
+.codebox code { flex: 1; white-space: nowrap; font-size: 13px; }
+.paircode { font-family: ui-monospace, monospace; letter-spacing: 2px; font-size: 16px; }
+.in.inline { display: inline-block; padding: 4px 8px; margin: 0 4px; }
+.progress { height: 6px; background: var(--bg2); border-radius: 4px; overflow: hidden; margin: 6px 0; max-width: 320px; } .progress i { display: block; height: 100%; background: var(--warn); transition: width .4s; }
+.jobfiles { margin-top: 8px; max-width: 520px; } .jobfiles .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.jobprev { width: 100%; max-width: 320px; border-radius: 10px; cursor: pointer; display: block; }
+.joblog { margin-top: 2px; }
+a.b { text-decoration: none; display: inline-flex; align-items: center; }

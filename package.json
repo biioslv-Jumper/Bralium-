@@ -11,7 +11,7 @@
     "web": "npm run build && node web/server.js",
     "test": "npm run build && node --import tsx --test tests/unit/*.test.ts && npm run test:e2e",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
-    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs && node tests/e2e-phase1011.mjs && node tests/e2e-learning.mjs && node tests/e2e-cloud.mjs && node tests/e2e-mobile.mjs && node tests/e2e-meet.mjs && node tests/e2e-chat.mjs",
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-phase2.mjs && node tests/e2e-phase3.mjs && node tests/e2e-ai.mjs && node tests/e2e-phase789.mjs && node tests/e2e-phase1011.mjs && node tests/e2e-learning.mjs && node tests/e2e-cloud.mjs && node tests/e2e-mobile.mjs && node tests/e2e-meet.mjs && node tests/e2e-chat.mjs && node --import tsx tests/e2e-agent.mjs && node --import tsx tests/e2e-3d.mjs",
     "dist:win": "npm run build -- --minify && electron-builder --win nsis",
     "dist:mac": "npm run build -- --minify && electron-builder --mac",
     "dist:linux": "npm run build -- --minify && electron-builder --linux AppImage",
@@ -20,7 +20,9 @@
     "meet:local": "node meet-server/server.js",
     "meet:lan": "node meet-server/server.js --https",
     "test:meet": "node tests/e2e-meet.mjs",
-    "test:chat": "node tests/e2e-chat.mjs"
+    "test:chat": "node tests/e2e-chat.mjs",
+    "test:agent": "node --import tsx tests/e2e-agent.mjs && node --import tsx tests/e2e-3d.mjs",
+    "agente": "node pc-agent/agent.js"
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0"

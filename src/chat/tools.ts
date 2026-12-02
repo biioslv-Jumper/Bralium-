@@ -3,6 +3,8 @@
 import type { Cloud } from '../cloud/cloud';
 import { createRoom, DEFAULT_SETTINGS } from '../meet/api';
 import type { ToolDef } from './llm';
+import { generateInBrowser } from '../three/viewer';
+import { calc } from './mathx';
 
 const str = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
@@ -14,6 +16,16 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
   };
   return [
     {
+      name: 'calcular',
+      description: 'Calculadora EXATA. Use SEMPRE que houver qualquer conta (nunca calcule de cabeça). Aceita: + - * / ^, parênteses, porcentagem ("15% de 230", "100 - 10%"), sqrt/raiz(x, n), sen/cos/tan (com "graus" no texto para graus), log, ln, exp, fatorial (25! ou fat), comb(n,k), perm(n,k), mdc, mmc, mod, primo(n), media, mediana, desvio, variancia, min, max, pi, e; inteiros gigantes exatos; e equações em x ("x^2-5x+6=0", "2^x=1024").',
+      parameters: { type: 'object', properties: { expressao: { type: 'string', description: 'A conta ou equação, ex.: "comb(60,6)", "x^2-5x+6=0", "sen(30) graus"' } }, required: ['expressao'] },
+      run: async (a) => {
+        const e = str(a.expressao, 500);
+        try { const out = calc(e); return { text: out, card: { kind: 'calc', title: out.split('\n').slice(-1)[0], detail: out.includes('\n') ? out.split('\n')[0] : undefined } }; }
+        catch (err) { throw new Error(`não consegui calcular "${e}": ${(err as Error).message}`); }
+      },
+    },
+    {
       name: 'criar_video',
       description: 'Cria um vídeo animado no Rafa Studio a partir de uma descrição (cenas, câmera, efeitos, texto). Use quando a pessoa pedir um vídeo, animação, short, reels ou TikTok.',
       parameters: { type: 'object', properties: { pedido: { type: 'string', description: 'Descrição completa do vídeo, em português, como a pessoa quer' } }, required: ['pedido'] },
@@ -22,6 +34,19 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
         if (!pedido) throw new Error('faltou descrever o vídeo');
         const href = `${location.origin}/?director=${encodeURIComponent(pedido)}`;
         return { text: `Link criado. Ao abrir, o AI Director do Rafa Studio monta o vídeo com o pedido: "${pedido}".`, card: { kind: 'link', title: 'Vídeo pronto para gerar', detail: pedido, href, cta: 'Abrir no Rafa Studio' } };
+      },
+    },
+    {
+      name: 'criar_3d',
+      description: 'Gera na hora um modelo 3D (.glb) — personagem animado (dragão, robô, gato, cachorro, pássaro, peixe, pessoa), objeto (casa, carro, foguete, espada, castelo, árvore, mesa, cadeira, troféu) ou cenário (cidade, floresta, montanhas, deserto, praia, espaço, sala). Aceita cor e animação (voar, andar, pular, nadar, acenar, girar).',
+      parameters: { type: 'object', properties: { pedido: { type: 'string', description: 'O que gerar, em português (ex.: "dragão vermelho voando")' }, tipo: { type: 'string', enum: ['personagem', 'modelo', 'cenario'] } }, required: ['pedido'] },
+      run: async (a) => {
+        const pedido = str(a.pedido, 300);
+        if (!pedido) throw new Error('faltou dizer o que gerar');
+        const tipo = ['personagem', 'modelo', 'cenario'].includes(String(a.tipo)) ? String(a.tipo) : undefined;
+        const { spec } = await generateInBrowser(pedido, tipo ? '3d.' + tipo : undefined);
+        const desc = [spec.kind, spec.color, spec.anim].filter(Boolean).join(' · ');
+        return { text: `Modelo 3D gerado (${spec.category}: ${desc}). Aparece no chat com animação; dá para girar e baixar o .glb.`, card: { kind: 'modelo3d', title: `3D: ${desc}`, detail: pedido, pedido, tipo: tipo ? '3d.' + tipo : undefined } };
       },
     },
     {
@@ -37,7 +62,7 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
     },
     {
       name: 'tarefa_no_pc',
-      description: 'Pede para um dos PCs fazer algo (renderizar vídeo, gerar modelo/cena/personagem 3D no Blender, rodar um treino, organizar arquivos). A tarefa só é executada depois que a pessoa confirmar no painel.',
+      description: 'Pede para um dos PCs fazer algo (gerar modelo/cenário/personagem 3D com vídeo .mp4, rodar um treino). A tarefa só é executada depois que a pessoa confirmar no painel.',
       parameters: {
         type: 'object',
         properties: {
@@ -65,6 +90,9 @@ Você roda num PC da casa do usuário. Quando não souber algo, diga que não sa
 Ferramentas disponíveis:
 - criar_video: para qualquer pedido de vídeo/animação/short (gera no Rafa Studio).
 - criar_reuniao: para criar reunião de vídeo (Rafa Meet).
-- tarefa_no_pc: para pedir algo aos PCs (render, 3D no Blender, treino, arquivos). SEMPRE avise que a tarefa espera confirmação no painel.
-Use ferramentas só quando a pessoa pedir uma ação. Para conversa e perguntas, responda normalmente.
+- criar_3d: para modelos, personagens animados e cenários 3D (gera na hora, aparece no chat).
+- tarefa_no_pc: para pedir algo aos PCs (3D com vídeo .mp4, treino). SEMPRE avise que a tarefa espera confirmação no painel.
+- calcular: para QUALQUER conta, porcentagem, equação ou estatística. Nunca faça conta de cabeça: chame calcular e use o resultado dela. Para problemas com texto, monte a expressão e explique o passo a passo.
+Idiomas: responda sempre no mesmo idioma em que a pessoa escreveu (português, inglês, espanhol, japonês, etc.). Se ela pedir tradução, traduza com naturalidade e, se o idioma for raro, avise que pode haver erros.
+Use as outras ferramentas só quando a pessoa pedir uma ação. Para conversa e perguntas, responda normalmente.
 Formate com Markdown quando ajudar (listas, **negrito**, blocos de código com a linguagem).`;

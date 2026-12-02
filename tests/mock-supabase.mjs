@@ -8,7 +8,7 @@ import path from 'path';
 export async function startMockSupabase(port, allowed) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mocksb-'));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj /CN=127.0.0.1 2>/dev/null`);
-  const db = { meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
+  const db = { device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
   const log = [];
   let seq = 1;
   const tok = (email) => 'h.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.s';
@@ -16,17 +16,33 @@ export async function startMockSupabase(port, allowed) {
   const keys = { devices: ['id'], learning_events: ['local_key'], learned_rules: ['user_email', 'key'], suggestions: ['fingerprint'] };
   const srv = https.createServer({ key: fs.readFileSync(`${dir}/k.pem`), cert: fs.readFileSync(`${dir}/c.pem`) }, (req, res) => {
     res.setHeader('access-control-allow-origin', '*');
-    res.setHeader('access-control-allow-headers', 'apikey, authorization, content-type, prefer');
-    res.setHeader('access-control-allow-methods', 'GET, POST, PATCH, OPTIONS');
+    res.setHeader('access-control-allow-headers', 'apikey, authorization, content-type, prefer, x-agent-token, x-upsert');
+    res.setHeader('access-control-allow-methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') return res.end();
-    let body = '';
-    req.on('data', (d) => { body += d; });
-    req.on('end', () => {
+    const parts = [];
+    req.on('data', (d) => parts.push(d));
+    req.on('end', async () => {
+      const raw = Buffer.concat(parts);
       const u = new URL(req.url, 'https://x');
+      // Storage (bucket privado "resultados")
+      const up = u.pathname.match(/^\/storage\/v1\/object\/upload\/sign\/resultados\/(.+)$/);
+      if (up && req.method === 'PUT') { db.files[decodeURIComponent(up[1])] = { type: req.headers['content-type'], data: raw }; res.setHeader('content-type', 'application/json'); return res.end('{}'); }
+      const dl = u.pathname.match(/^\/storage\/v1\/object\/sign\/resultados\/(.+)$/);
+      if (dl && req.method === 'GET') { const f = db.files[decodeURIComponent(dl[1])]; if (!f || u.searchParams.get('token') !== 'ok') { res.statusCode = 404; return res.end(); } res.setHeader('content-type', f.type); return res.end(f.data); }
+      const body = raw.toString();
       const j = body ? JSON.parse(body) : null;
       log.push({ method: req.method, path: u.pathname, body: j });
       const send = (code, obj) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(obj === undefined ? '' : JSON.stringify(obj)); };
       if (req.headers.apikey !== 'pk_test') return send(401, { message: 'Invalid API key' });
+      if (u.pathname === '/functions/v1/agent') {
+        const { handle, HttpError } = await import('../supabase/functions/agent/logic.ts');
+        try { return send(200, await handle(agentStore(db), j || {}, req.headers['x-agent-token'] || null)); }
+        catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
+      }
+      if (dl && req.method === 'POST') {
+        if (!(emailOf(req) && allowed.includes(emailOf(req)))) return send(400, { message: 'not allowed' });
+        return send(200, { signedURL: `/object/sign/resultados/${dl[1]}?token=ok` });
+      }
       if (u.pathname === '/auth/v1/otp') return send(200, {});
       if (u.pathname === '/auth/v1/verify') return j.token === '123456' ? send(200, { access_token: tok(j.email), refresh_token: 'r', expires_in: 3600, user: { email: j.email } }) : send(400, { msg: 'Token has expired or is invalid' });
       if (u.pathname === '/auth/v1/token') return send(200, { access_token: tok('?'), refresh_token: 'r', expires_in: 3600 });
@@ -48,6 +64,7 @@ export async function startMockSupabase(port, allowed) {
           if (t === 'changes') { r.id = seq++; r.at = r.at || new Date().toISOString(); }
           if (t === 'suggestions') { r.id = r.id || 's' + seq++; r.at = new Date().toISOString(); }
           if (t === 'jobs') { r.id = r.id || 'job' + seq++; r.created_at = new Date().toISOString(); r.created_by = email; }
+          if (t === 'device_pairings') { r.id = 'pair' + seq++; r.created_by = email; r.created_at = new Date().toISOString(); r.expires_at = new Date(Date.now() + 900000).toISOString(); r.used_at = null; }
           if (t === 'meet_rooms') { r.owner_id = 'u-' + email; r.locked = false; r.ended = false; r.blocked = []; r.created_at = new Date().toISOString(); }
           const k = keys[t];
           const prev = k && db[t].find((x) => k.every((c) => x[c] === r[c]));
@@ -55,6 +72,11 @@ export async function startMockSupabase(port, allowed) {
           else { const row = { id: r.id || 'id' + seq++, ...r }; db[t].push(row); created.push(row); if (t === 'learned_rules') db.rule_history.push({ id: seq++, user_email: email, key: r.key, label: r.label, active: r.active, at: new Date().toISOString() }); }
         }
         return /return=representation/.test(req.headers.prefer || '') ? send(201, created) : send(201);
+      }
+      if (req.method === 'DELETE') {
+        const [col, cond] = [...u.searchParams][0]; const val = decodeURIComponent(cond.replace(/^eq\./, ''));
+        db[t] = db[t].filter((r) => String(r[col]) !== val);
+        return send(204);
       }
       if (req.method === 'PATCH') {
         const f = [...u.searchParams].find(([k2]) => k2 !== 'select');
@@ -67,4 +89,26 @@ export async function startMockSupabase(port, allowed) {
   });
   await new Promise((r) => srv.listen(port, '127.0.0.1', r));
   return { db, log, url: `https://127.0.0.1:${port}`, close: () => srv.close() };
+}
+
+// Mesmo "banco" visto pela Edge Function do agente (chave de serviço)
+function agentStore(db) {
+  let n = 1000;
+  return {
+    async pairingByHash(h) { return db.device_pairings.find((p) => p.code_hash === h) || null; },
+    async usePairing(id, dev) { const p = db.device_pairings.find((x) => x.id === id); if (!p || p.used_at) return false; p.used_at = new Date().toISOString(); p.device_id = dev; return true; },
+    async deviceById(id) { return db.devices.find((d) => d.id === id) || null; },
+    async upsertDevice(d) { const i = db.devices.findIndex((x) => x.id === d.id); if (i >= 0) Object.assign(db.devices[i], d); else db.devices.push(d); },
+    async setToken(dev, h) { db.device_tokens = db.device_tokens.filter((t) => t.device_id !== dev); db.device_tokens.push({ device_id: dev, token_hash: h, created_at: new Date().toISOString() }); },
+    async deviceByTokenHash(h) { const t = db.device_tokens.find((x) => x.token_hash === h); return t ? db.devices.find((d) => d.id === t.device_id) || null : null; },
+    async touchDevice(id, patch) { Object.assign(db.devices.find((d) => d.id === id), patch); },
+    async candidateJobs() { return db.jobs.filter((j) => j.status === 'pendente').map((j) => ({ needs_confirmation: false, confirmed_at: null, device_id: null, claimed_by: null, ...j })); },
+    async claimJob(id, dev, now) { const j = db.jobs.find((x) => x.id === id); if (!j || j.status !== 'pendente') return null; Object.assign(j, { status: 'executando', claimed_by: dev, started_at: now, progress: 0 }); return { ...j }; },
+    async jobById(id) { const j = db.jobs.find((x) => x.id === id); return j ? { ...j } : null; },
+    async updateJob(id, patch) { Object.assign(db.jobs.find((x) => x.id === id), patch); },
+    async signedUpload(p) { return { url: `/object/upload/sign/resultados/${p}?token=t${n++}`, path: p }; },
+    async addChange(r) { db.changes.push({ id: n++, at: new Date().toISOString(), ...r }); },
+    async insertTraining(r) { const row = { id: 'tr' + n++, ...r }; db.training_runs.push(row); return { id: row.id }; },
+    async updateTraining(id, dev, patch) { const r = db.training_runs.find((x) => x.id === id && x.device_id === dev); if (!r) return false; Object.assign(r, patch); return true; },
+  };
 }

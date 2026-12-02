@@ -4,6 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Cloud, Session } from '../cloud/cloud';
 import { I } from '../meet/ui/icons';
 import { Brain, ChatMsg, converse, explain, testBrain, ToolCard } from './llm';
+import { OFFLINE_HELP, routeOffline } from './offline';
+import { Viewer3D } from '../three/Viewer3D';
+import { generateInBrowser } from '../three/viewer';
 import { Markdown } from './markdown';
 import { makeTools, SYSTEM } from './tools';
 
@@ -59,8 +62,25 @@ export function ChatApp() {
 
   const patchConv = (id: string, fn: (c: Conv) => Conv) => set((s) => ({ ...s, convs: s.convs.map((c) => (c.id === id ? fn(c) : c)).sort((a, b) => b.updated - a.updated) }));
 
+  /** Sem cérebro: executa comandos diretos com as ferramentas. Devolve true se tratou a mensagem. */
+  async function runOffline(convId: string, base: Msg[], note: string, always: boolean) {
+    const text = [...base].reverse().find((m) => m.role === 'user')?.content || '';
+    const route = routeOffline(text);
+    if (!route && !always) return false;
+    const msg: Msg = { id: uid(), role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
+    const show = (m: Msg) => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, m] }));
+    if (!route) { show({ ...msg, content: OFFLINE_HELP }); return true; }
+    const tool = tools.find((x) => x.name === route.tool)!;
+    show({ ...msg, tools: [{ name: tool.name, done: false }] });
+    try {
+      const out = await tool.run(route.args);
+      show({ ...msg, content: `${note}${out.text}`, tools: [{ name: tool.name, done: true }], cards: out.card ? [out.card] : [] });
+    } catch (e) { show({ ...msg, content: note, error: (e as Error).message, tools: [{ name: tool.name, done: true }] }); }
+    return true;
+  }
+
   async function run(convId: string, base: Msg[]) {
-    if (!st.brain.url) { setModal('brain'); return; }
+    if (!st.brain.url) { setBusy(true); try { await runOffline(convId, base, '', true); } finally { setBusy(false); } return; }
     const aid = uid();
     let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
     const push = () => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] }));
@@ -86,7 +106,12 @@ export function ChatApp() {
       setStatus('ok');
     } catch (e) {
       if ((e as Error).name === 'AbortError') { cur = { ...cur, content: cur.content + ' …' }; push(); }
-      else { cur = { ...cur, error: explain(e) }; push(); setStatus('off'); }
+      else {
+        setStatus('off');
+        // cérebro desligado: se for um comando direto, faz mesmo assim
+        if (!cur.content && !(cur.tools || []).length && await runOffline(convId, base, '_(Cérebro desligado — fiz pelo modo sem cérebro.)_\n\n', false)) return;
+        cur = { ...cur, error: explain(e) }; push();
+      }
     } finally { setBusy(false); abort.current = null; }
   }
 
@@ -201,9 +226,23 @@ export function ChatApp() {
   );
 }
 
-const LABEL: Record<string, string> = { criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+const LABEL: Record<string, string> = { calcular: 'Calculando', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+
+function Model3dCard({ c }: { c: ToolCard }) {
+  const [bytes, setBytes] = useState<Uint8Array | null>(null);
+  const [name, setName] = useState('modelo.glb');
+  useEffect(() => { let alive = true; generateInBrowser(c.pedido || c.detail || '', c.tipo).then((r) => { if (alive) { setBytes(r.bytes); setName(`${r.spec.kind}${r.spec.color ? '-' + r.spec.color : ''}.glb`); } }); return () => { alive = false; }; }, [c.pedido, c.detail, c.tipo]);
+  return (
+    <div className="card modelo3d" data-testid="tool-card">
+      <b>{c.title}</b>
+      {bytes ? <Viewer3D bytes={bytes} name={name} height={300} /> : <p>Gerando…</p>}
+    </div>
+  );
+}
 
 function CardView({ c }: { c: ToolCard }) {
+  if (c.kind === 'modelo3d') return <Model3dCard c={c} />;
+  if (c.kind === 'calc') return <div className="card calc" data-testid="tool-card">{c.detail && <p>{c.detail}</p>}<b data-testid="calc-result">{c.title}</b></div>;
   return (
     <div className={'card ' + c.kind} data-testid="tool-card">
       <b>{c.title}</b>{c.detail && <p>{c.detail}</p>}

@@ -3,7 +3,7 @@
 export interface ChatMsg { role: 'system' | 'user' | 'assistant' | 'tool'; content: string; tool_calls?: ToolCall[]; tool_call_id?: string; name?: string }
 export interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
 export interface ToolDef { name: string; description: string; parameters: Record<string, unknown>; run: (args: Record<string, unknown>) => Promise<{ text: string; card?: ToolCard }> }
-export interface ToolCard { kind: 'link' | 'job' | 'erro'; title: string; detail?: string; href?: string; cta?: string }
+export interface ToolCard { kind: 'link' | 'job' | 'erro' | 'modelo3d' | 'calc'; title: string; detail?: string; href?: string; cta?: string; pedido?: string; tipo?: string }
 export interface Brain { url: string; model: string; key?: string }
 
 const base = (u: string) => u.replace(/\/+$/, '').replace(/\/v1$/, '');

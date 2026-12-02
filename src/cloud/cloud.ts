@@ -101,6 +101,16 @@ export class Cloud {
   async rpc<T = unknown>(fn: string, args: unknown = {}): Promise<T> {
     return (await this.req(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) })).json();
   }
+  async remove(table: string, filter: string) {
+    await this.req(`/rest/v1/${table}?${filter}`, { method: 'DELETE', headers: { prefer: 'return=minimal' } });
+  }
+  /** Link temporário para baixar um arquivo de um bucket privado. */
+  async signedUrl(bucket: string, path: string, expiresIn = 3600): Promise<string> {
+    const enc = path.split('/').map(encodeURIComponent).join('/');
+    const j = await (await this.req(`/storage/v1/object/sign/${bucket}/${enc}`, { method: 'POST', body: JSON.stringify({ expiresIn }) })).json() as { signedURL?: string; signedUrl?: string };
+    const u = j.signedURL || j.signedUrl || '';
+    return /^https?:/.test(u) ? u : `${this.base()}/storage/v1${u.startsWith('/') ? '' : '/'}${u}`;
+  }
 }
 
 /** Chave estável para não enviar o mesmo evento duas vezes. */

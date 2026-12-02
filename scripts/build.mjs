@@ -50,6 +50,11 @@ copyFileSync(join(root, 'src/chat/chat.css'), join(out, 'chat.css'));
 copyFileSync(join(root, 'src/meet/meet.css'), join(out, 'meet.css'));
 if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/icon.svg'), join(out, 'icon.svg'));
 copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));
+// Agente dos PCs num arquivo só (baixado pelo painel), já com o endereço da nuvem (chave publicável — nunca a de serviço)
+await build({
+  entryPoints: [join(root, 'pc-agent/agent.js')], bundle: true, outfile: join(out, 'rafa-agent.js'), platform: 'node', format: 'cjs', target: 'node18', logLevel: 'warning',
+  define: { __RAFA_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __RAFA_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
+});
 if (target === 'browser') {
   // CSP do navegador: sem rafa://, com blob: (mídia local) e https: (APIs de IA escolhidas pelo usuário).
   const html = readFileSync(join(root, 'src/index.html'), 'utf8')

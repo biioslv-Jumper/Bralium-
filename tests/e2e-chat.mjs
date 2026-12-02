@@ -78,7 +78,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && reqs[0].tools.length === 3, 'envia streaming, instruções e as 3 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && reqs[0].tools.length === 5 && ['criar_3d', 'calcular'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções e as 5 ferramentas (com 3D e calculadora)');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');

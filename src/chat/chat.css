@@ -63,3 +63,7 @@
   .only-sm { display: grid; } .bubble { max-width: 88%; } .bubble .edit { position: static; opacity: 1; display: block; margin-top: 4px; padding: 0; }
   .chat .msgs { padding: 8px 12px 16px; } .composer { width: calc(100% - 20px); }
 }
+.chat .card.modelo3d { align-items: stretch; max-width: 560px; }
+.viewer3d .b { border: 1px solid var(--line); background: transparent; color: var(--tx); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.viewer3d .b:disabled { opacity: .5; } .viewer3d .muted { color: var(--tx2); } .viewer3d .small { font-size: 12px; }
+.chat .card.calc b { font-family: ui-monospace, monospace; font-size: 15px; word-break: break-all; }
