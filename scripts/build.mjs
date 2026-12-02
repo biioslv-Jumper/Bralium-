@@ -39,6 +39,14 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 copyFileSync(join(root, 'src/meet/meet.html'), join(out, 'meet.html'));
+// Rafa AI (chat): chat.html
+await build({
+  entryPoints: [join(root, 'src/chat/main.tsx')], bundle: true, outfile: join(out, 'chat.js'), format: 'iife', jsx: 'automatic',
+  minify: true, target: ['chrome110', 'safari16', 'firefox115'], logLevel: 'warning',
+  define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
+});
+copyFileSync(join(root, 'src/chat/chat.html'), join(out, 'chat.html'));
+copyFileSync(join(root, 'src/chat/chat.css'), join(out, 'chat.css'));
 copyFileSync(join(root, 'src/meet/meet.css'), join(out, 'meet.css'));
 if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/icon.svg'), join(out, 'icon.svg'));
 copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));

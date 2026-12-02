@@ -93,7 +93,7 @@ function handler(req, res) {
 }
 function send(res, code, obj) { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(obj === undefined ? '' : JSON.stringify(obj)); }
 function serveStatic(p, res) {
-  let f = p === '/' || p === '/meet' || p.startsWith('/room/') ? 'meet.html' : decodeURIComponent(p).replace(/^\/+/, '');
+  let f = p === '/' || p === '/meet' || p.startsWith('/room/') ? 'meet.html' : p === '/chat' ? 'chat.html' : decodeURIComponent(p).replace(/^\/+/, '');
   const full = path.join(DIST, f);
   if (!full.startsWith(DIST) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.statusCode = 404; return res.end('não encontrado'); }
   res.setHeader('content-type', MIME[path.extname(full)] || 'application/octet-stream');

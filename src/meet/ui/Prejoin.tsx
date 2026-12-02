@@ -43,6 +43,8 @@ export function Prejoin({ cloud, roomId, me, onJoin, onBack, onLogin }: { cloud:
   const [camErr, setCamErr] = useState(''); const [micErr, setMicErr] = useState('');
   const [level, setLevel] = useState(0);
   const camT = useRef<MediaStreamTrack | null>(null); const micT = useRef<MediaStreamTrack | null>(null);
+  const camP = useRef<Promise<unknown> | null>(null); const micP = useRef<Promise<unknown> | null>(null);
+  const [joining, setJoining] = useState(false);
   const vid = useRef<HTMLVideoElement>(null);
   const handed = useRef(false);
 
@@ -58,7 +60,7 @@ export function Prejoin({ cloud, roomId, me, onJoin, onBack, onLogin }: { cloud:
     let dead = false;
     camT.current?.stop(); camT.current = null;
     if (!cam || !allowCam) { if (vid.current) vid.current.srcObject = null; return; }
-    getCamera(dev.camId, dev.quality).then((t) => {
+    camP.current = getCamera(dev.camId, dev.quality).then((t) => {
       if (dead) { t.stop(); return; }
       camT.current = t; setCamErr('');
       if (vid.current) vid.current.srcObject = new MediaStream([t]);
@@ -71,7 +73,7 @@ export function Prejoin({ cloud, roomId, me, onJoin, onBack, onLogin }: { cloud:
     let dead = false; let stop = () => {};
     micT.current?.stop(); micT.current = null; setLevel(0);
     if (!mic || !allowMic) return;
-    getMic(dev.micId).then((t) => {
+    micP.current = getMic(dev.micId).then((t) => {
       if (dead) { t.stop(); return; }
       micT.current = t; setMicErr('');
       const m = levelMeter(new MediaStream([t]));
@@ -97,8 +99,14 @@ export function Prejoin({ cloud, roomId, me, onJoin, onBack, onLogin }: { cloud:
   if (room.blocked?.includes(cid) || (me && room.blocked?.includes(me.id))) return <Msg title="Entrada não permitida" text="Você foi removido desta reunião." onBack={onBack} />;
   if (room.locked && !isOwner) return <Msg title="Reunião trancada" text="Quem organizou bloqueou novas entradas. Peça para liberar." onBack={onBack} />;
   const needName = room.settings.requireName || !me;
-  const join = (audioOnly: boolean) => {
+  const join = async (audioOnly: boolean) => {
     if (needName && !name.trim()) { toast('Digite seu nome para entrar.', 'erro'); return; }
+    // espera o microfone/câmera terminarem de ligar (senão a pessoa entraria muda sem saber)
+    setJoining(true);
+    const wait = (p: Promise<unknown> | null) => Promise.race([p?.catch(() => {}) ?? Promise.resolve(), new Promise((r) => setTimeout(r, 6000))]);
+    if (mic && !micT.current) await wait(micP.current);
+    if (!audioOnly && cam && !camT.current) await wait(camP.current);
+    setJoining(false);
     handed.current = true;
     setPrefs({ ...dev, autoCam: cam, autoMic: mic, name: name.trim() });
     remember(room.id, room.name);
@@ -130,8 +138,8 @@ export function Prejoin({ cloud, roomId, me, onJoin, onBack, onLogin }: { cloud:
         {needName && <label className="namef">Seu nome<input className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Como vão te chamar" data-testid="pre-name" autoFocus={!name} /></label>}
         {!me && <p className="muted small">Você vai entrar como convidado. <button className="link" onClick={onLogin}>Entrar na conta</button></p>}
         <div className="prebtns">
-          <button className="btn primary big" onClick={() => join(false)} data-testid="join-room">Entrar na reunião</button>
-          <button className="btn" onClick={() => join(true)} data-testid="join-audio">Entrar só com áudio</button>
+          <button className="btn primary big" onClick={() => join(false)} disabled={joining} data-testid="join-room">{joining ? 'Preparando câmera e microfone…' : 'Entrar na reunião'}</button>
+          <button className="btn" onClick={() => join(true)} disabled={joining} data-testid="join-audio">Entrar só com áudio</button>
         </div>
         {isOwner && <p className="muted small">Você é o organizador: pode silenciar, remover, trancar e encerrar.</p>}
       </section>

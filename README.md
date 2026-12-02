@@ -45,3 +45,7 @@ Supabase (login só para e-mails liberados) + painel em `/admin.html` com o que 
 ## Rafa Meet (reuniões de vídeo)
 
 Vídeo, áudio, compartilhamento de tela e chat em tempo real (WebRTC), com salas, organizador e layout para celular: `/meet`. Arquitetura, instalação, TURN, testes e limitações em [docs/MEET.md](docs/MEET.md).
+
+## Rafa AI (chat)
+
+Chat estilo ChatGPT com o cérebro no seu PC (Ollama), streaming e ferramentas (vídeo, reunião, tarefas nos PCs com confirmação): `/chat`. Veja [docs/CHAT.md](docs/CHAT.md).

@@ -46,6 +46,8 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
   const roomRef = useRef(room); roomRef.current = room;
   const stateRef = useRef({ mic, cam, screen }); stateRef.current = { mic, cam, screen };
   const seen = useRef<Set<string> | null>(null);
+  const gone = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const presentIds = useRef(new Set<string>());
 
   const addMsg = useCallback((m: ChatMsg) => { setChat((c) => [...c.slice(-300), m]); if (panelRef.current !== 'chat' && !m.system) setUnread((u) => u + 1); }, []);
   const sys = useCallback((text: string) => addMsg({ id: uid(), from: 'sys', name: '', text, at: Date.now(), system: true }), [addMsg]);
@@ -86,15 +88,27 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
           if (order.findIndex((x) => x.id === selfId) >= max) { setEnded('A sala está cheia (limite de ' + max + ' pessoas).'); return; }
         }
         const others = ps.filter((x) => x.id !== selfId);
-        for (const o of others) m.ensurePeer(o.id, { cam: o.camStreamId, screen: o.screenStreamId });
-        for (const id of [...m.peers.keys()]) if (!others.some((o) => o.id === id)) m.removePeer(id);
-        const ids = new Set(others.map((o) => o.id));
-        if (seen.current) {
-          for (const o of others) if (!seen.current.has(o.id)) sys(`${o.name} entrou na chamada`);
-          for (const id of seen.current) if (!ids.has(id)) { const p = peopleRef.current.find((x) => x.id === id); if (p) sys(`${p.name} saiu da chamada`); }
+        const known = new Set(m.peers.keys()); // quem já estava conectado (reconexão da sinalização não é "entrada")
+        for (const o of others) { m.ensurePeer(o.id, { cam: o.camStreamId, screen: o.screenStreamId }); gone.current.delete(o.id); }
+        // Ausência na presença pode ser só a sinalização reconectando: espera 8 s antes de derrubar a conexão.
+        for (const id of [...m.peers.keys()]) {
+          if (others.some((o) => o.id === id) || gone.current.has(id)) continue;
+          const last = peopleRef.current.find((x) => x.id === id);
+          gone.current.set(id, setTimeout(() => {
+            gone.current.delete(id);
+            if (presentIds.current.has(id)) return;
+            m.removePeer(id);
+            if (last) sys(`${last.name} saiu da chamada`);
+            setPeople((cur) => cur.filter((x) => x.id !== id));
+          }, 8000));
         }
-        seen.current = ids;
-        setPeople(ps);
+        const ids = new Set(others.map((o) => o.id));
+        presentIds.current = ids;
+        if (seen.current) for (const o of others) if (!seen.current.has(o.id) && !known.has(o.id)) sys(`${o.name} entrou na chamada`);
+        seen.current = new Set([...ids, ...gone.current.keys()]);
+        // mantém na tela quem está "sumido" por instantes (sem piscar a grade)
+        const keep = peopleRef.current.filter((x) => x.id !== selfId && !ids.has(x.id) && gone.current.has(x.id));
+        setPeople([...ps, ...keep]);
       };
       r.connect();
       (window as unknown as { meetDebug: unknown }).meetDebug = { mesh: m, rt: r, people: () => peopleRef.current, selfId };
@@ -272,7 +286,8 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
         {!choice.audioOnly || cam ? <Btn on={cam} icon={cam ? 'cam' : 'camOff'} label={cam ? 'Desligar câmera (V)' : 'Ligar câmera (V)'} onClick={() => toggleCam()} id="btn-cam" danger={!cam} />
           : <Btn on={false} icon="camOff" label="Ligar câmera (V)" onClick={() => toggleCam(true)} id="btn-cam" danger />}
         {cam && <Btn icon="switch" label="Trocar câmera" onClick={switchCam} id="btn-switch" className="hide-lg" />}
-        {canShareScreen() && <Btn on={screen} icon={screen ? 'screenOff' : 'screen'} label={screen ? 'Parar de compartilhar (S)' : 'Compartilhar tela (S)'} onClick={toggleScreen} id="btn-screen" accent={screen} />}
+        {canShareScreen() ? <Btn on={screen} icon={screen ? 'screenOff' : 'screen'} label={screen ? 'Parar de compartilhar (S)' : 'Compartilhar tela (S)'} onClick={toggleScreen} id="btn-screen" accent={screen} />
+          : <Btn on={false} icon="screen" label="Compartilhar tela (indisponível neste aparelho)" onClick={() => toast(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'O iPhone/iPad não permite compartilhar a tela pelo navegador (limite da Apple). Use um computador ou um Android para compartilhar — aqui você continua vendo a tela dos outros.' : 'Este navegador não permite compartilhar a tela. Use Chrome, Edge, Firefox ou Safari no computador.', 'info', 8000)} id="btn-screen" className="dim" />}
         <Btn icon="users" label="Participantes (P)" onClick={() => openPanel('people')} id="btn-people" accent={panel === 'people'} badge={people.length || undefined} />
         <Btn icon="chat" label="Chat (C)" onClick={() => openPanel('chat')} id="btn-chat" accent={panel === 'chat'} badge={unread || undefined} dot />
         <Btn icon="gear" label="Configurações" onClick={() => setSettings(true)} id="btn-settings" className="hide-sm" />

@@ -1,0 +1,283 @@
+// Rafa AI — chat no estilo ChatGPT, com o cérebro rodando no PC (Ollama) e ferramentas
+// (vídeo no Rafa Studio, reunião no Rafa Meet, tarefas nos PCs com confirmação).
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Cloud, Session } from '../cloud/cloud';
+import { I } from '../meet/ui/icons';
+import { Brain, ChatMsg, converse, explain, testBrain, ToolCard } from './llm';
+import { Markdown } from './markdown';
+import { makeTools, SYSTEM } from './tools';
+
+declare const __SUPABASE_URL__: string;
+declare const __SUPABASE_KEY__: string;
+
+interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean }[]; rating?: 1 | -1; error?: string; at: number }
+interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
+interface Store { brain: Brain; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+
+const LS = 'rafa-chat';
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function load(): Store {
+  let j: Partial<Store> = {};
+  try { j = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { /* vazio */ }
+  const q = new URLSearchParams(location.search);
+  return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
+}
+function persist(s: Store) { try { localStorage.setItem(LS, JSON.stringify({ ...s, convs: s.convs.slice(0, 100) })); } catch { /* cheio */ } }
+
+const SUGGEST = [
+  'Crie um vídeo vertical de 15 segundos de um dragão voando sobre uma cidade à noite',
+  'Crie uma reunião chamada "Planejamento" para 4 pessoas',
+  'Peça para o PC Xeon renderizar o projeto "dragão"',
+  'Me explique de forma simples como funciona o treino de uma IA',
+];
+
+export function ChatApp() {
+  const [st, setSt] = useState<Store>(load);
+  const set = (fn: (s: Store) => Store) => setSt((s) => { const n = fn(s); persist(n); return n; });
+  const cloud = useMemo(() => (st.url && st.key ? new Cloud({ url: st.url, key: st.key }, st.session, (session) => set((s) => ({ ...s, session }))) : null), [st.url, st.key, st.session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cloudRef = useRef(cloud); cloudRef.current = cloud;
+  const tools = useMemo(() => makeTools(() => cloudRef.current), []);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [modal, setModal] = useState<null | 'brain' | 'login'>(null);
+  const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
+  const [editing, setEditing] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const conv = st.convs.find((c) => c.id === st.current) || null;
+
+  useEffect(() => {
+    if (location.hash.includes('access_token') && cloud?.takeSessionFromHash(location.hash)) history.replaceState(null, '', location.pathname);
+  }, [cloud]);
+  useEffect(() => {
+    if (!st.brain.url) { setStatus('off'); return; }
+    testBrain(st.brain).then((r) => setStatus(r.ok ? 'ok' : 'off'));
+  }, [st.brain.url, st.brain.model]);
+  useEffect(() => { if (stick.current) list.current?.scrollTo({ top: list.current.scrollHeight }); });
+
+  const patchConv = (id: string, fn: (c: Conv) => Conv) => set((s) => ({ ...s, convs: s.convs.map((c) => (c.id === id ? fn(c) : c)).sort((a, b) => b.updated - a.updated) }));
+
+  async function run(convId: string, base: Msg[]) {
+    if (!st.brain.url) { setModal('brain'); return; }
+    const aid = uid();
+    let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
+    const push = () => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] }));
+    const done: Msg[] = [];
+    stick.current = true;
+    setBusy(true);
+    const ac = new AbortController(); abort.current = ac;
+    try {
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      let pending = '';
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const added = await converse(st.brain, history, tools, {
+        token: (t) => { pending += t; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
+        toolStart: (name) => { cur = { ...cur, content: cur.content + pending, tools: [...(cur.tools || []), { name, done: false }] }; pending = ''; push(); },
+        toolEnd: (name, out) => { cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === name && !t.done ? { ...t, done: true } : t)), cards: out.card ? [...(cur.cards || []), out.card] : cur.cards }; push(); },
+      }, ac.signal);
+      if (timer) clearTimeout(timer);
+      // guarda as mensagens de ferramenta no histórico (o modelo precisa delas no próximo turno); mostra só o texto final
+      const visible = added.filter((m) => m.role === 'assistant');
+      const hidden = added.filter((m) => m.role !== 'assistant' || m.tool_calls);
+      const final: Msg = { ...cur, content: visible.map((m) => m.content).filter(Boolean).join('\n\n') };
+      patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...hidden.map((m) => ({ ...m, id: uid(), at: Date.now(), hidden: true } as Msg & { hidden: boolean })), final] }));
+      setStatus('ok');
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') { cur = { ...cur, content: cur.content + ' …' }; push(); }
+      else { cur = { ...cur, error: explain(e) }; push(); setStatus('off'); }
+    } finally { setBusy(false); abort.current = null; }
+  }
+
+  function send(text = input) {
+    const t = text.trim();
+    if (!t || busy) return;
+    setInput('');
+    const m: Msg = { id: uid(), role: 'user', content: t, at: Date.now() };
+    let id = conv?.id;
+    if (!id) {
+      id = uid();
+      const c: Conv = { id, title: t.slice(0, 48), updated: Date.now(), msgs: [m] };
+      set((s) => ({ ...s, current: c.id, convs: [c, ...s.convs] }));
+      run(id, [m]);
+    } else {
+      const base = [...conv!.msgs, m];
+      patchConv(id, (c) => ({ ...c, msgs: base, updated: Date.now() }));
+      run(id, base);
+    }
+  }
+  const regenerate = () => {
+    if (!conv || busy) return;
+    const lastUser = [...conv.msgs].reverse().findIndex((m) => m.role === 'user');
+    if (lastUser < 0) return;
+    const base = conv.msgs.slice(0, conv.msgs.length - lastUser);
+    run(conv.id, base);
+  };
+  const editAndResend = (mid: string, text: string) => {
+    if (!conv) return;
+    const i = conv.msgs.findIndex((m) => m.id === mid);
+    const base = [...conv.msgs.slice(0, i), { ...conv.msgs[i], content: text.trim(), at: Date.now() }];
+    setEditing(null);
+    patchConv(conv.id, (c) => ({ ...c, msgs: base }));
+    run(conv.id, base);
+  };
+  const rate = async (m: Msg, r: 1 | -1, note?: string) => {
+    if (!conv) return;
+    patchConv(conv.id, (c) => ({ ...c, msgs: c.msgs.map((x) => (x.id === m.id ? { ...x, rating: r } : x)) }));
+    const i = conv.msgs.findIndex((x) => x.id === m.id);
+    const prompt = [...conv.msgs.slice(0, i)].reverse().find((x) => x.role === 'user')?.content || '';
+    // vira dado de treino (painel → Aprendizado; exportação JSONL)
+    if (cloud?.signedIn) {
+      await cloud.insert('learning_events', [{ local_key: `chat:${m.id}`, app: 'rafa-chat', mode: 'chat', prompt: prompt.slice(0, 4000), summary: m.content.slice(0, 4000), rating: r, note: note || null, tags: [] }], { upsert: true, onConflict: 'local_key' }).catch(() => {});
+    }
+  };
+
+  const visible = (conv?.msgs || []).filter((m) => !(m as Msg & { hidden?: boolean }).hidden && m.role !== 'tool');
+  const lastAssistant = [...visible].reverse().find((m) => m.role === 'assistant');
+
+  return (
+    <div className={'chat ' + (drawer ? 'drawer' : '')}>
+      <aside className="side" aria-label="Conversas">
+        <div className="sideh"><span className="brand"><span className="logo"><I n="chat" s={16} /></span>Rafa AI</span><button className="ib only-sm" onClick={() => setDrawer(false)} aria-label="Fechar menu"><I n="close" /></button></div>
+        <button className="newc" onClick={() => { set((s) => ({ ...s, current: null })); setDrawer(false); }} data-testid="new-chat"><I n="plus" s={18} /> Nova conversa</button>
+        <div className="convs" data-testid="conv-list">
+          {st.convs.map((c) => (
+            <div key={c.id} className={'conv ' + (c.id === st.current ? 'on' : '')}>
+              <button className="ct" onClick={() => { set((s) => ({ ...s, current: c.id })); setDrawer(false); }}>{c.title}</button>
+              <button className="ib small" aria-label="Apagar conversa" onClick={() => set((s) => ({ ...s, convs: s.convs.filter((x) => x.id !== c.id), current: s.current === c.id ? null : s.current }))}><I n="close" s={14} /></button>
+            </div>
+          ))}
+        </div>
+        <div className="sidef">
+          <a className="sidelink" href="/meet">Rafa Meet</a><a className="sidelink" href="/">Rafa Studio</a><a className="sidelink" href="/admin.html">Painel</a>
+          {cloud?.signedIn ? <button className="sidelink" onClick={() => cloud.signOut()} data-testid="chat-logout">Sair ({cloud.session?.email})</button>
+            : <button className="sidelink" onClick={() => setModal('login')} data-testid="chat-login">Entrar</button>}
+        </div>
+      </aside>
+      <div className="scrim" onClick={() => setDrawer(false)} />
+      <main className="main">
+        <header className="top">
+          <button className="ib only-sm" onClick={() => setDrawer(true)} aria-label="Conversas"><I n="more" /></button>
+          <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{st.brain.url ? st.brain.model : 'Conectar cérebro'}</button>
+        </header>
+        <div className="msgs" ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} data-testid="messages">
+          {!visible.length && (
+            <div className="empty">
+              <h1>Como posso ajudar?</h1>
+              <p className="muted">Converso, crio vídeos, reuniões e mando tarefas para os seus PCs.</p>
+              <div className="sugs">{SUGGEST.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+            </div>
+          )}
+          {visible.map((m) => (
+            <div key={m.id} className={'row ' + m.role} data-testid={'msg-' + m.role}>
+              {m.role === 'user' ? (
+                editing === m.id ? <EditBox text={m.content} onCancel={() => setEditing(null)} onSave={(t) => editAndResend(m.id, t)} />
+                  : <div className="bubble"><p>{m.content}</p><button className="edit" onClick={() => setEditing(m.id)} aria-label="Editar mensagem" disabled={busy}>editar</button></div>
+              ) : (
+                <div className="answer">
+                  {(m.tools || []).map((t, i) => <div key={i} className={'toolchip ' + (t.done ? 'done' : '')} data-testid="tool-chip">{t.done ? '✓' : '⋯'} {LABEL[t.name] || t.name}</div>)}
+                  {m.content ? <Markdown text={m.content} /> : !m.error && busy && m === visible[visible.length - 1] ? <span className="typing" aria-label="digitando"><i /><i /><i /></span> : null}
+                  {(m.cards || []).map((c, i) => <CardView key={i} c={c} />)}
+                  {m.error && <div className="err" role="alert" data-testid="chat-error">{m.error} <button className="link" onClick={() => setModal('brain')}>Configurar</button></div>}
+                  {!busy && m.content && <Actions m={m} last={m === lastAssistant} onCopy={() => navigator.clipboard.writeText(m.content)} onRegen={regenerate} onRate={rate} />}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <form className="composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Pergunte ou peça qualquer coisa" rows={1} data-testid="chat-input"
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as KeyboardEvent).isComposing) { e.preventDefault(); send(); } }}
+            ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = Math.min(200, el.scrollHeight) + 'px'; } }} />
+          {busy ? <button type="button" className="sendb stop" onClick={() => abort.current?.abort()} aria-label="Parar" data-testid="chat-stop"><span /></button>
+            : <button className="sendb" disabled={!input.trim()} aria-label="Enviar" data-testid="chat-send"><I n="send" s={18} /></button>}
+        </form>
+        <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
+      </main>
+      {modal === 'brain' && <BrainModal brain={st.brain} onClose={() => setModal(null)} onSave={(b) => { set((s) => ({ ...s, brain: b })); setModal(null); }} />}
+      {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
+    </div>
+  );
+}
+
+const LABEL: Record<string, string> = { criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+
+function CardView({ c }: { c: ToolCard }) {
+  return (
+    <div className={'card ' + c.kind} data-testid="tool-card">
+      <b>{c.title}</b>{c.detail && <p>{c.detail}</p>}
+      {c.href && <a className="btn primary small" href={c.href} target="_blank" rel="noreferrer">{c.cta || 'Abrir'}</a>}
+    </div>
+  );
+}
+
+function Actions({ m, last, onCopy, onRegen, onRate }: { m: Msg; last: boolean; onCopy: () => void; onRegen: () => void; onRate: (m: Msg, r: 1 | -1, note?: string) => void }) {
+  const [why, setWhy] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <div className="acts">
+        <button onClick={() => { onCopy(); setCopied(true); setTimeout(() => setCopied(false), 1200); }} aria-label="Copiar resposta">{copied ? 'Copiado' : 'Copiar'}</button>
+        {last && <button onClick={onRegen} data-testid="regen">Refazer</button>}
+        <button className={m.rating === 1 ? 'on' : ''} onClick={() => onRate(m, 1)} aria-label="Boa resposta" data-testid="rate-up">👍</button>
+        <button className={m.rating === -1 ? 'on' : ''} onClick={() => setWhy('')} aria-label="Resposta ruim" data-testid="rate-down">👎</button>
+      </div>
+      {why !== null && (
+        <form className="why" onSubmit={(e) => { e.preventDefault(); onRate(m, -1, why.trim()); setWhy(null); }}>
+          <input className="in" autoFocus value={why} onChange={(e) => setWhy(e.target.value)} placeholder="O que ficou ruim? (ajuda no treino)" data-testid="rate-why" />
+          <button className="btn small primary">Enviar</button>
+        </form>
+      )}
+    </>
+  );
+}
+
+function EditBox({ text, onSave, onCancel }: { text: string; onSave: (t: string) => void; onCancel: () => void }) {
+  const [t, setT] = useState(text);
+  return (
+    <div className="editbox">
+      <textarea className="in" value={t} onChange={(e) => setT(e.target.value)} rows={3} autoFocus data-testid="edit-input" />
+      <div className="row2"><button className="btn small" onClick={onCancel}>Cancelar</button><button className="btn small primary" disabled={!t.trim()} onClick={() => onSave(t)} data-testid="edit-send">Enviar</button></div>
+    </div>
+  );
+}
+
+function BrainModal({ brain, onSave, onClose }: { brain: Brain; onSave: (b: Brain) => void; onClose: () => void }) {
+  const [b, setB] = useState(brain);
+  const [test, setTest] = useState<string>('');
+  const [models, setModels] = useState<string[]>([]);
+  return (
+    <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-label="Cérebro da IA">
+        <h2>Cérebro da IA (PC)</h2>
+        <p className="muted small">Endereço do Ollama no PC pelo Tailscale (HTTPS), ex.: <code>https://pc-amigo.seu-tailnet.ts.net</code>. Veja o guia <b>docs/PCS.md</b>.</p>
+        <label>Endereço<input className="in" value={b.url} onChange={(e) => setB({ ...b, url: e.target.value.trim() })} placeholder="https://…ts.net" data-testid="brain-url" /></label>
+        <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /><datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist></label>
+        {test && <p className="note" data-testid="brain-test">{test}</p>}
+        <div className="row2">
+          <button className="btn" onClick={async () => { setTest('Testando…'); const r = await testBrain(b); setModels(r.models); setTest(r.ok ? `Conectado! Modelos no PC: ${r.models.join(', ') || '(nenhum)'}${r.models.length && !r.models.includes(b.model) ? ` — "${b.model}" não está instalado.` : ''}` : r.error || 'Falhou'); }} data-testid="brain-test-btn">Testar</button>
+          <button className="btn primary" onClick={() => onSave(b)} disabled={!b.url || !b.model} data-testid="brain-save">Salvar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoginModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
+  const [email, setEmail] = useState(''); const [code, setCode] = useState(''); const [sent, setSent] = useState(false); const [err, setErr] = useState('');
+  return (
+    <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-label="Entrar">
+        <h2>Entrar</h2>
+        <p className="muted small">Use o e-mail liberado no painel. Você recebe um link (e, se configurado, um código).</p>
+        <input className="in" type="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="login-email" />
+        {!sent ? <button className="btn primary" disabled={!email} onClick={async () => { try { await cloud.sendLogin(email.trim(), location.origin + '/chat'); setSent(true); } catch (e) { setErr((e as Error).message); } }} data-testid="login-send">Enviar acesso</button>
+          : <><input className="in" inputMode="numeric" placeholder="Código de 6 dígitos (se veio no e-mail)" value={code} onChange={(e) => setCode(e.target.value)} data-testid="login-code" />
+            <button className="btn primary" disabled={code.length < 6} onClick={async () => { try { await cloud.verifyCode(email.trim(), code.trim()); onClose(); } catch (e) { setErr((e as Error).message); } }} data-testid="login-verify">Entrar</button>
+            <p className="muted small">Ou toque no link do e-mail neste aparelho.</p></>}
+        {err && <p className="err">{err}</p>}
+      </div>
+    </div>
+  );
+}

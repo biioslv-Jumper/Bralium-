@@ -8,7 +8,7 @@ import path from 'path';
 export async function startMockSupabase(port, allowed) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mocksb-'));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj /CN=127.0.0.1 2>/dev/null`);
-  const db = { devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
+  const db = { meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
   const log = [];
   let seq = 1;
   const tok = (email) => 'h.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.s';
@@ -41,17 +41,20 @@ export async function startMockSupabase(port, allowed) {
       }
       if (!ok) return send(403, { message: 'new row violates row-level security policy for table "' + t + '"' });
       if (req.method === 'POST') {
+        const created = [];
         for (const r0 of [].concat(j)) {
           const r = { ...r0 };
           if (['learning_events', 'learned_rules', 'changes', 'jobs'].includes(t) && !r.user_email) r.user_email = email;
           if (t === 'changes') { r.id = seq++; r.at = r.at || new Date().toISOString(); }
           if (t === 'suggestions') { r.id = r.id || 's' + seq++; r.at = new Date().toISOString(); }
+          if (t === 'jobs') { r.id = r.id || 'job' + seq++; r.created_at = new Date().toISOString(); r.created_by = email; }
+          if (t === 'meet_rooms') { r.owner_id = 'u-' + email; r.locked = false; r.ended = false; r.blocked = []; r.created_at = new Date().toISOString(); }
           const k = keys[t];
           const prev = k && db[t].find((x) => k.every((c) => x[c] === r[c]));
           if (prev) { if (t === 'learned_rules' && (prev.label !== r.label || prev.active !== r.active)) db.rule_history.push({ id: seq++, user_email: email, key: r.key, label: r.label, active: r.active, at: new Date().toISOString() }); Object.assign(prev, r); }
-          else { db[t].push({ id: r.id || 'id' + seq++, ...r }); if (t === 'learned_rules') db.rule_history.push({ id: seq++, user_email: email, key: r.key, label: r.label, active: r.active, at: new Date().toISOString() }); }
+          else { const row = { id: r.id || 'id' + seq++, ...r }; db[t].push(row); created.push(row); if (t === 'learned_rules') db.rule_history.push({ id: seq++, user_email: email, key: r.key, label: r.label, active: r.active, at: new Date().toISOString() }); }
         }
-        return send(201);
+        return /return=representation/.test(req.headers.prefer || '') ? send(201, created) : send(201);
       }
       if (req.method === 'PATCH') {
         const f = [...u.searchParams].find(([k2]) => k2 !== 'select');

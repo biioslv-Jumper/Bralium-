@@ -45,6 +45,10 @@
     {
       "source": "/meet",
       "destination": "/meet.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/chat.html"
     }
   ]
 }

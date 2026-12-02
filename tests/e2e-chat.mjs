@@ -1,0 +1,184 @@
+// Teste ponta a ponta do CHAT do Rafa AI com um "cérebro" simulado compatível com Ollama/OpenAI
+// (streaming SSE + chamadas de ferramenta) e Supabase simulado (login, reunião, tarefa, avaliações).
+import { chromium, devices } from 'playwright';
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import http from 'http';
+import path from 'path';
+import { checker, root, shots } from './lib.mjs';
+import { startMockSupabase } from './mock-supabase.mjs';
+
+const { ok, fail, count } = checker();
+spawnSync(process.execPath, [path.join(root, 'scripts/build.mjs'), '--target=browser'], { stdio: 'inherit' });
+const dist = path.join(root, 'dist-web');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const web = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const f = path.join(dist, u === '/' ? 'index.html' : u === '/chat' ? 'chat.html' : u);
+  if (!f.startsWith(dist) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+}).listen(5323, '127.0.0.1');
+
+// ---- cérebro simulado (como o Ollama em /v1/chat/completions) ----
+const reqs = [];
+let slow = false;
+const brain = http.createServer((req, res) => {
+  res.setHeader('access-control-allow-origin', '*'); res.setHeader('access-control-allow-headers', '*');
+  if (req.method === 'OPTIONS') return res.end();
+  if (req.url === '/v1/models') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ data: [{ id: 'qwen2.5:7b' }, { id: 'llama3.1:8b' }] })); }
+  let body = ''; req.on('data', (d) => { body += d; });
+  req.on('end', async () => {
+    const j = JSON.parse(body); reqs.push(j);
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    const chunk = (delta, finish = null) => res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
+    const last = j.messages[j.messages.length - 1];
+    const userText = [...j.messages].reverse().find((m) => m.role === 'user')?.content || '';
+    const sayTokens = async (text, delay = 8) => { for (const w of text.match(/\S+\s*|\s+/g)) { if (res.destroyed) return; chunk({ content: w }); await new Promise((r) => setTimeout(r, delay)); } };
+    const tool = (name, args) => { const a = JSON.stringify(args); chunk({ tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name, arguments: a.slice(0, 10) } }] }); chunk({ tool_calls: [{ index: 0, function: { arguments: a.slice(10) } }] }); chunk({}, 'tool_calls'); };
+    if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
+    else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
+    else if (/vídeo|video/i.test(userText)) { await sayTokens('Vou montar no Rafa Studio. '); tool('criar_video', { pedido: 'dragão voando sobre a cidade à noite, 15 segundos' }); }
+    else if (/\bPC\b|renderizar/i.test(userText)) tool('tarefa_no_pc', { tipo: 'render', pc: 'xeon', detalhes: 'renderizar o projeto dragão em 1080p' });
+    else if (/lent/i.test(userText) || slow) await sayTokens(Array.from({ length: 400 }, (_, i) => `palavra${i}`).join(' '), 25);
+    else await sayTokens('Claro! **Treinar** uma IA é ajustar os pesos com exemplos:\n\n1. Junte exemplos\n2. Mostre ao modelo\n3. Corrija os erros\n\n```python\nprint("olá")\n```\nVersão: ' + reqs.length);
+    if (!res.destroyed) { chunk({}, 'stop'); res.write('data: [DONE]\n\n'); res.end(); }
+  });
+}).listen(5298, '127.0.0.1');
+
+const sb = await startMockSupabase(5296, ['rafa@teste.com']);
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1300, height: 860 }, ignoreHTTPSErrors: true, permissions: ['clipboard-read', 'clipboard-write'] });
+const page = await ctx.newPage();
+const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+const URL0 = `http://127.0.0.1:5323/chat?sb=${encodeURIComponent(sb.url)}&k=pk_test`;
+const lastAnswer = () => page.locator('[data-testid=msg-assistant]').last();
+const waitIdle = () => page.waitForSelector('[data-testid=chat-send]', { timeout: 20000 });
+
+try {
+  console.log('1. Conectar o cérebro (PC)');
+  await page.goto(URL0);
+  ok(/Como posso ajudar/.test(await page.getByTestId('messages').textContent()), 'tela inicial com sugestões');
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('brain-url').fill('http://127.0.0.1:5298');
+  await page.getByTestId('brain-model').fill('qwen2.5:7b');
+  await page.getByTestId('brain-test-btn').click();
+  await page.waitForFunction(() => /Conectado/.test(document.querySelector('[data-testid=brain-test]')?.textContent || ''));
+  ok(/qwen2.5:7b, llama3.1:8b/.test(await page.getByTestId('brain-test').textContent()), 'teste lista os modelos do PC');
+  await page.getByTestId('brain-save').click();
+  await page.waitForSelector('.dot.ok');
+  ok(true, 'indicador verde: cérebro online');
+
+  console.log('2. Conversa com streaming e Markdown');
+  await page.getByTestId('chat-input').fill('Me explica como treinar uma IA');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-testid=chat-stop]', { timeout: 5000 }).then(() => ok(true, 'botão Parar aparece durante a resposta'), () => ok(false, 'botão Parar'));
+  await waitIdle();
+  const ans = lastAnswer();
+  ok(await ans.locator('strong').first().textContent() === 'Treinar' && await ans.locator('ol li').count() === 3, 'negrito e lista numerada renderizados');
+  ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
+  await ans.locator('.codeh button').click();
+  ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && reqs[0].tools.length === 3, 'envia streaming, instruções e as 3 ferramentas');
+  ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
+
+  console.log('3. Parar, refazer e editar');
+  await page.getByTestId('chat-input').fill('resposta lenta por favor');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /palavra1\d/.test(document.querySelectorAll('[data-testid=msg-assistant]')[1]?.textContent || ''), null, { timeout: 10000 });
+  await page.getByTestId('chat-stop').click();
+  await waitIdle();
+  const stopped = await lastAnswer().textContent();
+  ok(/…/.test(stopped) && !/palavra399/.test(stopped), 'parar interrompe a resposta no meio');
+  const n0 = reqs.length;
+  await page.getByTestId('regen').click();
+  await page.waitForFunction((n) => true, n0);
+  await page.getByTestId('chat-stop').click();
+  await waitIdle();
+  ok(reqs.length === n0 + 1, 'refazer pede uma nova resposta');
+  await page.locator('[data-testid=msg-user]').first().hover();
+  await page.locator('[data-testid=msg-user] .edit').first().click();
+  await page.getByTestId('edit-input').fill('Explique de novo, mais curto');
+  await page.getByTestId('edit-send').click();
+  await waitIdle();
+  ok(await page.locator('[data-testid=msg-user]').count() === 1 && /Explique de novo/.test(await page.locator('[data-testid=msg-user]').first().textContent()), 'editar a pergunta refaz a conversa a partir dela');
+
+  console.log('4. Ferramentas');
+  await page.getByTestId('new-chat').click();
+  await page.getByTestId('chat-input').fill('Crie uma reunião chamada Planejamento para 4 pessoas');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  ok(/entrar na conta/.test(await page.getByTestId('tool-card').last().textContent()), 'sem login: avisa que precisa entrar (não falha em silêncio)');
+  await page.getByTestId('chat-login').click();
+  await page.getByTestId('login-email').fill('rafa@teste.com');
+  await page.getByTestId('login-send').click();
+  await page.getByTestId('login-code').fill('123456');
+  await page.getByTestId('login-verify').click();
+  await page.getByTestId('chat-logout').waitFor();
+  await page.getByTestId('chat-input').fill('Crie uma reunião chamada Planejamento para 4 pessoas');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  const card = page.getByTestId('tool-card').last();
+  const href = await card.locator('a').getAttribute('href');
+  ok(/\/room\/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(href) && sb.db.meet_rooms.some((r) => r.name === 'Planejamento' && r.settings.maxParticipants === 4), 'criar_reuniao: sala criada de verdade + cartão com link');
+  ok(/Feito!/.test(await lastAnswer().textContent()), 'o modelo recebe o resultado da ferramenta e responde');
+  const after = reqs[reqs.length - 1].messages;
+  ok(after.some((m) => m.role === 'tool' && /Planejamento/.test(m.content)) && after.some((m) => m.role === 'assistant' && m.tool_calls), 'histórico leva a chamada e o resultado da ferramenta');
+
+  await page.getByTestId('chat-input').fill('Faz um vídeo de um dragão');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  const vhref = await page.getByTestId('tool-card').last().locator('a').getAttribute('href');
+  ok(/\/\?director=drag/.test(decodeURIComponent(vhref)), 'criar_video: link para o Rafa Studio com o pedido');
+
+  await page.getByTestId('chat-input').fill('Peça para o PC xeon renderizar o dragão');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  const job = sb.db.jobs.find((x) => x.kind === 'render');
+  ok(job && job.needs_confirmation === true && job.status === 'aguardando_confirmacao' && job.device_id === 'xeon', 'tarefa_no_pc: tarefa criada ESPERANDO confirmação no painel');
+  ok(/aguardando sua confirmação/.test(await page.getByTestId('tool-card').last().textContent()), 'cartão avisa que precisa confirmar');
+  await page.screenshot({ path: path.join(shots, 'chat-ferramentas.png') });
+
+  console.log('5. Avaliação vira dado de treino');
+  await lastAnswer().getByTestId('rate-up').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=rate-up].on').length === 1);
+  const prev = page.locator('[data-testid=msg-assistant]').nth(-2);
+  await prev.getByTestId('rate-down').click();
+  await page.getByTestId('rate-why').fill('demorou para responder');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  ok(sb.db.learning_events.some((e) => e.app === 'rafa-chat' && e.rating === 1) && sb.db.learning_events.some((e) => e.app === 'rafa-chat' && e.rating === -1 && e.note === 'demorou para responder'), '👍/👎 com motivo salvos no painel (learning_events)');
+
+  console.log('6. Persistência, erros e celular');
+  await page.reload();
+  ok(await page.locator('.conv').count() === 2, 'conversas continuam após recarregar');
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('brain-url').fill('http://127.0.0.1:5399');
+  await page.getByTestId('brain-save').click();
+  await page.getByTestId('new-chat').click();
+  await page.getByTestId('chat-input').fill('oi');
+  await page.keyboard.press('Enter');
+  await page.getByTestId('chat-error').waitFor({ timeout: 10000 });
+  ok(/Não consegui falar com o cérebro/.test(await page.getByTestId('chat-error').textContent()), 'PC desligado: mensagem amigável');
+  const mob = await (await browser.newContext({ ...devices['iPhone 14 Pro'], ignoreHTTPSErrors: true })).newPage();
+  await mob.goto(URL0);
+  ok(!(await mob.locator('.side').isVisible().catch(() => false)) || (await mob.locator('.side').boundingBox()).x < 0, 'celular: lista de conversas escondida na gaveta');
+  await mob.locator('.top .only-sm').tap();
+  await mob.waitForTimeout(400);
+  ok((await mob.locator('.side').boundingBox()).x >= 0, 'celular: gaveta abre');
+  await mob.screenshot({ path: path.join(shots, 'chat-celular.png') });
+
+  console.log('7. Rafa Studio abre com o pedido do chat');
+  const st = await ctx.newPage();
+  await st.goto('http://127.0.0.1:5323/?director=' + encodeURIComponent('Vídeo de 8 segundos de um foguete subindo com fumaça'));
+  await st.waitForFunction(() => window.rafaDebug?.getState().project.aiHistory.length > 0, null, { timeout: 20000 });
+  const sc = await st.evaluate(() => window.rafaDebug.getState().project.scenes.length);
+  ok(sc >= 1 && !/director=/.test(st.url()), `AI Director rodou sozinho (${sc} cena(s)) e limpou a URL`);
+  ok(errs.length === 0, 'sem erros de JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
+} catch (e) {
+  fail(); console.error('ERRO:', e);
+  await page.screenshot({ path: path.join(shots, 'chat-erro.png') }).catch(() => {});
+} finally {
+  await browser.close(); brain.close(); web.close(); sb.close();
+}
+console.log(count() ? `\n${count()} falha(s)` : '\nTodos os testes do chat passaram.');
+process.exit(count() ? 1 : 0);

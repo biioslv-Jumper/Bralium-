@@ -1,0 +1,93 @@
+// Conversa com o "cérebro" (Ollama no PC, ou qualquer servidor compatível com a API da OpenAI):
+// resposta em streaming (SSE) e chamadas de ferramentas (function calling) com laço automático.
+export interface ChatMsg { role: 'system' | 'user' | 'assistant' | 'tool'; content: string; tool_calls?: ToolCall[]; tool_call_id?: string; name?: string }
+export interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
+export interface ToolDef { name: string; description: string; parameters: Record<string, unknown>; run: (args: Record<string, unknown>) => Promise<{ text: string; card?: ToolCard }> }
+export interface ToolCard { kind: 'link' | 'job' | 'erro'; title: string; detail?: string; href?: string; cta?: string }
+export interface Brain { url: string; model: string; key?: string }
+
+const base = (u: string) => u.replace(/\/+$/, '').replace(/\/v1$/, '');
+
+export async function testBrain(b: Brain): Promise<{ ok: boolean; models: string[]; error?: string }> {
+  try {
+    const r = await fetch(base(b.url) + '/v1/models', { headers: b.key ? { authorization: `Bearer ${b.key}` } : {} });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    return { ok: true, models: (j.data || []).map((m: { id: string }) => m.id) };
+  } catch (e) {
+    return { ok: false, models: [], error: explain(e) };
+  }
+}
+
+export function explain(e: unknown): string {
+  const m = (e as Error)?.message || String(e);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+    return location.protocol === 'https:' && /^http:/.test(m) ? 'O endereço do cérebro precisa ser HTTPS.' : 'Não consegui falar com o cérebro. O PC está ligado, com o Ollama aberto e o Tailscale ativo?';
+  }
+  if (/404/.test(m)) return 'O modelo não existe no PC. Confira o nome (ex.: qwen2.5:7b) ou rode "ollama pull" no PC.';
+  return m;
+}
+
+/** Envia a conversa; vai chamando as ferramentas que o modelo pedir e devolve tudo por eventos. */
+export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], on: {
+  token: (t: string) => void;
+  toolStart: (name: string, args: Record<string, unknown>) => void;
+  toolEnd: (name: string, out: { text: string; card?: ToolCard }) => void;
+}, signal: AbortSignal): Promise<ChatMsg[]> {
+  const msgs = [...history];
+  const added: ChatMsg[] = [];
+  for (let round = 0; round < 6; round++) {
+    const r = await fetch(base(b.url) + '/v1/chat/completions', {
+      method: 'POST', signal,
+      headers: { 'content-type': 'application/json', ...(b.key ? { authorization: `Bearer ${b.key}` } : {}) },
+      body: JSON.stringify({
+        model: b.model, stream: true, messages: msgs,
+        ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) } : {}),
+      }),
+    });
+    if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}`);
+    let text = '';
+    const calls: ToolCall[] = [];
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') continue;
+        let j; try { j = JSON.parse(data); } catch { continue; }
+        const d = j.choices?.[0]?.delta || {};
+        if (d.content) { text += d.content; on.token(d.content); }
+        for (const tc of d.tool_calls || []) {
+          const k = tc.index ?? calls.length;
+          const c = calls[k] || (calls[k] = { id: tc.id || `call_${round}_${k}`, type: 'function', function: { name: '', arguments: '' } });
+          if (tc.id) c.id = tc.id;
+          if (tc.function?.name) c.function.name += tc.function.name;
+          if (tc.function?.arguments) c.function.arguments += typeof tc.function.arguments === 'string' ? tc.function.arguments : JSON.stringify(tc.function.arguments);
+        }
+      }
+    }
+    const assistant: ChatMsg = { role: 'assistant', content: text, ...(calls.length ? { tool_calls: calls } : {}) };
+    msgs.push(assistant); added.push(assistant);
+    if (!calls.length) return added;
+    for (const c of calls) {
+      const tool = tools.find((t) => t.name === c.function.name);
+      let args: Record<string, unknown> = {};
+      try { args = c.function.arguments ? JSON.parse(c.function.arguments) : {}; } catch { /* argumentos inválidos */ }
+      on.toolStart(c.function.name, args);
+      let out: { text: string; card?: ToolCard };
+      try { out = tool ? await tool.run(args) : { text: `Ferramenta desconhecida: ${c.function.name}` }; }
+      catch (e) { out = { text: 'Erro: ' + (e as Error).message, card: { kind: 'erro', title: 'A ferramenta falhou', detail: (e as Error).message } }; }
+      on.toolEnd(c.function.name, out);
+      const tm: ChatMsg = { role: 'tool', tool_call_id: c.id, name: c.function.name, content: out.text };
+      msgs.push(tm); added.push(tm);
+    }
+  }
+  return added;
+}

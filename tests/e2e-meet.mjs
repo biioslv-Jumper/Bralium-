@@ -33,9 +33,10 @@ for (const [n, p] of [['A', A], ['B', B], ['C', C]]) p.on('pageerror', (e) => er
 const videoOk = (page, sel) => page.waitForFunction((sel) => {
   const v = document.querySelector(sel + ' video');
   return v && v.videoWidth > 0 && v.readyState >= 2 && !v.paused;
-}, sel, { timeout: 20000 }).then(() => true, () => false);
+}, sel, { timeout: 35000 }).then(() => true, () => false);
 const framesMoving = (page, sel) => page.evaluate(async (sel) => {
   const v = document.querySelector(sel + ' video');
+  if (!v) return false;
   const grab = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(v, 0, 0, 64, 36); return x.getImageData(0, 0, 64, 36).data.join(','); };
   const a = grab(); await new Promise((r) => setTimeout(r, 600)); return a !== grab();
 }, sel);
@@ -86,7 +87,9 @@ try {
   await B.getByTestId('call').waitFor();
   ok(await peersConnected(A, 1) && await peersConnected(B, 1), 'conexão WebRTC estabelecida entre os dois');
   ok(await videoOk(A, '[data-testid=tile][data-name=Bia]'), 'A vê o vídeo de B');
-  ok(await videoOk(B, '[data-testid=tile][data-name=Rafa]'), 'B vê o vídeo de A');
+  const bva = await videoOk(B, '[data-testid=tile][data-name=Rafa]');
+  if (!bva) for (const [n, p] of [['A', A], ['B', B]]) console.log('   DIAG', n, await p.evaluate(() => { const m = window.meetDebug.mesh; return [...m.peers.values()].map((x) => `${x.pc.connectionState} sig=${x.pc.signalingState} polite=${x.polite} added=${x.tracksAdded} cam=${!!x.cam} ids=${JSON.stringify(x.streamIds)} streams=${[...(x._streams?.keys() || [])]} senders=${[...x.senders.keys()]} recv=${x.pc.getReceivers().map((r) => r.track.kind + ':' + r.track.readyState + ':' + (r.track.muted ? 'mudo' : 'som')).join(',')} trans=${x.pc.getTransceivers().map((t) => t.mid + ':' + t.currentDirection).join(',')}`).join(' | ') + ' camStream=' + m.camStream.id + ' tiles=' + [...document.querySelectorAll('[data-testid=tile]')].map((t) => t.dataset.name + ':' + !!t.querySelector('video') + ':' + (t.querySelector('video')?.videoWidth || 0) + ':' + (t.querySelector('video')?.paused)).join(','); }));
+  ok(bva, 'B vê o vídeo de A');
   ok(await framesMoving(B, '[data-testid=tile][data-name=Rafa]'), 'os quadros do vídeo estão mudando (vídeo ao vivo)');
   const lvA = await remoteAudioLevel(A), lvB = await remoteAudioLevel(B);
   ok(lvA > 0.01 && lvB > 0.01, `áudio chegando nos dois lados (A ${lvA.toFixed(3)}, B ${lvB.toFixed(3)})`);

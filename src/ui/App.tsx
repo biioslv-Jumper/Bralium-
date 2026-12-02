@@ -121,6 +121,14 @@ export function App() {
         const rec = await host.readRecovery();
         await newProject(st?.project?.defaultPreset || 'tiktok', st?.project?.defaultFps || 30);
         if (rec && rec.json) setState({ modal: { kind: 'recovery', data: rec } });
+        // pedido vindo do chat do Rafa AI: /?director=...
+        const dir = new URLSearchParams(location.search).get('director');
+        if (dir) {
+          history.replaceState(null, '', location.pathname);
+          setState({ panel: 'ai' as never });
+          toast('Montando o vídeo pedido no chat…');
+          import('../store/ai').then((m) => m.runDirector(dir.slice(0, 4000), { replace: true, generateImages: false })).catch((e) => toast('Não consegui montar: ' + (e as Error).message, 'error'));
+        }
         log('info', 'app', 'Rafa Studio iniciado');
       } catch (e) {
         log('error', 'app', 'Falha ao iniciar', e);

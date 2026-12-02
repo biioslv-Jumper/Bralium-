@@ -14,7 +14,7 @@ export interface RemotePeer {
 type Signal = { to: string; from: string; description?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit | null };
 
 export class Mesh {
-  peers = new Map<string, RemotePeer & { polite: boolean; makingOffer: boolean; ignoreOffer: boolean; senders: Map<string, RTCRtpSender>; discTimer?: ReturnType<typeof setTimeout>; streamIds: { cam?: string; screen?: string }; pendingIce: (RTCIceCandidateInit | null)[]; tracksAdded: boolean; waitTimer?: ReturnType<typeof setTimeout>; watchdog?: ReturnType<typeof setTimeout>; restarts: number }>();
+  peers = new Map<string, RemotePeer & { polite: boolean; makingOffer: boolean; ignoreOffer: boolean; senders: Map<string, RTCRtpSender>; discTimer?: ReturnType<typeof setTimeout>; streamIds: { cam?: string; screen?: string }; pendingIce: (RTCIceCandidateInit | null)[]; tracksAdded: boolean; waitTimer?: ReturnType<typeof setTimeout>; watchdog?: ReturnType<typeof setTimeout>; restarts: number; chain: Promise<void>; answerPending: boolean; offerTimer?: ReturnType<typeof setTimeout> }>();
   private local = { audio: null as MediaStreamTrack | null, cam: null as MediaStreamTrack | null, screen: null as MediaStreamTrack | null, screenAudio: null as MediaStreamTrack | null };
   readonly camStream = new MediaStream();
   readonly screenStream = new MediaStream();
@@ -31,7 +31,7 @@ export class Mesh {
     let p = this.peers.get(id);
     if (p) { p.streamIds = { ...p.streamIds, ...streamIds }; this.classify(p); return p; }
     const pc = new RTCPeerConnection({ iceServers: this.iceServers, bundlePolicy: 'max-bundle' });
-    p = { id, pc, cam: null, screen: null, audio: null, state: 'new', slow: false, polite: this.selfId > id, makingOffer: false, ignoreOffer: false, senders: new Map(), streamIds, pendingIce: [], tracksAdded: false, restarts: 0 };
+    p = { id, pc, cam: null, screen: null, audio: null, state: 'new', slow: false, polite: this.selfId > id, makingOffer: false, ignoreOffer: false, senders: new Map(), streamIds, pendingIce: [], tracksAdded: false, restarts: 0, chain: Promise.resolve(), answerPending: false };
     const peer = p;
     this.peers.set(id, peer);
     pc.onnegotiationneeded = async () => {
@@ -39,6 +39,7 @@ export class Mesh {
         peer.makingOffer = true;
         await pc.setLocalDescription();
         this.send({ to: id, from: this.selfId, description: pc.localDescription!.toJSON() });
+        this.resendOffer(peer, 0);
       } catch (e) { console.warn('negociação', e); } finally { peer.makingOffer = false; }
     };
     pc.onicecandidate = ({ candidate }) => this.send({ to: id, from: this.selfId, candidate: candidate ? candidate.toJSON() : null });
@@ -83,6 +84,19 @@ export class Mesh {
     this.applyBitrates();
   }
 
+  /** Oferta sem resposta (perdida ou descartada): reenvia a mesma oferta algumas vezes. */
+  private resendOffer(peer: ReturnType<Mesh['peers']['get']> & object, n: number) {
+    clearTimeout(peer.offerTimer);
+    if (n >= 4) return;
+    peer.offerTimer = setTimeout(() => {
+      const pc = peer.pc;
+      if (pc.signalingState === 'have-local-offer' && pc.localDescription && this.peers.has(peer.id)) {
+        this.send({ to: peer.id, from: this.selfId, description: pc.localDescription.toJSON() });
+        this.resendOffer(peer, n + 1);
+      }
+    }, 2500 + n * 1500);
+  }
+
   /** Vigia: se a conexão não fechar em alguns segundos, reinicia o ICE (resolve travas e troca de rede). */
   private arm(peer: ReturnType<Mesh['peers']['get']> & object) {
     clearTimeout(peer.watchdog);
@@ -112,21 +126,34 @@ export class Mesh {
   removePeer(id: string) {
     const p = this.peers.get(id);
     if (!p) return;
-    clearTimeout(p.waitTimer); clearTimeout(p.watchdog); clearTimeout(p.discTimer);
+    clearTimeout(p.waitTimer); clearTimeout(p.watchdog); clearTimeout(p.discTimer); clearTimeout(p.offerTimer);
     p.pc.close(); this.peers.delete(id);
     this.applyBitrates(); this.onChange();
   }
 
-  async onSignal(s: Signal) {
+  onSignal(s: Signal) {
     if (s.to !== this.selfId) return;
     const p = this.ensurePeer(s.from);
+    // mensagens da mesma pessoa são processadas uma de cada vez, na ordem em que chegaram
+    p.chain = p.chain.then(() => this.handleSignal(p, s)).catch(() => {});
+    return p.chain;
+  }
+
+  private async handleSignal(p: ReturnType<Mesh['peers']['get']> & object, s: Signal) {
     const pc = p.pc;
     try {
       if (s.description) {
-        const collision = s.description.type === 'offer' && (p.makingOffer || pc.signalingState !== 'stable');
+        // "perfect negotiation": pronto para oferta se não estou ofertando e estou estável (ou aplicando uma resposta)
+        const readyForOffer = !p.makingOffer && (pc.signalingState === 'stable' || p.answerPending);
+        const collision = s.description.type === 'offer' && !readyForOffer;
         p.ignoreOffer = !p.polite && collision;
         if (p.ignoreOffer) return;
+        if (s.description.type === 'offer' && pc.signalingState === 'have-local-offer' && pc.localDescription?.sdp === s.description.sdp) return;
+        if (s.description.type === 'answer' && pc.signalingState !== 'have-local-offer') return; // resposta repetida (reenvio)
+        p.answerPending = s.description.type === 'answer';
         await pc.setRemoteDescription(s.description);
+        p.answerPending = false;
+        if (s.description.type === 'answer') clearTimeout(p.offerTimer);
         // candidatos que chegaram antes da descrição
         for (const c of p.pendingIce.splice(0)) { try { await pc.addIceCandidate(c || undefined); } catch { /* candidato velho */ } }
         if (s.description.type === 'offer') {
@@ -138,7 +165,7 @@ export class Mesh {
         if (!pc.remoteDescription) { p.pendingIce.push(s.candidate); return; }
         try { await pc.addIceCandidate(s.candidate || undefined); } catch (e) { if (!p.ignoreOffer) throw e; }
       }
-    } catch (e) { console.warn('sinal', e); }
+    } catch (e) { p.answerPending = false; console.warn('sinal', e); }
   }
 
   // ---------- mídia local ----------
