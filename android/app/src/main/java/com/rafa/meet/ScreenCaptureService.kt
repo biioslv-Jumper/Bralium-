@@ -50,9 +50,9 @@ class ScreenCaptureService : Service() {
             if (projection == null) { sink?.invoke("RAFA:S:denied"); stopSelf() }
             return START_NOT_STICKY
         }
-        val fps = intent.getIntExtra(EXTRA_FPS, 10).coerceIn(2, 20)
+        val fps = (intent?.getIntExtra(EXTRA_FPS, 10) ?: 10).coerceIn(2, 20)
         intervalMs = (1000L / fps)
-        val maxSize = intent.getIntExtra(EXTRA_MAX, 1280)
+        val maxSize = intent?.getIntExtra(EXTRA_MAX, 1280) ?: 1280
         try {
             start(code, data, maxSize)
             running = true
