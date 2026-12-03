@@ -50,6 +50,7 @@ copyFileSync(join(root, 'src/chat/chat.css'), join(out, 'chat.css'));
 copyFileSync(join(root, 'src/meet/meet.css'), join(out, 'meet.css'));
 if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/icon.svg'), join(out, 'icon.svg'));
 copyFileSync(join(root, 'src/admin/admin.css'), join(out, 'admin.css'));
+copyFileSync(join(root, 'scripts/oracle-setup.sh'), join(out, 'oracle-setup.sh'));
 // Agente dos PCs num arquivo só (baixado pelo painel), já com o endereço da nuvem (chave publicável — nunca a de serviço)
 await build({
   entryPoints: [join(root, 'pc-agent/agent.js')], bundle: true, outfile: join(out, 'rafa-agent.js'), platform: 'node', format: 'cjs', target: 'node18', logLevel: 'warning', loader: { '.py': 'text' },

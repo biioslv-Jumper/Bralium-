@@ -67,3 +67,4 @@
 .viewer3d .b { border: 1px solid var(--line); background: transparent; color: var(--tx); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .viewer3d .b:disabled { opacity: .5; } .viewer3d .muted { color: var(--tx2); } .viewer3d .small { font-size: 12px; }
 .chat .card.calc b { font-family: ui-monospace, monospace; font-size: 15px; word-break: break-all; }
+.modal .mh { font-size: 14px; margin: 14px 0 4px; }

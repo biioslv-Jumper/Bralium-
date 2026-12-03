@@ -160,6 +160,45 @@ try {
   await page.keyboard.press('Enter');
   await page.getByTestId('chat-error').waitFor({ timeout: 10000 });
   ok(/Não consegui falar com o cérebro/.test(await page.getByTestId('chat-error').textContent()), 'PC desligado: mensagem amigável');
+  // reserva na nuvem: PC desligado → responde a reserva (Oracle), avisando
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('backup-url').fill('http://127.0.0.1:5298');
+  await page.getByTestId('backup-model').fill('qwen2.5:3b');
+  await page.getByTestId('backup-test-btn').click();
+  await page.waitForFunction(() => /Conectado/.test(document.querySelector('[data-testid=backup-test]')?.textContent || ''));
+  await page.getByTestId('brain-save').click();
+  await page.waitForFunction(() => /reserva · qwen2\.5:3b/.test(document.querySelector('[data-testid=brain-btn]')?.textContent || ''));
+  ok(true, 'sem o PC, o botão mostra que a reserva (Oracle) está ativa');
+  const before = reqs.length;
+  await page.getByTestId('new-chat').click();
+  await page.getByTestId('chat-input').fill('explica rapidinho');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  ok(reqs.length === before + 1 && reqs.at(-1).model === 'qwen2.5:3b' && /Treinar/.test(await lastAnswer().textContent()), 'PC desligado: a reserva responde com o modelo dela');
+  // PC volta a funcionar → volta a ser o principal; se cair no meio, a reserva assume avisando
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('brain-url').fill('http://127.0.0.1:5298');
+  await page.getByTestId('brain-save').click();
+  await page.waitForFunction(() => /^qwen2\.5:7b$/.test(document.querySelector('[data-testid=brain-btn]')?.textContent.trim() || ''));
+  await page.getByTestId('chat-input').fill('de novo');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  ok(reqs.at(-1).model === 'qwen2.5:7b', 'PC ligado de novo: ele volta a ser o cérebro principal');
+  await page.getByTestId('brain-btn').click();
+  // PC "meio ligado": responde ao teste de saúde, mas cai na hora de conversar
+  const flaky = http.createServer((req, res) => { res.setHeader('access-control-allow-origin', '*'); res.setHeader('access-control-allow-headers', '*'); if (req.method === 'OPTIONS') return res.end(); if (req.url === '/v1/models') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ data: [{ id: 'qwen2.5:7b' }] })); } req.socket.destroy(); }).listen(5397, '127.0.0.1');
+  await page.getByTestId('brain-url').fill('http://127.0.0.1:5397');
+  await page.getByTestId('brain-save').click();
+  await page.waitForTimeout(500);
+  await page.getByTestId('chat-input').fill('mais uma');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  ok(/PC desligado — respondeu a reserva/.test(await lastAnswer().textContent()) && reqs.at(-1).model === 'qwen2.5:3b', 'PC cai no meio: a reserva responde na hora, com aviso');
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('backup-url').fill('');
+  await page.getByTestId('brain-url').fill('http://127.0.0.1:5399');
+  await page.getByTestId('brain-save').click();
+  flaky.close();
   const mob = await (await browser.newContext({ ...devices['iPhone 14 Pro'], ignoreHTTPSErrors: true })).newPage();
   await mob.goto(URL0);
   ok(!(await mob.locator('.side').isVisible().catch(() => false)) || (await mob.locator('.side').boundingBox()).x < 0, 'celular: lista de conversas escondida na gaveta');

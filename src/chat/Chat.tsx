@@ -15,7 +15,7 @@ declare const __SUPABASE_KEY__: string;
 
 interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean }[]; rating?: 1 | -1; error?: string; at: number }
 interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
-interface Store { brain: Brain; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+interface Store { brain: Brain; backup?: Brain; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
 
 const LS = 'rafa-chat';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -23,7 +23,7 @@ function load(): Store {
   let j: Partial<Store> = {};
   try { j = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { /* vazio */ }
   const q = new URLSearchParams(location.search);
-  return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
+  return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, backup: j.backup || (q.get('reserva') ? { url: q.get('reserva')!, model: q.get('reserva_model') || 'qwen2.5:3b' } : { url: '', model: 'qwen2.5:3b' }), convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
 }
 function persist(s: Store) { try { localStorage.setItem(LS, JSON.stringify({ ...s, convs: s.convs.slice(0, 100) })); } catch { /* cheio */ } }
 
@@ -45,6 +45,7 @@ export function ChatApp() {
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState<null | 'brain' | 'login'>(null);
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
+  const [active, setActive] = useState<'main' | 'backup' | null>(null); // quem está respondendo: PC ou reserva
   const [editing, setEditing] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const learned = useRef('');
@@ -55,10 +56,24 @@ export function ChatApp() {
   useEffect(() => {
     if (location.hash.includes('access_token') && cloud?.takeSessionFromHash(location.hash)) history.replaceState(null, '', location.pathname);
   }, [cloud]);
+  const backup = st.backup?.url ? st.backup : null;
+  // Escolhe o cérebro: o PC primeiro; se estiver desligado, a reserva (Oracle). Confere de novo a cada minuto.
   useEffect(() => {
-    if (!st.brain.url) { setStatus('off'); return; }
-    testBrain(st.brain).then((r) => { setStatus(r.ok ? 'ok' : 'off'); if (r.ok) learnedOf(st.brain).then((l) => { learned.current = l; }); });
-  }, [st.brain.url, st.brain.model]);
+    let alive = true;
+    const pick = async () => {
+      if (st.brain.url) {
+        const r = await testBrain(st.brain);
+        if (!alive) return;
+        if (r.ok) { setActive('main'); setStatus('ok'); learnedOf(st.brain).then((l) => { learned.current = l; }); return; }
+      }
+      if (backup) { const r = await testBrain(backup); if (!alive) return; if (r.ok) { setActive('backup'); setStatus('ok'); return; } }
+      if (alive) { setActive(null); setStatus('off'); }
+    };
+    pick();
+    const t = setInterval(pick, 60000);
+    return () => { alive = false; clearInterval(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st.brain.url, st.brain.model, backup?.url, backup?.model]);
   useEffect(() => { if (stick.current) list.current?.scrollTo({ top: list.current.scrollHeight }); });
 
   const patchConv = (id: string, fn: (c: Conv) => Conv) => set((s) => ({ ...s, convs: s.convs.map((c) => (c.id === id ? fn(c) : c)).sort((a, b) => b.updated - a.updated) }));
@@ -81,7 +96,12 @@ export function ChatApp() {
   }
 
   async function run(convId: string, base: Msg[]) {
-    if (!st.brain.url) { setBusy(true); try { await runOffline(convId, base, '', true); } finally { setBusy(false); } return; }
+    if (!st.brain.url && !backup) { setBusy(true); try { await runOffline(convId, base, '', true); } finally { setBusy(false); } return; }
+    // ordem de tentativa: quem respondeu por último primeiro; se falhar antes de começar a responder, passa para o outro
+    const order: { b: Brain; who: 'main' | 'backup' }[] = [];
+    if (active !== 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
+    if (backup) order.push({ b: backup, who: 'backup' });
+    if (active === 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
     const aid = uid();
     let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
     const push = () => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] }));
@@ -93,16 +113,29 @@ export function ChatApp() {
       const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + (learned.current ? '\n\n' + learned.current : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
-      const added = await converse(st.brain, history, tools, {
+      let added: ChatMsg[] = [];
+      for (let i = 0; i < order.length; i++) {
+        const { b, who } = order[i];
+        try {
+          if (who === 'backup' && order[0].who === 'main' && i > 0) cur = { ...cur, content: '_(PC desligado — respondeu a reserva na nuvem.)_\n\n' };
+          added = await converse(b, history, tools, {
         token: (t) => { pending += t; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
         toolStart: (name) => { cur = { ...cur, content: cur.content + pending, tools: [...(cur.tools || []), { name, done: false }] }; pending = ''; push(); },
         toolEnd: (name, out) => { cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === name && !t.done ? { ...t, done: true } : t)), cards: out.card ? [...(cur.cards || []), out.card] : cur.cards }; push(); },
-      }, ac.signal);
+          }, ac.signal);
+          setActive(who);
+          break;
+        } catch (e) {
+          const started = cur.content.replace(/^_\(PC desligado[^\n]*\n\n/, '') || pending || (cur.tools || []).length;
+          if ((e as Error).name === 'AbortError' || started || i === order.length - 1) throw e;
+        }
+      }
       if (timer) clearTimeout(timer);
       // guarda as mensagens de ferramenta no histórico (o modelo precisa delas no próximo turno); mostra só o texto final
       const visible = added.filter((m) => m.role === 'assistant');
       const hidden = added.filter((m) => m.role !== 'assistant' || m.tool_calls);
-      const final: Msg = { ...cur, content: visible.map((m) => m.content).filter(Boolean).join('\n\n') };
+      const note = cur.content.match(/^_\(PC desligado[^\n]*\n\n/)?.[0] || '';
+      const final: Msg = { ...cur, content: note + visible.map((m) => m.content).filter(Boolean).join('\n\n') };
       patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...hidden.map((m) => ({ ...m, id: uid(), at: Date.now(), hidden: true } as Msg & { hidden: boolean })), final] }));
       setStatus('ok');
     } catch (e) {
@@ -185,7 +218,7 @@ export function ChatApp() {
       <main className="main">
         <header className="top">
           <button className="ib only-sm" onClick={() => setDrawer(true)} aria-label="Conversas"><I n="more" /></button>
-          <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{st.brain.url ? st.brain.model : 'Conectar cérebro'}</button>
+          <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{active === 'backup' && backup ? `reserva · ${backup.model}` : st.brain.url ? st.brain.model : backup ? `reserva · ${backup.model}` : 'Conectar cérebro'}</button>
         </header>
         <div className="msgs" ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} data-testid="messages">
           {!visible.length && (
@@ -221,7 +254,7 @@ export function ChatApp() {
         </form>
         <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
       </main>
-      {modal === 'brain' && <BrainModal brain={st.brain} onClose={() => setModal(null)} onSave={(b) => { set((s) => ({ ...s, brain: b })); setModal(null); }} />}
+      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} onClose={() => setModal(null)} onSave={(b, r) => { set((s) => ({ ...s, brain: b, backup: r })); setModal(null); }} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
   );
@@ -283,21 +316,34 @@ function EditBox({ text, onSave, onCancel }: { text: string; onSave: (t: string)
   );
 }
 
-function BrainModal({ brain, onSave, onClose }: { brain: Brain; onSave: (b: Brain) => void; onClose: () => void }) {
+function BrainModal({ brain, backup, onSave, onClose }: { brain: Brain; backup: Brain; onSave: (b: Brain, r: Brain) => void; onClose: () => void }) {
   const [b, setB] = useState(brain);
-  const [test, setTest] = useState<string>('');
+  const [r, setR] = useState(backup);
+  const [test, setTest] = useState<Record<string, string>>({});
   const [models, setModels] = useState<string[]>([]);
+  const check = async (which: 'pc' | 'reserva', x: Brain) => {
+    setTest((t) => ({ ...t, [which]: 'Testando…' }));
+    const res = await testBrain(x); setModels((m) => [...new Set([...m, ...res.models])]);
+    setTest((t) => ({ ...t, [which]: res.ok ? `Conectado! Modelos: ${res.models.join(', ') || '(nenhum)'}${res.models.length && !res.models.includes(x.model) ? ` — "${x.model}" não está instalado.` : ''}` : res.error || 'Falhou' }));
+  };
   return (
     <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label="Cérebro da IA">
-        <h2>Cérebro da IA (PC)</h2>
-        <p className="muted small">Endereço do Ollama no PC pelo Tailscale (HTTPS), ex.: <code>https://pc-amigo.seu-tailnet.ts.net</code>. Veja o guia <b>docs/PCS.md</b>.</p>
+        <h2>Cérebro da IA</h2>
+        <p className="muted small">Endereços do Ollama pelo Tailscale (HTTPS), ex.: <code>https://pc-amigo.seu-tailnet.ts.net</code>. Guias: <b>docs/PCS.md</b> e <b>docs/ORACLE.md</b>.</p>
+        <h3 className="mh">PC (principal)</h3>
         <label>Endereço<input className="in" value={b.url} onChange={(e) => setB({ ...b, url: e.target.value.trim() })} placeholder="https://…ts.net" data-testid="brain-url" /></label>
-        <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /><datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist></label>
-        {test && <p className="note" data-testid="brain-test">{test}</p>}
+        <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /></label>
+        {test.pc && <p className="note" data-testid="brain-test">{test.pc}</p>}
+        <button className="btn" onClick={() => check('pc', b)} disabled={!b.url} data-testid="brain-test-btn">Testar PC</button>
+        <h3 className="mh">Reserva na nuvem (Oracle) — usada quando o PC estiver desligado</h3>
+        <label>Endereço<input className="in" value={r.url} onChange={(e) => setR({ ...r, url: e.target.value.trim() })} placeholder="https://oracle.seu-tailnet.ts.net (opcional)" data-testid="backup-url" /></label>
+        <label>Modelo<input className="in" value={r.model} onChange={(e) => setR({ ...r, model: e.target.value.trim() })} list="models" data-testid="backup-model" /></label>
+        {test.reserva && <p className="note" data-testid="backup-test">{test.reserva}</p>}
+        <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
         <div className="row2">
-          <button className="btn" onClick={async () => { setTest('Testando…'); const r = await testBrain(b); setModels(r.models); setTest(r.ok ? `Conectado! Modelos no PC: ${r.models.join(', ') || '(nenhum)'}${r.models.length && !r.models.includes(b.model) ? ` — "${b.model}" não está instalado.` : ''}` : r.error || 'Falhou'); }} data-testid="brain-test-btn">Testar</button>
-          <button className="btn primary" onClick={() => onSave(b)} disabled={!b.url || !b.model} data-testid="brain-save">Salvar</button>
+          <button className="btn" onClick={() => check('reserva', r)} disabled={!r.url} data-testid="backup-test-btn">Testar reserva</button>
+          <button className="btn primary" onClick={() => onSave(b, r)} disabled={(!b.url || !b.model) && (!r.url || !r.model)} data-testid="brain-save">Salvar</button>
         </div>
       </div>
     </div>
