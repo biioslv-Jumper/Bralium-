@@ -21,7 +21,7 @@ export function friendly(e: unknown, what: 'câmera' | 'microfone' | 'tela'): Me
   }
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return new MediaError('notfound', `Não encontrei ${art} ${what}. Verifique se está conectad${what === 'microfone' ? 'o' : 'a'}.`);
   if (n === 'NotReadableError' || n === 'AbortError') return new MediaError('busy', `Não foi possível acessar ${art} ${what}. Outro aplicativo pode estar usando.`);
-  if (n === 'TypeError' && what === 'tela') return new MediaError('unsupported', 'Este navegador não permite compartilhar a tela (no celular, só alguns Android permitem).');
+  if (n === 'TypeError' && what === 'tela') return new MediaError('unsupported', 'Este navegador não permite compartilhar a tela. No celular (Android ou iPhone) nenhum navegador permite — use um computador.');
   return new MediaError('other', `Não foi possível acessar ${art} ${what}.`);
 }
 
@@ -36,7 +36,13 @@ export async function listDevices() {
 }
 
 export const canPickOutput = () => typeof (HTMLMediaElement.prototype as unknown as { setSinkId?: unknown }).setSinkId === 'function';
-export const canShareScreen = () => !!navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices;
+/** Celular (Android ou iPhone/iPad)? Nos celulares os navegadores têm a função, mas sempre recusam a captura. */
+export const isMobile = () => {
+  const ua = navigator.userAgent;
+  const uad = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+  return !!uad?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+};
+export const canShareScreen = () => !!navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices && !isMobile();
 
 export async function getCamera(deviceId: string | undefined, q: Quality, facing?: 'user' | 'environment'): Promise<MediaStreamTrack> {
   const Q = QUALITY[q];
@@ -58,7 +64,7 @@ export async function getMic(deviceId?: string): Promise<MediaStreamTrack> {
 export async function getScreen(): Promise<MediaStream> {
   try {
     // o próprio navegador mostra a escolha: tela inteira, janela ou aba
-    const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: true, ...({ selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include' } as object) });
+    const s = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 30 } }, audio: true, ...({ selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include' } as object) });
     const v = s.getVideoTracks()[0];
     if (v) v.contentHint = 'detail';
     return s;

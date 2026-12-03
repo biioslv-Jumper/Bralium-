@@ -122,7 +122,16 @@ try {
     await A.getByTestId('btn-screen').click();
     await B.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
     ok(true, 'parar o compartilhamento volta para a grade');
+    // compartilhar de novo (antes, o vídeo podia ficar preto na segunda vez)
+    await A.getByTestId('btn-screen').click();
+    const notBlack = () => { const v = document.querySelector('[data-testid=tile-screen] video'); if (!v || !v.videoWidth || v.readyState < 2) return false; const c = document.createElement('canvas'); c.width = 32; c.height = 18; const g = c.getContext('2d'); g.drawImage(v, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4) > 6; };
+    const again = await B.waitForFunction(notBlack, null, { timeout: 20000 }).then(() => true, () => false);
+    const selfOk = await A.waitForFunction(notBlack, null, { timeout: 10000 }).then(() => true, () => false);
+    ok(again && selfOk, 'compartilhar de novo: imagem aparece (não preta) para B e na prévia de A');
+    await A.getByTestId('btn-screen').click();
+    await B.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
   }
+  ok(await B.evaluate(() => document.querySelector('[data-testid=btn-screen]')?.classList.contains('dim')), 'no celular o botão de tela explica que celular não compartilha (em vez de falhar)');
 
   console.log('5. Chat em tempo real');
   await B.getByTestId('btn-chat').tap();

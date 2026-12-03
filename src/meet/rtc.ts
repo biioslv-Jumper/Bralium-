@@ -209,7 +209,8 @@ export class Mesh {
         const max = screen ? Math.max(400_000, 2_500_000 / Math.sqrt(n)) : Math.max(150_000, budget / Math.sqrt(n) / (p.slow ? 2 : 1));
         params.encodings[0].maxBitrate = Math.round(max);
         params.encodings[0].scaleResolutionDownBy = screen ? 1 : n > 4 || p.slow ? 2 : 1;
-        if (screen) (params as RTCRtpSendParameters & { degradationPreference?: string }).degradationPreference = 'maintain-resolution';
+        // 'balanced': com pouca banda no começo ele reduz um pouco a nitidez em vez de parar de mandar quadros (tela preta)
+        if (screen) (params as RTCRtpSendParameters & { degradationPreference?: string }).degradationPreference = 'balanced';
         sender.setParameters(params).catch(() => {});
       }
     }

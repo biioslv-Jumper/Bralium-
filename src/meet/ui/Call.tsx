@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cloud } from '../../cloud/cloud';
 import { getRoom, iceServers, Room, updateRoom } from '../api';
-import { canPickOutput, canShareScreen, getCamera, getMic, getScreen, levelMeter, listDevices, MediaError, Quality } from '../media';
+import { canPickOutput, canShareScreen, isMobile, getCamera, getMic, getScreen, levelMeter, listDevices, MediaError, Quality } from '../media';
 import { PresenceMeta, RealtimeRoom, ConnState } from '../realtime';
 import { Mesh } from '../rtc';
 import { Avatar, Me, Modal, roomLink, Toasts } from './App';
@@ -287,7 +287,7 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
           : <Btn on={false} icon="camOff" label="Ligar câmera (V)" onClick={() => toggleCam(true)} id="btn-cam" danger />}
         {cam && <Btn icon="switch" label="Trocar câmera" onClick={switchCam} id="btn-switch" className="hide-lg" />}
         {canShareScreen() ? <Btn on={screen} icon={screen ? 'screenOff' : 'screen'} label={screen ? 'Parar de compartilhar (S)' : 'Compartilhar tela (S)'} onClick={toggleScreen} id="btn-screen" accent={screen} />
-          : <Btn on={false} icon="screen" label="Compartilhar tela (indisponível neste aparelho)" onClick={() => toast(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'O iPhone/iPad não permite compartilhar a tela pelo navegador (limite da Apple). Use um computador ou um Android para compartilhar — aqui você continua vendo a tela dos outros.' : 'Este navegador não permite compartilhar a tela. Use Chrome, Edge, Firefox ou Safari no computador.', 'info', 8000)} id="btn-screen" className="dim" />}
+          : <Btn on={false} icon="screen" label="Compartilhar tela (indisponível neste aparelho)" onClick={() => toast(isMobile() ? 'Celular não consegue compartilhar a tela pelo navegador — nem Android, nem iPhone (o Chrome e o Safari do celular não têm essa função). Para isso precisa de um app instalado. Aqui você continua vendo a tela dos outros; para compartilhar, use um computador.' : 'Este navegador não permite compartilhar a tela. Use Chrome, Edge, Firefox ou Safari no computador.', 'info', 8000)} id="btn-screen" className="dim" />}
         <Btn icon="users" label="Participantes (P)" onClick={() => openPanel('people')} id="btn-people" accent={panel === 'people'} badge={people.length || undefined} />
         <Btn icon="chat" label="Chat (C)" onClick={() => openPanel('chat')} id="btn-chat" accent={panel === 'chat'} badge={unread || undefined} dot />
         <Btn icon="gear" label="Configurações" onClick={() => setSettings(true)} id="btn-settings" className="hide-sm" />
@@ -327,10 +327,43 @@ function Btn({ icon, label, onClick, id, on = true, danger, accent, badge, dot, 
   );
 }
 
+/** O quadro atual do vídeo está vazio ou todo preto? */
+function isBlack(v: HTMLVideoElement): boolean {
+  if (!v.videoWidth || v.readyState < 2) return true;
+  try {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 18;
+    const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(v, 0, 0, 32, 18);
+    const d = g.getImageData(0, 0, 32, 18).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    return sum / (d.length / 4) < 6;
+  } catch { return false; }
+}
+
 function TileView({ t, speaking, slow, pinned, onPin }: { t: { key: string; person: Person; stream: MediaStream | null; kind: 'cam' | 'screen'; self: boolean }; speaking: boolean; slow: boolean; pinned: boolean; onPin: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const showVideo = !!t.stream && (t.kind === 'screen' || t.person.cam);
-  useEffect(() => { if (ref.current && ref.current.srcObject !== t.stream) ref.current.srcObject = t.stream; }, [t.stream, showVideo]);
+  // Um MediaStream novo por faixa de vídeo: trocar a faixa dentro do mesmo stream deixa o <video> preto em alguns navegadores.
+  const vt = t.stream?.getVideoTracks()[0] || null;
+  const trackId = vt?.id || '';
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.srcObject = vt ? new MediaStream([vt]) : null;
+    if (vt) v.play().catch(() => {});
+    if (!vt) return;
+    // Vigia: se não chegar imagem (ou só chegar preto), tenta de novo e, na tela própria, explica o que fazer.
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (!ref.current || vt.readyState !== 'live') return;
+      const black = isBlack(ref.current);
+      if (!black) { tries = 0; return; }
+      tries++;
+      if (tries === 2) { ref.current.srcObject = new MediaStream([vt]); ref.current.play().catch(() => {}); }
+      if (tries === 4 && t.kind === 'screen' && t.self) toast('Sua tela está sendo capturada preta. Pare e compartilhe de novo escolhendo uma "Janela" ou "Guia" em vez da tela inteira. Se continuar, no Chrome desative "Usar aceleração de hardware" (Configurações → Sistema) e reabra.', 'info', 12000);
+    }, 2000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackId, showVideo]);
   const p = t.person;
   return (
     <div className={`tile ${speaking ? 'speak' : ''} ${t.kind}`} data-testid={t.kind === 'screen' ? 'tile-screen' : t.self ? 'tile-self' : 'tile'} data-name={p.name} onDoubleClick={onPin}>

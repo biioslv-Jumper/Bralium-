@@ -98,4 +98,4 @@ layout próprio para celular (vertical e horizontal).
 - **TURN** para redes restritivas (ver acima).
 - **E-mails de cadastro/recuperação**: o Supabase envia com limite baixo no plano gratuito; para uso real, configure SMTP próprio.
 - **Salas grandes (>8)** e **gravação**: precisam de um SFU.
-- **Compartilhar tela no celular**: o iPhone não permite; no Android depende do navegador.
+- **Compartilhar tela no celular**: nenhum navegador de celular permite (nem Android, nem iPhone) — só um app instalado. No computador funciona no Chrome, Edge, Firefox e Safari. Se a tela chegar preta, compartilhe uma "Janela" ou "Guia" em vez da tela inteira ou desative a aceleração de hardware do Chrome.
