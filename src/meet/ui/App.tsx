@@ -1,5 +1,6 @@
 // Rafa Meet — tela inicial, conta e criação de sala. A chamada fica em Call.tsx.
 import React, { useEffect, useMemo, useState } from 'react';
+import { hasAndroidScreen } from '../androidScreen';
 import { Cloud, Session } from '../../cloud/cloud';
 import { createRoom, DEFAULT_SETTINGS, makeCloud, parseRoom, remember, RoomSettings, save, stored } from '../api';
 import { Call } from './Call';
@@ -67,6 +68,8 @@ export function MeetApp() {
   );
 }
 
+const ANDROID_APK = 'https://github.com/biioslv-Jumper/Bralium-/releases/download/android-latest/rafa-meet.apk';
+
 function Home({ me, onCreate }: { me: Me | null; onCreate: () => void }) {
   const [code, setCode] = useState('');
   const recent = stored().recent;
@@ -84,6 +87,9 @@ function Home({ me, onCreate }: { me: Me | null; onCreate: () => void }) {
           </form>
         </div>
         {!me && <p className="muted small">Para entrar numa reunião não precisa de conta. Para criar, sim.</p>}
+        {/Android/i.test(navigator.userAgent) && !hasAndroidScreen() && (
+          <a className="btn" href={ANDROID_APK} data-testid="android-app"><I n="screen" s={18} /> Baixar o app Android (para compartilhar a tela)</a>
+        )}
       </section>
       <section className="heroR">
         <div className="mock" aria-hidden="true">{[0, 1, 2, 3].map((i) => <div key={i} className={'mt ' + (i === 1 ? 'talk' : '')}><span style={{ background: `hsl(${i * 80 + 250} 60% 55%)` }} /></div>)}</div>

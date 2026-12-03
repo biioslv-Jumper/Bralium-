@@ -1,4 +1,5 @@
 // Câmera, microfone, tela e alto-falante — com mensagens de erro em português claro.
+import { getAndroidScreen, hasAndroidScreen } from './androidScreen';
 export type Quality = 'baixa' | 'media' | 'alta' | 'hd';
 export const QUALITY: Record<Quality, { label: string; width: number; height: number; fps: number; kbps: number }> = {
   baixa: { label: 'Baixa (360p) — economiza dados', width: 640, height: 360, fps: 15, kbps: 300 },
@@ -42,7 +43,7 @@ export const isMobile = () => {
   const uad = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
   return !!uad?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 };
-export const canShareScreen = () => !!navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices && !isMobile();
+export const canShareScreen = () => hasAndroidScreen() || (!!navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices && !isMobile());
 
 export async function getCamera(deviceId: string | undefined, q: Quality, facing?: 'user' | 'environment'): Promise<MediaStreamTrack> {
   const Q = QUALITY[q];
@@ -62,6 +63,7 @@ export async function getMic(deviceId?: string): Promise<MediaStreamTrack> {
 }
 
 export async function getScreen(): Promise<MediaStream> {
+  if (hasAndroidScreen()) return getAndroidScreen(); // app Android do Rafa Meet
   try {
     // o próprio navegador mostra a escolha: tela inteira, janela ou aba
     const s = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 30 } }, audio: true, ...({ selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include' } as object) });

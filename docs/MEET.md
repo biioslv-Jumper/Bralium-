@@ -99,3 +99,16 @@ layout próprio para celular (vertical e horizontal).
 - **E-mails de cadastro/recuperação**: o Supabase envia com limite baixo no plano gratuito; para uso real, configure SMTP próprio.
 - **Salas grandes (>8)** e **gravação**: precisam de um SFU.
 - **Compartilhar tela no celular**: nenhum navegador de celular permite (nem Android, nem iPhone) — só um app instalado. No computador funciona no Chrome, Edge, Firefox e Safari. Se a tela chegar preta, compartilhe uma "Janela" ou "Guia" em vez da tela inteira ou desative a aceleração de hardware do Chrome.
+
+## App Android (compartilhar a tela do celular)
+
+O navegador do celular não deixa compartilhar a tela. O app **Rafa Meet para Android** abre a mesma chamada e usa a gravação de tela do Android (MediaProjection), igual ao app do Google Meet.
+
+- **Baixar:** https://github.com/biioslv-Jumper/Bralium-/releases/download/android-latest/rafa-meet.apk (o link também aparece na tela inicial do Meet quando ela é aberta num Android).
+- **Instalar:** abra o arquivo no celular. O Android vai pedir para permitir "instalar apps desconhecidos" para o navegador ou para o app de arquivos.
+- **Usar:** entre na reunião pelo app (os links de convite abrem nele) e toque no botão de tela. O Android pergunta se pode gravar a tela; toque em "Começar". Para parar, use o botão da chamada ou o "Parar" da notificação.
+- Para a tela continuar indo depois que você trocar de app, o app fica em primeiro plano, com uma notificação.
+
+Como o app é montado: a pasta `android/` (Kotlin, sem bibliotecas extras) é compilada pelo GitHub Actions (`.github/workflows/android.yml`) a cada mudança, e o APK sai no release `android-latest`. Para assinar com uma chave sua, crie os segredos `RAFA_KEYSTORE_B64`, `RAFA_KEYSTORE_PASSWORD`, `RAFA_KEY_ALIAS` e `RAFA_KEY_PASSWORD`; sem eles, o Actions usa uma chave de depuração fixa guardada no cache. Também dá para abrir a pasta `android/` no Android Studio.
+
+A tela vai em até 1280 px a 10 quadros por segundo, em JPEG. Isso basta para mostrar apps, fotos e documentos; jogos e vídeos rápidos ficam travados. O som do celular não vai junto.

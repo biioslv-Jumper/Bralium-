@@ -133,6 +133,45 @@ try {
   }
   ok(await B.evaluate(() => document.querySelector('[data-testid=btn-screen]')?.classList.contains('dim')), 'no celular o botão de tela explica que celular não compartilha (em vez de falhar)');
 
+  console.log('4b. Tela do celular pelo app Android (ponte simulada)');
+  await B.evaluate(() => {
+    // imita o app: depois da permissão, manda quadros JPEG coloridos (como a MediaProjection faria)
+    const st = { calls: [], timer: 0 };
+    window.__android = st;
+    window.RafaAndroid = {
+      startScreen(max, fps) {
+        st.calls.push(['start', max, fps]);
+        setTimeout(() => {
+          window.postMessage('RAFA:S:started', '*');
+          const c = document.createElement('canvas'); c.width = 360; c.height = 640; const g = c.getContext('2d'); let n = 0;
+          st.timer = setInterval(() => { g.fillStyle = `hsl(${(n++ * 30) % 360} 80% 50%)`; g.fillRect(0, 0, 360, 640); g.fillStyle = '#fff'; g.fillRect(40, 40 + (n % 10) * 20, 200, 60); window.postMessage('RAFA:F:' + c.toDataURL('image/jpeg', 0.7).split(',')[1], '*'); }, 100);
+        }, 200);
+      },
+      stopScreen() { st.calls.push(['stop']); clearInterval(st.timer); },
+      isSharing() { return false; }, version() { return 'teste'; },
+    };
+  });
+  await B.getByTestId('btn-mic').tap(); await B.getByTestId('btn-mic').tap(); // força redesenhar a barra
+  await B.waitForFunction(() => !document.querySelector('[data-testid=btn-screen]').classList.contains('dim'));
+  await B.getByTestId('btn-screen').tap();
+  const notBlackA = () => { const v = document.querySelector('[data-testid=tile-screen] video'); if (!v || !v.videoWidth || v.readyState < 2) return false; const c = document.createElement('canvas'); c.width = 32; c.height = 18; const g = c.getContext('2d'); g.drawImage(v, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4) > 30; };
+  const sawPhone = await A.waitForFunction(notBlackA, null, { timeout: 20000 }).then(() => true, () => false);
+  ok(sawPhone && /Bia está compartilhando a tela/.test(await A.getByTestId('sharing-label').textContent()), 'A vê a tela do celular de B (pelo app Android)');
+  ok(await framesMoving(A, '[data-testid=tile-screen]'), 'tela do celular ao vivo (quadros mudando)');
+  ok((await B.evaluate(() => window.__android.calls[0])).join() === 'start,1280,10', 'pede ao app no máximo 1280 px a 10 quadros/s');
+  await A.screenshot({ path: path.join(shots, 'meet-tela-android.png') });
+  // parar pela notificação do Android
+  await B.evaluate(() => { clearInterval(window.__android.timer); window.postMessage('RAFA:S:stopped', '*'); });
+  await A.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
+  ok(!(await B.getByTestId('btn-screen').getAttribute('aria-pressed') === 'true'), 'parar pela notificação do Android encerra o compartilhamento na chamada');
+  // parar pelo botão da chamada → avisa o app
+  await B.getByTestId('btn-screen').tap();
+  await A.waitForFunction(notBlackA, null, { timeout: 20000 });
+  await B.getByTestId('btn-screen').tap();
+  await A.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
+  ok((await B.evaluate(() => window.__android.calls.filter((c) => c[0] === 'stop').length)) >= 1, 'parar pelo botão da chamada manda o app parar a gravação');
+  await B.evaluate(() => { delete window.RafaAndroid; });
+
   console.log('5. Chat em tempo real');
   await B.getByTestId('btn-chat').tap();
   await B.getByTestId('chat-input').fill('Oi Rafa! 👋');

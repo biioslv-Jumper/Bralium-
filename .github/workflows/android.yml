@@ -1,0 +1,72 @@
+name: App Android (Rafa Meet)
+
+on:
+  push:
+    branches: [rafa-studio-ai]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      # Mesma chave de assinatura entre versões (para atualizar o app sem desinstalar).
+      - name: Chave de assinatura
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: rafa-meet-debug-keystore-v1
+
+      - name: Chave própria (opcional, segredos RAFA_KEYSTORE_B64 etc.)
+        env:
+          KS: ${{ secrets.RAFA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/rafa.jks"; echo "RAFA_KEYSTORE=$RUNNER_TEMP/rafa.jks" >> "$GITHUB_ENV"; fi
+
+      - name: Montar o APK
+        working-directory: android
+        env:
+          RAFA_KEYSTORE_PASSWORD: ${{ secrets.RAFA_KEYSTORE_PASSWORD }}
+          RAFA_KEY_ALIAS: ${{ secrets.RAFA_KEY_ALIAS }}
+          RAFA_KEY_PASSWORD: ${{ secrets.RAFA_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Publicar o APK (release "android-latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk rafa-meet.apk
+          gh release delete android-latest -y --cleanup-tag || true
+          gh release create android-latest rafa-meet.apk --prerelease --target "${{ github.sha }}" \
+            --title "Rafa Meet para Android (build ${{ github.run_number }})" \
+            --notes "Baixe o rafa-meet.apk no celular Android e instale (permita 'instalar apps desconhecidos'). Commit ${{ github.sha }}."
+          gh release delete android-build-log -y --cleanup-tag || true
+
+      - name: Publicar o registro do erro
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-build-log -y --cleanup-tag || true
+          tail -c 200000 android/build.log > build-log.txt || echo "sem log" > build-log.txt
+          gh release create android-build-log build-log.txt --prerelease --target "${{ github.sha }}" --title "Erro no build do Android (${{ github.run_number }})" --notes "Registro do erro"
