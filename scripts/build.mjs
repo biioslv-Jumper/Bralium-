@@ -3,6 +3,7 @@ import { build } from 'esbuild';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+await import('./gen-skills.mjs'); // skills/ → src/chat/skills.generated.json
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // --target=browser → versão que roda 100% no navegador (celular / Vercel), em dist-web/.

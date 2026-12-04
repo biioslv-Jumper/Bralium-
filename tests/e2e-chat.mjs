@@ -39,6 +39,8 @@ const brain = http.createServer((req, res) => {
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
     else if (/vídeo|video/i.test(userText)) { await sayTokens('Vou montar no Rafa Studio. '); tool('criar_video', { pedido: 'dragão voando sobre a cidade à noite, 15 segundos' }); }
+    else if (/blender/i.test(userText) && last.role === 'user') tool('usar_skill', { nome: 'blender-python' });
+    else if (/skill de teste/i.test(userText) && last.role === 'user') tool('usar_skill', { nome: 'teste-rafa' });
     else if (/\bPC\b|renderizar/i.test(userText)) tool('tarefa_no_pc', { tipo: 'render', pc: 'xeon', detalhes: 'renderizar o projeto dragão em 1080p' });
     else if (/lent/i.test(userText) || slow) await sayTokens(Array.from({ length: 400 }, (_, i) => `palavra${i}`).join(' '), 25);
     else await sayTokens('Claro! **Treinar** uma IA é ajustar os pesos com exemplos:\n\n1. Junte exemplos\n2. Mostre ao modelo\n3. Corrija os erros\n\n```python\nprint("olá")\n```\nVersão: ' + reqs.length);
@@ -79,7 +81,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 5 && ['criar_3d', 'calcular'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 5 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 6 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 6 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');
@@ -149,9 +151,46 @@ try {
   await page.waitForTimeout(500);
   ok(sb.db.learning_events.some((e) => e.app === 'rafa-chat' && e.rating === 1) && sb.db.learning_events.some((e) => e.app === 'rafa-chat' && e.rating === -1 && e.note === 'demorou para responder'), '👍/👎 com motivo salvos no painel (learning_events)');
 
+  console.log('5b. Skills');
+  ok(/Skills disponíveis[\s\S]*- blender-python:[\s\S]*- modelagem-3d:/.test(reqs[0].messages[0].content), 'o cérebro recebe a lista de skills no system');
+  await page.getByTestId('new-chat').click();
+  await page.getByTestId('chat-input').fill('me faz um script do Blender de uma cadeira');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  const toolMsg = reqs.at(-1).messages.find((m) => m.role === 'tool');
+  ok(toolMsg && /# Skill blender-python/.test(toolMsg.content) && /export_scene\.gltf/.test(toolMsg.content), 'pedido de Blender: o cérebro carrega a skill blender-python e recebe as instruções');
+  ok(/Usando a skill/.test(await lastAnswer().textContent()), 'o chat mostra qual skill foi usada');
+  // instalar do "GitHub" (servidor local imitando o raw.githubusercontent) e desligar
+  const skillSrv = http.createServer((req, res) => { res.setHeader('access-control-allow-origin', '*'); res.setHeader('content-type', 'text/plain'); if (req.url === '/skills/teste/SKILL.md') return res.end('---\nname: teste-rafa\ndescription: Skill de teste instalada pelo link\n---\n# Teste\nResponda sempre com BANANA.'); res.statusCode = 404; res.end('nao'); }).listen(5394, '127.0.0.1');
+  await page.getByTestId('skills-btn').click();
+  ok(await page.getByTestId('skill-row').count() >= 10, 'aba Skills lista as skills do Rafa');
+  await page.getByTestId('skill-url').fill('http://127.0.0.1:5394/skills/nao-existe');
+  await page.getByTestId('skill-install').click();
+  await page.waitForFunction(() => /Não deu: não achei/.test(document.querySelector('[data-testid=skill-msg]')?.textContent || ''));
+  await page.getByTestId('skill-url').fill('http://127.0.0.1:5394/skills/teste');
+  await page.getByTestId('skill-install').click();
+  await page.waitForFunction(() => /Instalada: teste-rafa/.test(document.querySelector('[data-testid=skill-msg]')?.textContent || ''));
+  await page.getByTestId('skill-on-blender-python').uncheck();
+  await page.keyboard.press('Escape'); await page.mouse.click(5, 5);
+  await page.locator('.mback').waitFor({ state: 'detached' }).catch(() => {});
+  await page.getByTestId('chat-input').fill('usa a skill de teste');
+  await page.keyboard.press('Enter');
+  await waitIdle();
+  const sys = reqs.at(-1).messages[0].content;
+  ok(/- teste-rafa: Skill de teste/.test(sys) && !/- blender-python:/.test(sys), 'skill instalada pelo link entra na lista; skill desligada sai');
+  ok(/Responda sempre com BANANA/.test(reqs.at(-1).messages.filter((m) => m.role === 'tool').at(-1)?.content || ''), 'a skill instalada é carregada quando pedida');
+  await page.reload();
+  await page.getByTestId('skills-btn').click();
+  ok(await page.getByTestId('skill-on-teste-rafa').isChecked() && !(await page.getByTestId('skill-on-blender-python').isChecked()), 'skills instaladas e desligadas continuam após recarregar');
+  await page.getByTestId('skill-del-teste-rafa').click();
+  await page.getByTestId('skill-on-blender-python').check();
+  ok(!(await page.getByTestId('skill-on-teste-rafa').count()), 'remover skill instalada');
+  await page.mouse.click(5, 5);
+  skillSrv.close();
+
   console.log('6. Persistência, erros e celular');
   await page.reload();
-  ok(await page.locator('.conv').count() === 2, 'conversas continuam após recarregar');
+  ok(await page.locator('.conv').count() === 3, 'conversas continuam após recarregar');
   await page.getByTestId('brain-btn').click();
   await page.getByTestId('brain-url').fill('http://127.0.0.1:5399');
   await page.getByTestId('brain-save').click();

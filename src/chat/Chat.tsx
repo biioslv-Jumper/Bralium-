@@ -5,6 +5,7 @@ import { Cloud, Session } from '../cloud/cloud';
 import { I } from '../meet/ui/icons';
 import { Brain, ChatMsg, converse, explain, learnedOf, testBrain, ToolCard } from './llm';
 import { OFFLINE_HELP, routeOffline } from './offline';
+import { allSkills, installFromUrl, removeSkill, setEnabled, skillsPrompt, type Skill } from './skills';
 import { Viewer3D } from '../three/Viewer3D';
 import { generateInBrowser } from '../three/viewer';
 import { Markdown } from './markdown';
@@ -43,7 +44,7 @@ export function ChatApp() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [modal, setModal] = useState<null | 'brain' | 'login'>(null);
+  const [modal, setModal] = useState<null | 'brain' | 'login' | 'skills'>(null);
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
   const [active, setActive] = useState<'main' | 'backup' | null>(null); // quem está respondendo: PC ou reserva
   const [editing, setEditing] = useState<string | null>(null);
@@ -110,7 +111,7 @@ export function ChatApp() {
     setBusy(true);
     const ac = new AbortController(); abort.current = ac;
     try {
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + (learned.current ? '\n\n' + learned.current : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -218,6 +219,7 @@ export function ChatApp() {
       <main className="main">
         <header className="top">
           <button className="ib only-sm" onClick={() => setDrawer(true)} aria-label="Conversas"><I n="more" /></button>
+          <button className="brainb" onClick={() => setModal('skills')} data-testid="skills-btn" title="Skills">Skills</button>
           <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{active === 'backup' && backup ? `reserva · ${backup.model}` : st.brain.url ? st.brain.model : backup ? `reserva · ${backup.model}` : 'Conectar cérebro'}</button>
         </header>
         <div className="msgs" ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} data-testid="messages">
@@ -255,12 +257,13 @@ export function ChatApp() {
         <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
       </main>
       {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} onClose={() => setModal(null)} onSave={(b, r) => { set((s) => ({ ...s, brain: b, backup: r })); setModal(null); }} />}
+      {modal === 'skills' && <SkillsModal onClose={() => setModal(null)} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
   );
 }
 
-const LABEL: Record<string, string> = { calcular: 'Calculando', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
 
 function Model3dCard({ c }: { c: ToolCard }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
@@ -275,6 +278,7 @@ function Model3dCard({ c }: { c: ToolCard }) {
 }
 
 function CardView({ c }: { c: ToolCard }) {
+  if (c.kind === 'skill') return <div className="skillchip" data-testid="skill-chip">Usando a skill <b>{c.title}</b></div>;
   if (c.kind === 'modelo3d') return <Model3dCard c={c} />;
   if (c.kind === 'calc') return <div className="card calc" data-testid="tool-card">{c.detail && <p>{c.detail}</p>}<b data-testid="calc-result">{c.title}</b></div>;
   return (
@@ -363,6 +367,49 @@ function LoginModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
             <button className="btn primary" disabled={code.length < 6} onClick={async () => { try { await cloud.verifyCode(email.trim(), code.trim()); onClose(); } catch (e) { setErr((e as Error).message); } }} data-testid="login-verify">Entrar</button>
             <p className="muted small">Ou toque no link do e-mail neste aparelho.</p></>}
         {err && <p className="err">{err}</p>}
+      </div>
+    </div>
+  );
+}
+
+function SkillsModal({ onClose }: { onClose: () => void }) {
+  const [list, setList] = useState<Skill[]>(() => allSkills());
+  const [url, setUrl] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const refresh = () => setList(allSkills());
+  const install = async () => {
+    setBusy(true); setMsg('');
+    try { const s = await installFromUrl(url); setMsg(`Instalada: ${s.name}`); setUrl(''); refresh(); }
+    catch (e) { setMsg('Não deu: ' + (e as Error).message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal wide" role="dialog" aria-label="Skills">
+        <h2>Skills</h2>
+        <p className="muted small">Instruções especializadas que o cérebro consulta quando o pedido combina (ex.: script do Blender, personagem animado, roteiro de vídeo). Precisam do cérebro ligado.</p>
+        <div className="skills" data-testid="skills-list">{list.map((s) => (
+          <div key={s.name} className="skill" data-testid="skill-row">
+            <label className="sw"><input type="checkbox" checked={s.enabled} onChange={(e) => { setEnabled(s.name, e.target.checked); refresh(); }} data-testid={`skill-on-${s.name}`} /> <b>{s.name}</b></label>
+            <span className="muted small">{s.source === 'rafa' ? 'do Rafa' : 'instalada'}</span>
+            <p className="small">{s.description}</p>
+            <div className="row2">
+              <button className="link" onClick={() => setOpen(open === s.name ? null : s.name)}>{open === s.name ? 'Fechar' : 'Ver instruções'}</button>
+              {s.source !== 'rafa' && <button className="link" onClick={() => { removeSkill(s.name); refresh(); }} data-testid={`skill-del-${s.name}`}>Remover</button>}
+            </div>
+            {open === s.name && <pre className="skillbody">{s.body}</pre>}
+          </div>
+        ))}</div>
+        <h3 className="mh">Instalar do GitHub</h3>
+        <p className="muted small">Cole o link da pasta da skill (ou do arquivo SKILL.md). Instale só skills de quem você confia: elas viram instruções para a IA.</p>
+        <div className="row2">
+          <input className="in" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/dono/repo/tree/main/skills/nome" data-testid="skill-url" />
+          <button className="btn primary" onClick={install} disabled={!url.trim() || busy} data-testid="skill-install">{busy ? 'Instalando…' : 'Instalar'}</button>
+        </div>
+        {msg && <p className="note" data-testid="skill-msg">{msg}</p>}
+        <div className="row2"><button className="btn" onClick={onClose}>Fechar</button></div>
       </div>
     </div>
   );

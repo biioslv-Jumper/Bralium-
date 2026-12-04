@@ -5,6 +5,7 @@ import { createRoom, DEFAULT_SETTINGS } from '../meet/api';
 import type { ToolDef } from './llm';
 import { generateInBrowser } from '../three/viewer';
 import { calc } from './mathx';
+import { getSkill } from './skills';
 
 const str = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
@@ -15,6 +16,16 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
     return c;
   };
   return [
+    {
+      name: 'usar_skill',
+      description: 'Carrega as instruções completas de uma skill da lista "Skills disponíveis". Chame antes de responder quando o pedido combinar com a descrição de uma skill, e depois siga as instruções devolvidas.',
+      parameters: { type: 'object', properties: { nome: { type: 'string', description: 'nome exato da skill, ex.: "blender-python"' } }, required: ['nome'] },
+      run: async (a) => {
+        const sk = getSkill(str(a.nome, 80));
+        if (!sk) throw new Error(`skill "${str(a.nome, 80)}" não existe ou está desligada`);
+        return { text: `# Skill ${sk.name}\n${sk.body}`, card: { kind: 'skill', title: sk.name } };
+      },
+    },
     {
       name: 'calcular',
       description: 'Calculadora EXATA. Use SEMPRE que houver qualquer conta (nunca calcule de cabeça). Aceita: + - * / ^, parênteses, porcentagem ("15% de 230", "100 - 10%"), sqrt/raiz(x, n), sen/cos/tan (com "graus" no texto para graus), log, ln, exp, fatorial (25! ou fat), comb(n,k), perm(n,k), mdc, mmc, mod, primo(n), media, mediana, desvio, variancia, min, max, pi, e; inteiros gigantes exatos; e equações em x ("x^2-5x+6=0", "2^x=1024").',

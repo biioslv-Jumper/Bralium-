@@ -68,3 +68,10 @@
 .viewer3d .b:disabled { opacity: .5; } .viewer3d .muted { color: var(--tx2); } .viewer3d .small { font-size: 12px; }
 .chat .card.calc b { font-family: ui-monospace, monospace; font-size: 15px; word-break: break-all; }
 .modal .mh { font-size: 14px; margin: 14px 0 4px; }
+.modal.wide { max-width: 640px; }
+.skills { display: grid; gap: 8px; max-height: 50vh; overflow: auto; margin: 8px 0; }
+.skill { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.skill .sw { display: inline-flex; gap: 6px; align-items: center; margin-right: 8px; }
+.skill p { margin: 4px 0; }
+.skillbody { white-space: pre-wrap; font-size: 12px; max-height: 240px; overflow: auto; background: var(--bg2, rgba(127,127,127,.08)); padding: 8px; border-radius: 8px; }
+.skillchip { font-size: 12px; opacity: .8; padding: 2px 0; }
