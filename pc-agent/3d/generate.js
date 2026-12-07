@@ -1,6 +1,7 @@
 // Geradores 3D procedurais: personagens animados, objetos e cenários a partir de um pedido em português.
 'use strict';
 const G = require('./gltf');
+const V2 = require('./v2'); // versão 2 (mais detalhada): dragão, peixe e todos os cenários
 
 const COLORS = {
   vermelho: [0.85, 0.12, 0.08], azul: [0.12, 0.35, 0.9], verde: [0.15, 0.65, 0.25], amarelo: [0.98, 0.8, 0.1], roxo: [0.5, 0.2, 0.8],
@@ -308,9 +309,9 @@ function c(spec) { return COLORS[spec.color]; }
 
 function build(spec) {
   if (spec.category === 'personagem') {
-    return ({ dragao: dragon, robo: robot, gato: (s) => quadruped(s, 'gato'), cachorro: (s) => quadruped(s, 'cachorro'), passaro: bird, peixe: fish, humano: human }[spec.kind] || human)(spec);
+    return ({ dragao: (x) => V2.dragon(x, COLORS), robo: robot, gato: (x) => quadruped(x, 'gato'), cachorro: (x) => quadruped(x, 'cachorro'), passaro: bird, peixe: (x) => V2.fish(x, COLORS), humano: human }[spec.kind] || human)(spec);
   }
-  if (spec.category === 'cenario') return scenery(spec);
+  if (spec.category === 'cenario') return V2.scenery({ ...spec, colorRgb: COLORS[spec.color] });
   return model(spec);
 }
 

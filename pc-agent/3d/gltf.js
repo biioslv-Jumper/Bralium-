@@ -134,7 +134,9 @@ function writeGlb(scene) {
       if (mi < 0 || nd.mesh.mat !== gl.meshes[mi]._mat) {
         const g = nd.mesh.geo;
         const big = g.p.length / 3 > 65535;
-        const prim = { attributes: { POSITION: accessor(g.p, 'VEC3', 5126, 34962, true), NORMAL: accessor(g.n, 'VEC3', 5126, 34962) }, indices: accessor(g.idx, 'SCALAR', big ? 5125 : 5123, 34963), material: matIndex[nd.mesh.mat] ?? 0, mode: 4 };
+        const attrs = { POSITION: accessor(g.p, 'VEC3', 5126, 34962, true), NORMAL: accessor(g.n, 'VEC3', 5126, 34962) };
+        if (g.c && g.c.length === g.p.length) attrs.COLOR_0 = accessor(g.c, 'VEC3', 5126, 34962); // cor por vértice (degradês, listras, neve no topo)
+        const prim = { attributes: attrs, indices: accessor(g.idx, 'SCALAR', big ? 5125 : 5123, 34963), material: matIndex[nd.mesh.mat] ?? 0, mode: 4 };
         gl.meshes.push({ name: nd.name, primitives: [prim], _mat: nd.mesh.mat });
         mi = gl.meshes.length - 1; geoCache.set(key, mi);
       }
@@ -195,4 +197,19 @@ function readGlb(buf) {
   return { json, acc };
 }
 
-module.exports = { box, sphere, cylinder, cone, flat, prism, terrain, quat, qmul, euler, writeGlb, readGlb };
+/** Pinta cada vértice com fn(x, y, z) → [r, g, b] (multiplica a cor do material). */
+function paint(g, fn) { const c = []; for (let i = 0; i < g.p.length; i += 3) c.push(...fn(g.p[i], g.p[i + 1], g.p[i + 2])); return { ...g, c }; }
+/** Junta várias malhas numa só (menos nós, arquivo menor). parts: [{ g, t?, s? }] */
+function merge(parts) {
+  const out = { p: [], n: [], idx: [], c: [] }; let any = false;
+  for (const { g, t = [0, 0, 0], s = [1, 1, 1] } of parts) {
+    const b = out.p.length / 3;
+    for (let i = 0; i < g.p.length; i += 3) { out.p.push(g.p[i] * s[0] + t[0], g.p[i + 1] * s[1] + t[1], g.p[i + 2] * s[2] + t[2]); const nx = g.n[i] / s[0], ny = g.n[i + 1] / s[1], nz = g.n[i + 2] / s[2], l = Math.hypot(nx, ny, nz) || 1; out.n.push(nx / l, ny / l, nz / l); }
+    if (g.c) { any = true; out.c.push(...g.c); } else for (let i = 0; i < g.p.length; i += 3) out.c.push(1, 1, 1);
+    for (const k of g.idx) out.idx.push(b + k);
+  }
+  if (!any) delete out.c;
+  return out;
+}
+
+module.exports = { paint, merge, box, sphere, cylinder, cone, flat, prism, terrain, quat, qmul, euler, writeGlb, readGlb };

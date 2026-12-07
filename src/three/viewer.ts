@@ -28,13 +28,18 @@ function slerp(a: number[], b: number[], t: number) {
   return a.map((v, i) => (Math.sin((1 - t) * th) * v + Math.sin(t * th) * bb[i]) / s);
 }
 
-const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 M, VP; varying vec3 vn; varying vec3 vw;
-void main(){ vec4 w = M * vec4(p,1.0); vw = w.xyz; vn = mat3(M) * n; gl_Position = VP * w; }`;
-const FS = `precision mediump float; varying vec3 vn; varying vec3 vw; uniform vec4 col; uniform vec3 emi; uniform vec3 eye; uniform float metal; uniform float night;
+const VS = `attribute vec3 p; attribute vec3 n; attribute vec3 c; uniform mat4 M, VP; varying vec3 vn; varying vec3 vw; varying vec3 vc;
+void main(){ vec4 w = M * vec4(p,1.0); vw = w.xyz; vn = mat3(M) * n; vc = c; gl_Position = VP * w; }`;
+// Mesma luz do renderizador dos PCs: céu em cima (hemisférica), sol, brilho, contorno e névoa nos cenários.
+const FS = `precision mediump float; varying vec3 vn; varying vec3 vw; varying vec3 vc; uniform vec4 col; uniform vec3 emi; uniform vec3 eye; uniform float metal; uniform float night; uniform float scenic; uniform vec3 fogc; uniform vec2 fogr;
 void main(){ vec3 N = normalize(vn); vec3 V = normalize(eye - vw); if (dot(N,V) < 0.0) N = -N; vec3 L = normalize(vec3(0.5,0.9,0.6));
  float d = max(dot(N,L),0.0); vec3 H = normalize(L+V); float s = pow(max(dot(N,H),0.0), 24.0) * (0.15 + metal*0.5);
- float amb = mix(0.38, 0.25, night); float k = mix(0.75, 0.5, night);
- gl_FragColor = vec4(min(col.rgb*(amb + k*d) + s + emi*0.9, 1.0), col.a); }`;
+ float amb = mix(0.38, 0.25, night) * (0.7 + 0.45 * clamp(N.y, -1.0, 1.0)); float k = mix(0.72, 0.5, night);
+ float rim = (1.0 - scenic) * pow(1.0 - max(dot(N,V), 0.0), 3.0) * 0.18 * mix(1.0, 0.5, night);
+ vec3 base = col.rgb * vc;
+ vec3 o = min(base*(amb + k*d) + s + rim + emi*0.9, 1.0);
+ float fog = scenic * clamp((length(vw - eye) - fogr.x) / fogr.y, 0.0, 0.8);
+ gl_FragColor = vec4(mix(o, fogc, fog), col.a); }`;
 
 export interface ViewerHandle { dispose(): void; setPlaying(p: boolean): void; info: { nodes: number; tris: number; anim: string | null; duration: number } }
 
@@ -46,16 +51,18 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
   const sh = (t: number, src: string) => { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; };
   const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
   const U = (n: string) => gl.getUniformLocation(prog, n);
-  const aP = gl.getAttribLocation(prog, 'p'), aN = gl.getAttribLocation(prog, 'n');
+  const aP = gl.getAttribLocation(prog, 'p'), aN = gl.getAttribLocation(prog, 'n'), aC = gl.getAttribLocation(prog, 'c');
   gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN);
   let tris = 0;
   const meshes = (json.meshes as any[]).map((m) => m.primitives.map((p: any) => {
     const vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, acc(p.attributes.POSITION), gl.STATIC_DRAW);
     const nb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, acc(p.attributes.NORMAL), gl.STATIC_DRAW);
+    let cb: WebGLBuffer | null = null; // cor por vértice (opcional)
+    if (p.attributes.COLOR_0 !== undefined) { cb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, acc(p.attributes.COLOR_0), gl.STATIC_DRAW); }
     const idx = acc(p.indices); const ib = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     tris += idx.length / 3;
     const mat = json.materials[p.material] || {}; const pbr = mat.pbrMetallicRoughness || {};
-    return { vb, nb, ib, count: idx.length, type: idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, col: pbr.baseColorFactor || [0.8, 0.8, 0.8, 1], emi: mat.emissiveFactor || [0, 0, 0], metal: pbr.metallicFactor || 0, blend: mat.alphaMode === 'BLEND' };
+    return { vb, nb, cb, ib, count: idx.length, type: idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, col: pbr.baseColorFactor || [0.8, 0.8, 0.8, 1], emi: mat.emissiveFactor || [0, 0, 0], metal: pbr.metallicFactor || 0, blend: mat.alphaMode === 'BLEND' };
   }));
   const anim = (json.animations || [])[0];
   const channels = anim ? anim.channels.map((ch: any) => { const s = anim.samplers[ch.sampler]; return { node: ch.target.node, path: ch.target.path, times: acc(s.input), vals: acc(s.output) }; }) : [];
@@ -99,10 +106,11 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
     gl.viewport(0, 0, w, h);
     gl.depthMask(true); gl.clearColor(night ? 0.04 : 0.62, night ? 0.06 : 0.75, night ? 0.14 : 0.9, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
-    const f = frame!; const dist = f.r * (scenic ? 1.25 : 2.6) * zoom;
+    const f = frame!; const dist = f.r * (scenic ? 1.25 : 2.2) * zoom;
     const eye = [f.c[0] + Math.sin(yaw) * Math.cos(pitch) * dist, f.c[1] + Math.sin(pitch) * dist, f.c[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
     gl.uniformMatrix4fv(U('VP'), false, mul(persp((scenic ? 60 : 40) * Math.PI / 180, w / h, f.r * 0.02, f.r * 20), lookAt(eye, f.c)));
-    gl.uniform3fv(U('eye'), eye); gl.uniform1f(U('night'), night);
+    gl.uniform3fv(U('eye'), eye); gl.uniform1f(U('night'), night); gl.uniform1f(U('scenic'), scenic ? 1 : 0);
+    gl.uniform3fv(U('fogc'), night ? [0.08, 0.1, 0.2] : [0.75, 0.83, 0.93]); gl.uniform2fv(U('fogr'), [dist * 0.8, dist * (night ? 2.2 : 3)]);
     const t = playing ? (performance.now() - t0) / 1000 : paused;
     const items = worldMats(t);
     for (const pass of [false, true]) {
@@ -112,6 +120,7 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
         gl.uniformMatrix4fv(U('M'), false, m); gl.uniform4fv(U('col'), p.col.length === 4 ? p.col : [...p.col, 1]); gl.uniform3fv(U('emi'), p.emi); gl.uniform1f(U('metal'), p.metal);
         gl.bindBuffer(gl.ARRAY_BUFFER, p.vb); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, p.nb); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
+        if (aC >= 0) { if (p.cb) { gl.enableVertexAttribArray(aC); gl.bindBuffer(gl.ARRAY_BUFFER, p.cb); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(aC); gl.vertexAttrib3f(aC, 1, 1, 1); } }
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib); gl.drawElements(gl.TRIANGLES, p.count, p.type, 0);
       }
     }

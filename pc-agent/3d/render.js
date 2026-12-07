@@ -59,7 +59,7 @@ function triangles(glb, t = 0) {
     if (n.mesh !== undefined) {
       let mesh = meshCache.get(n.mesh);
       if (!mesh) {
-        mesh = json.meshes[n.mesh].primitives.map((p) => ({ pos: acc(p.attributes.POSITION), nor: acc(p.attributes.NORMAL), idx: acc(p.indices), mat: json.materials[p.material] }));
+        mesh = json.meshes[n.mesh].primitives.map((p) => ({ pos: acc(p.attributes.POSITION), nor: acc(p.attributes.NORMAL), col: p.attributes.COLOR_0 !== undefined ? acc(p.attributes.COLOR_0) : null, idx: acc(p.indices), mat: json.materials[p.material] }));
         meshCache.set(n.mesh, mesh);
       }
       for (const pr of mesh) {
@@ -70,7 +70,8 @@ function triangles(glb, t = 0) {
         for (let i = 0; i < pr.pos.length; i += 3) { wp.push(xf(m, [pr.pos[i], pr.pos[i + 1], pr.pos[i + 2]])); wn.push(xn(m, [pr.nor[i], pr.nor[i + 1], pr.nor[i + 2]])); }
         for (let i = 0; i < pr.idx.length; i += 3) {
           const a = pr.idx[i], b = pr.idx[i + 1], c = pr.idx[i + 2];
-          tris.push({ v: [wp[a], wp[b], wp[c]], n: [wn[a], wn[b], wn[c]], col, emi, metal: pbr.metallicFactor || 0, two: !!pr.mat.doubleSided });
+          const vc = pr.col ? [a, b, c].map((q) => [pr.col[q * 3], pr.col[q * 3 + 1], pr.col[q * 3 + 2]]) : null;
+          tris.push({ v: [wp[a], wp[b], wp[c]], n: [wn[a], wn[b], wn[c]], vc, col, emi, metal: pbr.metallicFactor || 0, rough: pbr.roughnessFactor ?? 0.6, two: !!pr.mat.doubleSided });
         }
       }
     }
@@ -90,13 +91,29 @@ function bounds(tris) {
  * Renderiza para RGB. opts: { width, height, t, yaw (graus), pitch, frame: bounds fixos p/ vídeo, night }
  */
 function render(glb, opts = {}) {
+  const ss = opts.ss ?? 2; // supersampling: desenha 2x maior e reduz (bordas lisas)
+  if (ss > 1) {
+    const big = renderRaw(glb, { ...opts, width: (opts.width || 640) * ss, height: (opts.height || 480) * ss });
+    return { ...downsample(big, ss), bounds: big.bounds };
+  }
+  return renderRaw(glb, opts);
+}
+function downsample({ rgb, width, height }, k) {
+  const W = width / k, H = height / k, out = Buffer.alloc(W * H * 3), n = k * k;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) {
+    let s = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) s += rgb[((y * k + j) * width + x * k + i) * 3 + c];
+    out[(y * W + x) * 3 + c] = s / n;
+  }
+  return { rgb: out, width: W, height: H };
+}
+function renderRaw(glb, opts = {}) {
   const W = opts.width || 640, H = opts.height || 480;
   const { tris, json } = triangles(glb, opts.t || 0);
   const ex = json.scenes[0].extras || {};
   const scenic = !!ex.scenic;
   const bb = opts.frame || ex.frame || bounds(tris);
   const yaw = ((opts.yaw ?? 30) * Math.PI) / 180, pitch = ((opts.pitch ?? (scenic ? 22 : 15)) * Math.PI) / 180;
-  const dist = bb.r * (scenic ? 1.25 : 2.6);
+  const dist = bb.r * (scenic ? 1.25 : 2.2);
   const eye = [bb.c[0] + Math.sin(yaw) * Math.cos(pitch) * dist, bb.c[1] + Math.sin(pitch) * dist, bb.c[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
   const fwd = bb.c.map((v, k) => v - eye[k]); const fl = Math.hypot(...fwd); fwd.forEach((v, k) => (fwd[k] = v / fl));
   const right = [fwd[2] * 0 - fwd[1] * 0, 0, 0]; // calculado abaixo
@@ -120,6 +137,7 @@ function render(glb, opts = {}) {
     return [W / 2 + (cx / cz) * f * (H / 2), H / 2 - (cy / cz) * f * (H / 2), cz];
   };
   const amb = night ? 0.25 : 0.38;
+  const fogStart = dist * 0.8, fogRange = dist * (night ? 2.2 : 3);
   for (const tr of tris) {
     const p = tr.v.map(proj);
     if (p[0][2] < near || p[1][2] < near || p[2][2] < near) continue;
@@ -133,7 +151,10 @@ function render(glb, opts = {}) {
       const dif = Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
       const h = [light[0] + viewDir[i][0], light[1] + viewDir[i][1], light[2] + viewDir[i][2]]; const hl = Math.hypot(...h);
       const spec = Math.pow(Math.max(0, (nn[0] * h[0] + nn[1] * h[1] + nn[2] * h[2]) / hl), 24) * (0.15 + tr.metal * 0.5);
-      return [0, 1, 2].map((k) => Math.min(1, tr.col[k] * (amb + (night ? 0.5 : 0.75) * dif) + spec + tr.emi[k] * 0.9));
+      const hemi = amb * (0.7 + 0.45 * Math.max(-1, Math.min(1, nn[1]))); // luz do céu de cima, mais escuro embaixo
+      const rim = scenic ? 0 : Math.pow(1 - Math.max(0, nn[0] * viewDir[i][0] + nn[1] * viewDir[i][1] + nn[2] * viewDir[i][2]), 3) * 0.18; // contorno de luz
+      const base = tr.vc ? [0, 1, 2].map((k) => tr.col[k] * tr.vc[i][k]) : tr.col;
+      return [0, 1, 2].map((k) => Math.min(1, base[k] * (hemi + (night ? 0.5 : 0.72) * dif) + spec + rim * (night ? 0.5 : 1) + tr.emi[k] * 0.9));
     });
     const minX = Math.max(0, Math.floor(Math.min(p[0][0], p[1][0], p[2][0]))), maxX = Math.min(W - 1, Math.ceil(Math.max(p[0][0], p[1][0], p[2][0])));
     const minY = Math.max(0, Math.floor(Math.min(p[0][1], p[1][1], p[2][1]))), maxY = Math.min(H - 1, Math.ceil(Math.max(p[0][1], p[1][1], p[2][1])));
@@ -150,8 +171,10 @@ function render(glb, opts = {}) {
       if (depth >= z[i]) continue;
       if (alpha >= 0.99) z[i] = depth;
       const o = i * 3;
+      const fog = scenic ? Math.min(0.8, Math.max(0, (depth - fogStart) / fogRange)) : 0; // névoa: o longe some no céu
       for (let k = 0; k < 3; k++) {
-        const c = (w0 * cols[0][k] + w1 * cols[1][k] + w2 * cols[2][k]) * 255;
+        let c = (w0 * cols[0][k] + w1 * cols[1][k] + w2 * cols[2][k]) * 255;
+        if (fog) { const u = y / H; c = c * (1 - fog) + (top[k] + (bot[k] - top[k]) * u) * fog; }
         buf[o + k] = alpha >= 0.99 ? c : buf[o + k] * (1 - alpha) + c * alpha;
       }
     }
