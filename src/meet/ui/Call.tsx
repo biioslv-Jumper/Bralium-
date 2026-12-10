@@ -303,7 +303,7 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
             if (p.camId && cam) { try { mm.setCam(await getCamera(p.camId, nd.quality)); } catch (e) { toast((e as MediaError).message, 'erro'); } }
             if (p.micId) { try { const t = await getMic(p.micId); t.enabled = mic; mm.setAudio(t); watchEnd(t, 'mic'); } catch (e) { toast((e as MediaError).message, 'erro'); } }
             if (p.quality) { mm.quality = p.quality; mm.applyBitrates(); if (cam) { try { mm.setCam(await getCamera(nd.camId, p.quality)); } catch { /* mantém */ } } }
-          }} micTrack={m?.localTracks.audio || null} />
+          }} micTrack={m?.localTracks.audio || null} diag={() => mesh.current?.diagnose()} />
         </Modal>
       )}
       <Toasts />
@@ -359,7 +359,7 @@ function TileView({ t, speaking, slow, pinned, onPin }: { t: { key: string; pers
       if (!black) { tries = 0; return; }
       tries++;
       if (tries === 2) { ref.current.srcObject = new MediaStream([vt]); ref.current.play().catch(() => {}); }
-      if (tries === 4 && t.kind === 'screen' && t.self) toast('Sua tela está sendo capturada preta. Pare e compartilhe de novo escolhendo uma "Janela" ou "Guia" em vez da tela inteira. Se continuar, no Chrome desative "Usar aceleração de hardware" (Configurações → Sistema) e reabra.', 'info', 12000);
+      if (tries === 4 && t.kind === 'screen' && t.self) toast('Sua tela está sendo capturada preta. Pare e compartilhe de novo escolhendo uma "Janela" ou "Guia" em vez da tela inteira. Se continuar, no Chrome desative "Usar aceleração de hardware" (Configurações → Sistema) e reabra. Se ainda ficar preta, abra Configurações → "Copiar diagnóstico" e mande para o Claude.', 'info', 14000);
     }, 2000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -446,7 +446,8 @@ function PeoplePanel({ people, selfId, speaking, isOwner, volumes, setVolume, on
   );
 }
 
-function CallSettings({ dev, onChange, micTrack }: { dev: { camId?: string; micId?: string; outId?: string; quality: Quality }; onChange: (p: Partial<{ camId: string; micId: string; outId: string; quality: Quality }>) => void; micTrack: MediaStreamTrack | null }) {
+function CallSettings({ dev, onChange, micTrack, diag }: { dev: { camId?: string; micId?: string; outId?: string; quality: Quality }; onChange: (p: Partial<{ camId: string; micId: string; outId: string; quality: Quality }>) => void; micTrack: MediaStreamTrack | null; diag?: () => Promise<unknown> | undefined }) {
+  const [diagMsg, setDiagMsg] = useState('');
   const [lists, setLists] = useState<Awaited<ReturnType<typeof listDevices>>>({ cams: [], mics: [], outs: [] });
   const [level, setLevel] = useState(0);
   useEffect(() => { listDevices().then(setLists); }, []);
@@ -461,6 +462,13 @@ function CallSettings({ dev, onChange, micTrack }: { dev: { camId?: string; micI
       <DeviceSettings {...lists} v={dev} set={onChange} />
       <div><span className="muted small">Teste do microfone — fale algo:</span>{micTrack ? <Meter level={micTrack.enabled ? level : 0} /> : <p className="muted small">Microfone desligado.</p>}</div>
       {!canPickOutput() && <p className="muted small">Este navegador não permite escolher a saída de áudio (no iPhone o som sai pelo dispositivo padrão).</p>}
+      {diag && <div><button type="button" className="btn" data-testid="btn-diag" onClick={async () => {
+        const gl = document.createElement('canvas').getContext('webgl'); const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+        const info = { quando: new Date().toISOString(), navegador: navigator.userAgent, placa: ext && gl ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '?', ...(await diag() as object) };
+        const txt = JSON.stringify(info, null, 1);
+        try { await navigator.clipboard.writeText(txt); setDiagMsg('Diagnóstico copiado. Cole no chat com o Claude para ele descobrir o problema.'); }
+        catch { setDiagMsg(txt); }
+      }}>Copiar diagnóstico da transmissão</button>{diagMsg && <pre className="muted small" style={{ whiteSpace: 'pre-wrap', maxHeight: 160, overflow: 'auto' }} data-testid="diag-out">{diagMsg}</pre>}</div>}
       <p className="muted small">Atalhos: M microfone · V câmera · S tela · C chat · P participantes · F tela cheia · Esc fecha painéis.</p>
     </div>
   );

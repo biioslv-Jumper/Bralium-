@@ -23,7 +23,7 @@ await startServer();
 const FLAGS = ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--auto-select-desktop-capture-source=Entire screen', '--enable-usermedia-screen-capturing', '--allow-http-screen-capture'];
 const launch = (flags = FLAGS) => chromium.launch({ executablePath: '/usr/bin/google-chrome', args: flags });
 const bA = await launch(), bB = await launch(), bC = await launch();
-const A = await (await bA.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['camera', 'microphone'] })).newPage();
+const A = await (await bA.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['camera', 'microphone', 'clipboard-read', 'clipboard-write'] })).newPage();
 const B = await (await bB.newContext({ ...devices['Pixel 7'], permissions: ['camera', 'microphone'] })).newPage();
 const C = await (await bC.newContext({ viewport: { width: 1200, height: 800 }, permissions: ['camera', 'microphone'] })).newPage();
 const errs = [];
@@ -128,6 +128,15 @@ try {
     const again = await B.waitForFunction(notBlack, null, { timeout: 20000 }).then(() => true, () => false);
     const selfOk = await A.waitForFunction(notBlack, null, { timeout: 10000 }).then(() => true, () => false);
     ok(again && selfOk, 'compartilhar de novo: imagem aparece (não preta) para B e na prévia de A');
+    // diagnóstico: VP8 na tela e números de envio/recebimento
+    await A.getByTestId('btn-settings').click();
+    await A.getByTestId('btn-diag').click();
+    await A.getByTestId('diag-out').waitFor();
+    const diagTxt = await A.evaluate(() => navigator.clipboard.readText().catch(() => document.querySelector('[data-testid=diag-out]').textContent));
+    const dj = JSON.parse(diagTxt);
+    const env = dj.conexoes.flatMap((c) => c.enviados);
+    ok(dj.tela && dj.tela.estado === 'live' && env.some((e) => /VP8/i.test(e.codec || '') && e.enviados > 0), 'diagnóstico copiado: tela ao vivo, vídeo indo em VP8 (' + env.map((e) => e.codec).join(', ') + ')');
+    await A.keyboard.press('Escape');
     await A.getByTestId('btn-screen').click();
     await B.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
   }

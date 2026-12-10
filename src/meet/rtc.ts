@@ -79,7 +79,7 @@ export class Mesh {
     peer.tracksAdded = true;
     for (const kind of ['audio', 'cam', 'screen', 'screenAudio'] as const) {
       const t = this.local[kind];
-      if (t && !peer.senders.has(kind)) peer.senders.set(kind, peer.pc.addTrack(t, kind === 'screen' || kind === 'screenAudio' ? this.screenStream : this.camStream));
+      if (t && !peer.senders.has(kind)) { const snd = peer.pc.addTrack(t, kind === 'screen' || kind === 'screenAudio' ? this.screenStream : this.camStream); peer.senders.set(kind, snd); preferVp8(peer.pc, snd); }
     }
     this.applyBitrates();
   }
@@ -179,7 +179,7 @@ export class Mesh {
       if (!p.tracksAdded) continue; // vai receber tudo quando a conexão começar
       const sender = p.senders.get(kind);
       if (t && sender) { sender.replaceTrack(t).catch(() => {}); continue; }
-      if (t && !sender) p.senders.set(kind, p.pc.addTrack(t, stream));
+      if (t && !sender) { const snd = p.pc.addTrack(t, stream); p.senders.set(kind, snd); preferVp8(p.pc, snd); }
       if (!t && sender) {
         if (kind === 'cam' || kind === 'audio') sender.replaceTrack(null).catch(() => {}); // mantém o canal (religar é instantâneo)
         else { try { p.pc.removeTrack(sender); } catch { /* já removido */ } p.senders.delete(kind); }
@@ -234,6 +234,29 @@ export class Mesh {
     }
   }
 
+  /** Números da transmissão (para descobrir por que uma tela chega preta). */
+  async diagnose() {
+    const out: Record<string, unknown>[] = [];
+    for (const [id, p] of this.peers) {
+      const row: Record<string, unknown> = { peer: id, estado: p.pc.connectionState };
+      try {
+        const st = await p.pc.getStats();
+        const codecs: Record<string, string> = {};
+        st.forEach((r) => { if (r.type === 'codec') codecs[r.id] = r.mimeType; });
+        const enviados: unknown[] = [], recebidos: unknown[] = [];
+        st.forEach((r) => {
+          if (r.kind !== 'video') return;
+          if (r.type === 'outbound-rtp') enviados.push({ codec: codecs[r.codecId], w: r.frameWidth, h: r.frameHeight, fps: r.framesPerSecond, codificados: r.framesEncoded, enviados: r.framesSent, kbps: r.targetBitrate ? Math.round(r.targetBitrate / 1000) : undefined, limite: r.qualityLimitationReason, encoder: r.encoderImplementation, conteudo: r.contentType });
+          if (r.type === 'inbound-rtp') recebidos.push({ codec: codecs[r.codecId], w: r.frameWidth, h: r.frameHeight, fps: r.framesPerSecond, decodificados: r.framesDecoded, perdidos: r.packetsLost, travadas: r.freezeCount, decoder: r.decoderImplementation, keyframes: r.keyFramesDecoded });
+        });
+        Object.assign(row, { enviados, recebidos });
+      } catch (e) { row.erro = (e as Error).message; }
+      out.push(row);
+    }
+    const scr = this.local.screen;
+    return { tela: scr ? { estado: scr.readyState, mudo: scr.muted, ...scr.getSettings() } : null, conexoes: out };
+  }
+
   /** Rede mudou (wi-fi ↔ 4G): reinicia o ICE de todos. */
   restartAll() { for (const p of this.peers.values()) p.pc.restartIce(); }
 
@@ -243,4 +266,18 @@ export class Mesh {
     this.peers.clear();
     for (const t of Object.values(this.local)) t?.stop();
   }
+}
+
+/** Prefere VP8 no vídeo: é codificado por software em todo lugar. Algumas placas no Windows geram
+ *  quadros pretos ao codificar a tela em H.264 por hardware; o VP8 evita isso e todo navegador decodifica. */
+function preferVp8(pc: RTCPeerConnection, sender: RTCRtpSender) {
+  try {
+    if (sender.track?.kind !== 'video') return;
+    const tr = pc.getTransceivers().find((t) => t.sender === sender);
+    const caps = RTCRtpReceiver.getCapabilities?.('video')?.codecs;
+    if (!tr || !caps || typeof tr.setCodecPreferences !== 'function') return;
+    const vp8 = caps.filter((c) => /vp8/i.test(c.mimeType));
+    if (!vp8.length) return;
+    tr.setCodecPreferences([...vp8, ...caps.filter((c) => !/vp8/i.test(c.mimeType))]);
+  } catch { /* navegador sem suporte: usa o padrão */ }
 }
