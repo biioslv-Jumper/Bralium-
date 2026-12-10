@@ -137,6 +137,7 @@ try {
     const env = dj.conexoes.flatMap((c) => c.enviados);
     ok(dj.tela && dj.tela.estado === 'live' && env.some((e) => /VP8/i.test(e.codec || '') && e.enviados > 0), 'diagnóstico copiado: tela ao vivo, vídeo indo em VP8 (' + env.map((e) => e.codec).join(', ') + ')');
     await A.keyboard.press('Escape');
+    { const la = await remoteAudioLevel(A), lb = await remoteAudioLevel(B); console.log('   som durante a tela:', la.toFixed(4), lb.toFixed(4)); ok(la > 0.005 && lb > 0.005, 'durante o compartilhamento de tela, os dois continuam se ouvindo'); }
     await A.getByTestId('btn-screen').click();
     await B.waitForFunction(() => !document.querySelector('[data-testid=tile-screen]'), null, { timeout: 10000 });
   }

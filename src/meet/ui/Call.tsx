@@ -219,6 +219,24 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
   const openPanel = (p: Panel) => { setPanel((cur) => (cur === p ? null : p)); if (p === 'chat') setUnread(0); };
 
   // ---------- quem está falando ----------
+  // Avisa quando a ligação direta com alguém não sai (rede/operadora bloqueando — precisa do servidor de retransmissão TURN)
+  const warned = useRef(new Set<string>());
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const mm = mesh.current; if (!mm) return;
+      for (const [id, pr] of mm.peers) {
+        const since = (pr as unknown as { _since?: number })._since ??= Date.now();
+        if (pr.state === 'connected') { (pr as unknown as { _since?: number })._since = Date.now(); warned.current.delete(id); continue; }
+        if (Date.now() - since > 15000 && !warned.current.has(id)) {
+          warned.current.add(id);
+          const who = peopleRef.current.find((x) => x.id === id)?.name || 'um participante';
+          const turn = mm.iceServers.some((s) => JSON.stringify(s.urls).includes('turn'));
+          toast(`Não consegui ligar com ${who}: a rede (wi-fi ou operadora) está bloqueando a conexão direta${turn ? '. Tentando de novo…' : ', e falta configurar o servidor de retransmissão (TURN). Sem ele, voz, vídeo e tela não passam.'}`, 'erro', 15000);
+        }
+      }
+    }, 3000);
+    return () => clearInterval(iv);
+  }, []);
   const meters = useRef(new Map<string, ReturnType<typeof levelMeter>>());
   useEffect(() => {
     const iv = setInterval(() => {
@@ -264,9 +282,9 @@ export function Call({ cloud, roomId, me, choice, onLeave }: { cloud: Cloud; roo
       </header>
       {(!online || conn === 'reconectando') && <div className="banner" role="alert" data-testid="reconnecting">{!online ? 'Sem internet. Esperando a conexão voltar…' : 'Reconectando…'}</div>}
       <main className={'stage ' + (stage ? 'spot' : 'grid')} data-count={rest.length}>
-        {stage && <div className="big"><TileView t={stage} speaking={speaking.has(stage.person.id) && stage.kind === 'cam'} slow={!!m?.peers.get(stage.person.id)?.slow} pinned onPin={() => setPinned(pinned === stage.key ? '__none' : stage.key)} /></div>}
+        {stage && <div className="big"><TileView t={stage} speaking={speaking.has(stage.person.id) && stage.kind === 'cam'} slow={!!m?.peers.get(stage.person.id)?.slow} conn={m?.peers.get(stage.person.id)?.state} pinned onPin={() => setPinned(pinned === stage.key ? '__none' : stage.key)} /></div>}
         <div className={stage ? 'strip' : 'tiles'} style={stage ? undefined : gridStyle(rest.length)}>
-          {rest.map((t) => <TileView key={t.key} t={t} speaking={speaking.has(t.person.id) && t.kind === 'cam'} slow={!!m?.peers.get(t.person.id)?.slow} pinned={false} onPin={() => setPinned(t.key)} />)}
+          {rest.map((t) => <TileView key={t.key} t={t} speaking={speaking.has(t.person.id) && t.kind === 'cam'} slow={!!m?.peers.get(t.person.id)?.slow} conn={m?.peers.get(t.person.id)?.state} pinned={false} onPin={() => setPinned(t.key)} />)}
         </div>
       </main>
       {others.map((p) => { const s = m?.peers.get(p.id)?.audio; return s ? <AudioOut key={p.id} stream={s} volume={volumes[p.id] ?? 1} sink={dev.outId} /> : null; })}
@@ -339,7 +357,7 @@ function isBlack(v: HTMLVideoElement): boolean {
   } catch { return false; }
 }
 
-function TileView({ t, speaking, slow, pinned, onPin }: { t: { key: string; person: Person; stream: MediaStream | null; kind: 'cam' | 'screen'; self: boolean }; speaking: boolean; slow: boolean; pinned: boolean; onPin: () => void }) {
+function TileView({ t, speaking, slow, pinned, onPin, conn }: { t: { key: string; person: Person; stream: MediaStream | null; kind: 'cam' | 'screen'; self: boolean }; speaking: boolean; slow: boolean; pinned: boolean; onPin: () => void; conn?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const showVideo = !!t.stream && (t.kind === 'screen' || t.person.cam);
   // Um MediaStream novo por faixa de vídeo: trocar a faixa dentro do mesmo stream deixa o <video> preto em alguns navegadores.
@@ -373,6 +391,7 @@ function TileView({ t, speaking, slow, pinned, onPin }: { t: { key: string; pers
         <span>{t.kind === 'screen' ? `Tela de ${t.self ? 'você' : p.name}` : t.self ? `${p.name} (você)` : p.name}</span>
         {p.owner && t.kind === 'cam' && <span className="tag">organizador</span>}
         {slow && <span className="slow" title="Conexão lenta"><I n="wifi" s={14} /></span>}
+        {!t.self && conn && conn !== 'connected' && <span className="connst" data-testid="conn-state">{conn === 'failed' || conn === 'disconnected' ? 'Sem conexão' : 'Conectando…'}</span>}
       </div>
       <button className="pinb" onClick={onPin} aria-label={pinned ? 'Desafixar' : 'Fixar em destaque'}><I n="pin" s={16} /></button>
     </div>

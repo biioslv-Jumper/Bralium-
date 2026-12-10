@@ -147,3 +147,4 @@ select.in { padding-right: 8px; }
 }
 
 .cb.dim { opacity: .45; }
+.connst { position: absolute; top: 8px; left: 8px; background: rgba(200,40,40,.85); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
