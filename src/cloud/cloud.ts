@@ -59,7 +59,7 @@ export class Cloud {
   }
   signOut() { this.setSession(null); }
 
-  // ---------- login com senha (Rafa Meet) ----------
+  // ---------- login com senha (Meet Flare) ----------
   async signUp(email: string, password: string, data: Record<string, unknown> = {}, redirectTo?: string): Promise<'ok' | 'confirmar'> {
     const j = await (await this.req('/auth/v1/signup' + (redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''), { method: 'POST', body: JSON.stringify({ email, password, data }) }, false)).json();
     if (j.access_token) { this.setSession(this.fromToken(j, email)); return 'ok'; }

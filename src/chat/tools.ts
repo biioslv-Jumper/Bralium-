@@ -62,7 +62,7 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
     },
     {
       name: 'criar_reuniao',
-      description: 'Cria uma sala de reunião de vídeo no Rafa Meet e devolve o link de convite.',
+      description: 'Cria uma sala de reunião de vídeo no Meet Flare e devolve o link de convite.',
       parameters: { type: 'object', properties: { nome: { type: 'string', description: 'Nome da reunião' }, limite: { type: 'number', description: 'Máximo de participantes (2 a 50)' } }, required: ['nome'] },
       run: async (a) => {
         const c = need();
@@ -100,7 +100,7 @@ export const SYSTEM = `Você é o Rafa AI, um assistente pessoal em português d
 Você roda num PC da casa do usuário. Quando não souber algo, diga que não sabe; não invente fatos.
 Ferramentas disponíveis:
 - criar_video: para qualquer pedido de vídeo/animação/short (gera no Rafa Studio).
-- criar_reuniao: para criar reunião de vídeo (Rafa Meet).
+- criar_reuniao: para criar reunião de vídeo (Meet Flare).
 - criar_3d: para modelos, personagens animados e cenários 3D (gera na hora, aparece no chat).
 - tarefa_no_pc: para pedir algo aos PCs (3D com vídeo .mp4, treino). SEMPRE avise que a tarefa espera confirmação no painel.
 - calcular: para QUALQUER conta, porcentagem, equação ou estatística. Nunca faça conta de cabeça: chame calcular e use o resultado dela. Para problemas com texto, monte a expressão e explique o passo a passo.

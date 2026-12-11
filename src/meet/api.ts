@@ -1,4 +1,4 @@
-// Salas do Rafa Meet no Supabase (tabela meet_rooms + função meet_get_room) e login.
+// Salas do Meet Flare no Supabase (tabela meet_rooms + função meet_get_room) e login.
 import { Cloud, Session } from '../cloud/cloud';
 
 declare const __SUPABASE_URL__: string;
@@ -38,7 +38,7 @@ export function parseRoom(input: string): string | null {
 }
 
 export async function createRoom(c: Cloud, name: string, settings: RoomSettings): Promise<Room> {
-  const s = { ...DEFAULT_SETTINGS, ...settings, maxParticipants: Math.max(2, Math.min(50, Math.round(settings.maxParticipants || 8))) };
+  const s = { ...DEFAULT_SETTINGS, ...settings, maxParticipants: Math.max(2, Math.min(100, Math.round(settings.maxParticipants || 8))) };
   const n = name.trim().slice(0, 80) || 'Reunião';
   for (let i = 0; i < 3; i++) {
     try {
@@ -54,13 +54,6 @@ export async function getRoom(c: Cloud, id: string): Promise<Room | null> {
 }
 export async function updateRoom(c: Cloud, id: string, patch: Partial<Pick<Room, 'name' | 'settings' | 'locked' | 'ended' | 'blocked'>>) {
   await c.update('meet_rooms', `id=eq.${encodeURIComponent(id)}`, patch);
-}
-export async function iceServers(c: Cloud): Promise<RTCIceServer[]> {
-  try {
-    const j = await c.fn<{ iceServers: RTCIceServer[] }>('ice-servers');
-    if (j?.iceServers?.length) return j.iceServers;
-  } catch { /* sem função: só STUN */ }
-  return [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 }
 export function remember(id: string, name: string) {
   const r = stored().recent.filter((x) => x.id !== id);

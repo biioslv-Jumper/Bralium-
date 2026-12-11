@@ -9,7 +9,7 @@ Endereço: **https://rafa-studio-ai.vercel.app/chat**
   | Ferramenta | O que faz |
   |---|---|
   | `criar_video` | gera um link que abre o Rafa Studio e roda o AI Director com o pedido |
-  | `criar_reuniao` | cria uma sala no Rafa Meet e devolve o link de convite |
+  | `criar_reuniao` | cria uma sala no Meet Flare e devolve o link de convite |
   | `tarefa_no_pc` | cria uma tarefa (render, 3D, treino, arquivos) que **espera sua confirmação no painel** |
 - **Aprendizado:** 👍/👎 (com motivo) em cada resposta vai para o painel (Aprendizado) e para os dados de treino (JSONL).
 - Conversas ficam **no aparelho** (privacidade). Login (mesmo e-mail do painel) só é preciso para reunião, tarefas e avaliações.

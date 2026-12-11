@@ -63,7 +63,7 @@ export async function getMic(deviceId?: string): Promise<MediaStreamTrack> {
 }
 
 export async function getScreen(): Promise<MediaStream> {
-  if (hasAndroidScreen()) return getAndroidScreen(); // app Android do Rafa Meet
+  if (hasAndroidScreen()) return getAndroidScreen(); // app Android do Meet Flare
   try {
     // o próprio navegador mostra a escolha: tela inteira, janela ou aba
     const s = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 30 } }, audio: true, ...({ selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include' } as object) });

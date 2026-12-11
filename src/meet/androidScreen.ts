@@ -1,4 +1,4 @@
-// Compartilhar a tela pelo app Android do Rafa Meet. O navegador do celular não deixa capturar a tela, mas
+// Compartilhar a tela pelo app Android do Meet Flare. O navegador do celular não deixa capturar a tela, mas
 // o app captura (MediaProjection) e manda as imagens para esta página, que vira um vídeo normal da chamada.
 import { MediaError } from './media';
 
@@ -10,7 +10,7 @@ type Gen = MediaStreamTrack & { writable: WritableStream<VideoFrame> };
 
 export function getAndroidScreen(maxSize = 1280, fps = 10): Promise<MediaStream> {
   const b = bridge();
-  if (!b) return Promise.reject(new MediaError('unsupported', 'Abra pelo app Rafa Meet para compartilhar a tela do celular.'));
+  if (!b) return Promise.reject(new MediaError('unsupported', 'Abra pelo app Meet Flare para compartilhar a tela do celular.'));
   return new Promise((resolve, reject) => {
     const G = (window as unknown as { MediaStreamTrackGenerator?: new (o: { kind: string }) => Gen }).MediaStreamTrackGenerator;
     let track: MediaStreamTrack;

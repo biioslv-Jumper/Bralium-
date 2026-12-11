@@ -42,9 +42,9 @@ O app aprende o seu gosto com as notas 👍/👎 e com as correções que você 
 
 Supabase (login só para e-mails liberados) + painel em `/admin.html` com o que a IA aprendeu, mudanças, tempo de treino, sugestões e tarefas dos PCs. Veja [docs/NUVEM.md](docs/NUVEM.md).
 
-## Rafa Meet (reuniões de vídeo)
+## Meet Flare (reuniões de vídeo)
 
-Vídeo, áudio, compartilhamento de tela e chat em tempo real (WebRTC), com salas, organizador e layout para celular: `/meet`. Arquitetura, instalação, TURN, testes e limitações em [docs/MEET.md](docs/MEET.md).
+*Conecte. Colabore. Compartilhe.* Vídeo, áudio, tela, chat, mão levantada, reações e moderação, com o servidor de mídia LiveKit (SFU): `/meet`. Arquitetura, configuração, testes e o plano por etapas em [docs/MEET.md](docs/MEET.md).
 
 ## Rafa AI (chat)
 

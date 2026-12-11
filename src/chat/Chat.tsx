@@ -1,5 +1,5 @@
 // Rafa AI — chat no estilo ChatGPT, com o cérebro rodando no PC (Ollama) e ferramentas
-// (vídeo no Rafa Studio, reunião no Rafa Meet, tarefas nos PCs com confirmação).
+// (vídeo no Rafa Studio, reunião no Meet Flare, tarefas nos PCs com confirmação).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Cloud, Session } from '../cloud/cloud';
 import { I } from '../meet/ui/icons';
@@ -210,7 +210,7 @@ export function ChatApp() {
           ))}
         </div>
         <div className="sidef">
-          <a className="sidelink" href="/meet">Rafa Meet</a><a className="sidelink" href="/">Rafa Studio</a><a className="sidelink" href="/admin.html">Painel</a>
+          <a className="sidelink" href="/meet">Meet Flare</a><a className="sidelink" href="/">Rafa Studio</a><a className="sidelink" href="/admin.html">Painel</a>
           {cloud?.signedIn ? <button className="sidelink" onClick={() => cloud.signOut()} data-testid="chat-logout">Sair ({cloud.session?.email})</button>
             : <button className="sidelink" onClick={() => setModal('login')} data-testid="chat-login">Entrar</button>}
         </div>

@@ -39,6 +39,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/meet/:path*",
+      "destination": "/meet.html"
+    },
+    {
       "source": "/room/:id",
       "destination": "/meet.html"
     },

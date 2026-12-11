@@ -17,15 +17,16 @@
     "dist:linux": "npm run build -- --minify && electron-builder --linux AppImage",
     "build:web": "node scripts/build.mjs --target=browser",
     "test:mobile": "node tests/e2e-mobile.mjs",
-    "meet:local": "node meet-server/server.js",
-    "meet:lan": "node meet-server/server.js --https",
+    "meet:local": "node --import tsx meet-server/server.js",
+    "meet:lan": "node --import tsx meet-server/server.js --https",
     "test:meet": "node tests/e2e-meet.mjs",
     "test:chat": "node tests/e2e-chat.mjs",
     "test:agent": "node --import tsx tests/e2e-agent.mjs && node --import tsx tests/e2e-mcp.mjs && node --import tsx tests/e2e-3d.mjs",
     "agente": "node pc-agent/agent.js"
   },
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "livekit-client": "2.26.3"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

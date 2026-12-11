@@ -1,24 +1,23 @@
-// Rafa Meet — tela inicial, conta e criação de sala. A chamada fica em Call.tsx.
+// Meet Flare — painel principal (início, minhas reuniões, configurações), conta e criação de sala.
+// A chamada fica em Call.tsx; a tela "Pronto para entrar?" em Prejoin.tsx.
 import React, { useEffect, useMemo, useState } from 'react';
 import { hasAndroidScreen } from '../androidScreen';
 import { Cloud, Session } from '../../cloud/cloud';
-import { createRoom, DEFAULT_SETTINGS, makeCloud, parseRoom, remember, RoomSettings, save, stored } from '../api';
+import { createRoom, DEFAULT_SETTINGS, makeCloud, parseRoom, remember, Room, RoomSettings, save, stored, updateRoom } from '../api';
 import { Call } from './Call';
 import { I } from './icons';
 import { Prejoin, JoinChoice } from './Prejoin';
-import { applyTheme, hue, initials, toast, useToasts } from './store';
+import { hue, initials, toast, useToasts } from './store';
 
 export interface Me { id: string; email: string; name: string; avatar: string | null }
+type Section = 'inicio' | 'reunioes' | 'config';
 
 function roomFromUrl(): string | null {
   const m = location.pathname.match(/\/room\/([A-Za-z0-9-]+)/) || location.search.match(/[?&]room=([A-Za-z0-9-]+)/);
   return m ? parseRoom(m[1]) : null;
 }
-export function roomLink(id: string) {
-  const s = stored();
-  const local = !/supabase\.co/.test(s.url) && location.port; // servidor local: link mantém a mesma origem
-  return local ? `${location.origin}/room/${id}` : `${location.origin}/room/${id}`;
-}
+const sectionFromUrl = (): Section => (/\/meet\/reunioes/.test(location.pathname) ? 'reunioes' : /\/meet\/config/.test(location.pathname) ? 'config' : 'inicio');
+export function roomLink(id: string) { return `${location.origin}/room/${id}`; }
 export function go(path: string) { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); }
 
 export function MeetApp() {
@@ -26,15 +25,14 @@ export function MeetApp() {
   const cloud = useMemo(() => makeCloud(setSession), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [me, setMe] = useState<Me | null>(null);
   const [room, setRoom] = useState<string | null>(roomFromUrl());
+  const [section, setSection] = useState<Section>(sectionFromUrl());
   const [joined, setJoined] = useState<JoinChoice | null>(null);
-  const [modal, setModal] = useState<null | 'auth' | 'create' | 'profile' | 'newpass'>(null);
-  const [theme, setTheme] = useState<'auto' | 'dark' | 'light'>(() => { try { return (localStorage.getItem('rafa-meet-theme') as 'auto') || 'auto'; } catch { return 'auto'; } });
+  const [modal, setModal] = useState<null | 'auth' | 'create' | 'newpass'>(null);
 
   useEffect(() => {
-    const on = () => { setRoom(roomFromUrl()); setJoined(null); };
+    const on = () => { setRoom(roomFromUrl()); setSection(sectionFromUrl()); setJoined(null); };
     addEventListener('popstate', on);
-    // volta de links do e-mail (confirmação / nova senha)
-    if (location.hash.includes('access_token')) {
+    if (location.hash.includes('access_token')) { // volta de links do e-mail (confirmação / nova senha)
       const recovery = location.hash.includes('type=recovery');
       cloud.takeSessionFromHash(location.hash);
       history.replaceState(null, '', location.pathname + location.search);
@@ -49,18 +47,31 @@ export function MeetApp() {
   }, [session, cloud]);
 
   if (room && joined) return <Call cloud={cloud} roomId={room} me={me} choice={joined} onLeave={() => { setJoined(null); go('/meet'); }} />;
+  const create = () => (me ? setModal('create') : (toast('Entre na sua conta para criar reuniões.'), setModal('auth')));
+  const nav: [Section, string, string][] = [['inicio', 'home', 'Início'], ['reunioes', 'calendar', 'Minhas reuniões'], ['config', 'gear', 'Configurações']];
   return (
-    <div className="home">
-      <header className="hbar">
-        <div className="brand"><span className="logo" aria-hidden="true"><I n="cam" s={18} /></span>Rafa Meet</div>
-        <button className="ib" aria-label="Alternar tema" onClick={() => { const n = theme === 'dark' ? 'light' : theme === 'light' ? 'auto' : 'dark'; setTheme(n); applyTheme(n); }} title={`Tema: ${theme === 'auto' ? 'automático' : theme === 'dark' ? 'escuro' : 'claro'}`}><I n={theme === 'light' ? 'sun' : 'moon'} /></button>
-        {me ? <button className="me" onClick={() => setModal('profile')} data-testid="profile-btn"><Avatar name={me.name} src={me.avatar} size={32} /><span className="hide-sm">{me.name}</span></button>
-          : <button className="btn ghost" onClick={() => setModal('auth')} data-testid="login-btn">Entrar</button>}
+    <div className="shell">
+      <aside className="sidenav">
+        <button className="brandbtn" onClick={() => go('/meet')} aria-label="Meet Flare — início"><img src="/logo.png" alt="Meet Flare" className="brandlogo" /></button>
+        <nav>{nav.map(([k, ic, label]) => <button key={k} className={'nitem ' + (!room && section === k ? 'on' : '')} onClick={() => go(k === 'inicio' ? '/meet' : `/meet/${k}`)} data-testid={'nav-' + k}><I n={ic} s={20} /> {label}</button>)}</nav>
+        <div className="sfoot">
+          {me ? <button className="mebtn" onClick={() => go('/meet/config')} data-testid="profile-btn"><Avatar name={me.name} src={me.avatar} size={34} /><span><b>{me.name}</b><small className="muted">{me.email}</small></span></button>
+            : <button className="btn primary wide" onClick={() => setModal('auth')} data-testid="login-btn">Entrar</button>}
+        </div>
+      </aside>
+      <header className="mtop">
+        <img src="/logo.png" alt="Meet Flare" className="brandlogo sm" onClick={() => go('/meet')} />
+        {me ? <button className="ib" onClick={() => go('/meet/config')} aria-label="Perfil" data-testid="profile-btn-m"><Avatar name={me.name} src={me.avatar} size={32} /></button>
+          : <button className="btn small primary" onClick={() => setModal('auth')} data-testid="login-btn-m">Entrar</button>}
       </header>
-      {room ? <Prejoin cloud={cloud} roomId={room} me={me} onJoin={setJoined} onBack={() => go('/meet')} onLogin={() => setModal('auth')} />
-        : <Home me={me} onCreate={() => (me ? setModal('create') : (toast('Entre na sua conta para criar reuniões.'), setModal('auth')))} />}
+      <main className="content">
+        {room ? <Prejoin cloud={cloud} roomId={room} me={me} onJoin={setJoined} onBack={() => go('/meet')} onLogin={() => setModal('auth')} />
+          : section === 'reunioes' ? <MyRooms cloud={cloud} me={me} onCreate={create} onLogin={() => setModal('auth')} />
+          : section === 'config' ? <Settings cloud={cloud} me={me} onSaved={setMe} onLogin={() => setModal('auth')} />
+          : <Home me={me} onCreate={create} />}
+      </main>
+      <nav className="tabbar">{nav.map(([k, ic, label]) => <button key={k} className={!room && section === k ? 'on' : ''} onClick={() => go(k === 'inicio' ? '/meet' : `/meet/${k}`)}><I n={ic} s={20} /><span>{label.replace('Minhas ', '')}</span></button>)}</nav>
       {modal === 'auth' && <AuthModal cloud={cloud} onClose={() => setModal(null)} />}
-      {modal === 'profile' && me && <Profile cloud={cloud} me={me} onClose={() => setModal(null)} onSaved={(m) => setMe(m)} />}
       {modal === 'newpass' && <NewPassword cloud={cloud} onClose={() => setModal(null)} />}
       {modal === 'create' && <CreateRoom cloud={cloud} onClose={() => setModal(null)} />}
       <Toasts />
@@ -75,33 +86,63 @@ function Home({ me, onCreate }: { me: Me | null; onCreate: () => void }) {
   const recent = stored().recent;
   const join = () => { const id = parseRoom(code); if (!id) { toast('Código inválido. Ele tem o formato ABCD-1234-EFGH.', 'erro'); return; } go(`/room/${id}`); };
   return (
-    <main className="hero">
-      <section className="heroL">
-        <h1>Reuniões de vídeo simples, rápidas e suas.</h1>
-        <p className="lead">Vídeo, áudio, tela e chat direto no navegador — no computador ou no celular, sem instalar nada.</p>
-        <div className="heroActions">
-          <button className="btn primary big" onClick={onCreate} data-testid="create-btn"><I n="plus" /> Criar reunião</button>
-          <form className="joinf" onSubmit={(e) => { e.preventDefault(); join(); }}>
-            <input className="in" placeholder="Código ou link da reunião" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Código ou link da reunião" data-testid="join-code" />
-            <button className="btn" disabled={!code.trim()} data-testid="join-btn"><I n="enter" s={18} /> Entrar</button>
+    <div className="page">
+      <section className="hero2">
+        <div className="htext">
+          <h1>Conecte. <span>Colabore.</span> Compartilhe.</h1>
+          <p className="lead">{me ? `Olá, ${me.name.split(' ')[0]}! ` : ''}Chamadas de vídeo, áudio e compartilhamento de tela direto no navegador — no computador ou no celular.</p>
+        </div>
+        <div className="actions">
+          <button className="acard primary" onClick={onCreate} data-testid="create-btn"><span className="aico"><I n="cam" s={26} /></span><b>Nova reunião</b><small>Cria uma sala e gera o link</small></button>
+          <form className="acard join" onSubmit={(e) => { e.preventDefault(); join(); }}>
+            <span className="aico"><I n="enter" s={24} /></span><b>Entrar em uma reunião</b>
+            <div className="joinrow"><input className="in" placeholder="Código ou link" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Código ou link da reunião" data-testid="join-code" /><button className="btn primary" disabled={!code.trim()} data-testid="join-btn">Entrar</button></div>
           </form>
         </div>
         {!me && <p className="muted small">Para entrar numa reunião não precisa de conta. Para criar, sim.</p>}
-        {/Android/i.test(navigator.userAgent) && !hasAndroidScreen() && (
-          <a className="btn" href={ANDROID_APK} data-testid="android-app"><I n="screen" s={18} /> Baixar o app Android (para compartilhar a tela)</a>
-        )}
+        {/Android/i.test(navigator.userAgent) && !hasAndroidScreen() && <a className="btn" href={ANDROID_APK} data-testid="android-app"><I n="screen" s={18} /> Baixar o app Android (para compartilhar a tela)</a>}
       </section>
-      <section className="heroR">
-        <div className="mock" aria-hidden="true">{[0, 1, 2, 3].map((i) => <div key={i} className={'mt ' + (i === 1 ? 'talk' : '')}><span style={{ background: `hsl(${i * 80 + 250} 60% 55%)` }} /></div>)}</div>
-        {recent.length > 0 && (
-          <div className="recent">
-            <h3>Recentes</h3>
-            {recent.slice(0, 5).map((r) => <button key={r.id} className="ritem" onClick={() => go(`/room/${r.id}`)}><b>{r.name}</b><span className="muted small">{r.id} · {new Date(r.at).toLocaleDateString('pt-BR')}</span></button>)}
-          </div>
-        )}
+      <section className="panel">
+        <h2>Reuniões recentes</h2>
+        {recent.length ? <div className="rlist">{recent.slice(0, 8).map((r) => <button key={r.id} className="ritem" onClick={() => go(`/room/${r.id}`)}><span className="rico"><I n="cam" s={18} /></span><span className="rtxt"><b>{r.name}</b><small className="muted">{r.id} · {new Date(r.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small></span><I n="enter" s={18} /></button>)}</div>
+          : <p className="muted">As reuniões em que você entrar aparecem aqui.</p>}
       </section>
-    </main>
+    </div>
   );
+}
+
+function MyRooms({ cloud, me, onCreate, onLogin }: { cloud: Cloud; me: Me | null; onCreate: () => void; onLogin: () => void }) {
+  const [list, setList] = useState<Room[] | null>(null);
+  const load = () => cloud.select<Room>('meet_rooms', 'select=*&order=created_at.desc&limit=50').then(setList).catch(() => setList([]));
+  useEffect(() => { if (me) load(); }, [me]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!me) return <div className="page"><section className="panel"><h2>Minhas reuniões</h2><p className="muted">Entre na sua conta para ver e gerenciar as reuniões que você criou.</p><button className="btn primary" onClick={onLogin}>Entrar</button></section></div>;
+  return (
+    <div className="page">
+      <section className="panel">
+        <div className="phead"><h2>Minhas reuniões</h2><button className="btn primary" onClick={onCreate} data-testid="create-btn-2"><I n="plus" s={18} /> Nova reunião</button></div>
+        {list === null ? <div className="spin" /> : !list.length ? <p className="muted">Você ainda não criou reuniões.</p> : (
+          <div className="rlist" data-testid="my-rooms">{list.map((r) => (
+            <div key={r.id} className="ritem static">
+              <span className={'rico ' + (r.ended ? 'off' : '')}><I n={r.ended ? 'close' : r.locked ? 'lock' : 'cam'} s={18} /></span>
+              <span className="rtxt"><b>{r.name}</b><small className="muted">{r.id} · criada {new Date(r.created_at).toLocaleDateString('pt-BR')} · até {r.settings.maxParticipants} pessoas{r.ended ? ' · encerrada' : r.locked ? ' · trancada' : ''}</small></span>
+              <div className="ractions">
+                {!r.ended && <button className="btn small primary" onClick={() => go(`/room/${r.id}`)}>Entrar</button>}
+                {!r.ended && <button className="ib small" title="Copiar link" aria-label="Copiar link" onClick={() => navigator.clipboard.writeText(roomLink(r.id)).then(() => toast('Link copiado!', 'ok'), () => {})}><I n="copy" s={16} /></button>}
+                {!r.ended && <button className="ib small" title="Encerrar" aria-label="Encerrar reunião" onClick={async () => { if (!confirm(`Encerrar "${r.name}"? O link deixa de funcionar.`)) return; await updateRoom(cloud, r.id, { ended: true }); load(); }}><I n="close" s={16} /></button>}
+                <button className="ib small danger" title="Apagar" aria-label="Apagar reunião" data-testid="delete-room" onClick={async () => { if (!confirm(`Apagar "${r.name}" do histórico?`)) return; await cloud.remove('meet_rooms', `id=eq.${encodeURIComponent(r.id)}`); load(); }}><I n="trash" s={16} /></button>
+              </div>
+            </div>
+          ))}</div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Settings({ cloud, me, onSaved, onLogin }: { cloud: Cloud; me: Me | null; onSaved: (m: Me) => void; onLogin: () => void }) {
+  if (!me) return <div className="page"><section className="panel"><h2>Configurações</h2><p className="muted">Entre na sua conta para editar o perfil.</p><button className="btn primary" onClick={onLogin}>Entrar</button></section></div>;
+  return <div className="page"><section className="panel narrow"><h2>Seu perfil</h2><Profile cloud={cloud} me={me} onSaved={onSaved} /></section>
+    <section className="panel narrow"><h2>Segurança</h2><ChangePassword cloud={cloud} /></section></div>;
 }
 
 export function Avatar({ name, src, size = 40 }: { name: string; src?: string | null; size?: number }) {
@@ -158,10 +199,10 @@ function humanAuth(m: string) {
   return m.replace(/^Supabase \d+: /, '');
 }
 
-function Profile({ cloud, me, onClose, onSaved }: { cloud: Cloud; me: Me; onClose: () => void; onSaved: (m: Me) => void }) {
+function Profile({ cloud, me, onSaved }: { cloud: Cloud; me: Me; onSaved: (m: Me) => void }) {
   const [name, setName] = useState(me.name); const [avatar, setAvatar] = useState(me.avatar); const [busy, setBusy] = useState(false);
   const pick = async (f: File) => {
-    // reduz a foto para 160 px (fica dentro do perfil, sem servidor de arquivos)
+    // reduz a foto para 160 px (fica no perfil, sem servidor de arquivos)
     const img = await createImageBitmap(f);
     const c = document.createElement('canvas'); c.width = c.height = 160;
     const s = Math.min(img.width, img.height);
@@ -169,19 +210,29 @@ function Profile({ cloud, me, onClose, onSaved }: { cloud: Cloud; me: Me; onClos
     setAvatar(c.toDataURL('image/jpeg', 0.82));
   };
   return (
-    <Modal title="Seu perfil" onClose={onClose}>
-      <div className="form">
-        <div className="prow"><Avatar name={name} src={avatar} size={72} /><label className="btn small">Trocar foto<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} data-testid="avatar-input" /></label>{avatar && <button className="link" onClick={() => setAvatar(null)}>remover</button>}</div>
-        <label>Nome<input className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} data-testid="profile-name" /></label>
-        <p className="muted small">{me.email}</p>
+    <div className="form">
+      <div className="prow"><Avatar name={name} src={avatar} size={72} /><label className="btn small">Trocar foto<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} data-testid="avatar-input" /></label>{avatar && <button className="link" onClick={() => setAvatar(null)}>remover</button>}</div>
+      <label>Nome de exibição<input className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} data-testid="profile-name" /></label>
+      <p className="muted small">{me.email}</p>
+      <div className="row2">
         <button className="btn primary" disabled={busy || !name.trim()} data-testid="profile-save" onClick={async () => {
           setBusy(true);
-          try { await cloud.updateUser({ data: { name: name.trim(), avatar } }); onSaved({ ...me, name: name.trim(), avatar }); toast('Perfil salvo', 'ok'); onClose(); }
+          try { await cloud.updateUser({ data: { name: name.trim(), avatar } }); onSaved({ ...me, name: name.trim(), avatar }); toast('Perfil salvo', 'ok'); }
           catch (e) { toast(humanAuth((e as Error).message), 'erro'); } finally { setBusy(false); }
         }}>Salvar</button>
-        <button className="btn ghost" onClick={() => { cloud.signOut(); onClose(); toast('Você saiu da conta.'); }} data-testid="logout">Sair da conta</button>
+        <button className="btn ghost" onClick={() => { cloud.signOut(); toast('Você saiu da conta.'); go('/meet'); }} data-testid="logout">Sair da conta</button>
       </div>
-    </Modal>
+    </div>
+  );
+}
+
+function ChangePassword({ cloud }: { cloud: Cloud }) {
+  const [p, setP] = useState(''); const [busy, setBusy] = useState(false);
+  return (
+    <form className="form" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await cloud.updateUser({ password: p }); setP(''); toast('Senha alterada!', 'ok'); } catch (er) { toast(humanAuth((er as Error).message), 'erro'); } finally { setBusy(false); } }}>
+      <label>Nova senha<input className="in" type="password" minLength={8} required value={p} onChange={(e) => setP(e.target.value)} autoComplete="new-password" data-testid="new-pass" /></label>
+      <button className="btn" disabled={busy || p.length < 8}>Alterar senha</button>
+    </form>
   );
 }
 
@@ -208,9 +259,8 @@ function CreateRoom({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
         catch (er) { toast((er as Error).message.replace(/^Supabase \d+: /, ''), 'erro'); } finally { setBusy(false); }
       }}>
         <label>Nome da sala<input className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required data-testid="room-name" /></label>
-        <label>Limite de participantes<input className="in" type="number" min={2} max={50} value={s.maxParticipants} onChange={(e) => setS({ ...s, maxParticipants: Number(e.target.value) })} data-testid="room-max" /></label>
-        <p className="muted small">Até 6–8 pessoas a conexão é direta entre todos (melhor qualidade). Acima disso, recomendamos um servidor de mídia (veja o README).</p>
-        {tog('requireName', 'Exigir nome antes de entrar')}
+        <label>Limite de participantes<input className="in" type="number" min={2} max={100} value={s.maxParticipants} onChange={(e) => setS({ ...s, maxParticipants: Number(e.target.value) })} data-testid="room-max" /></label>
+                {tog('requireName', 'Exigir nome antes de entrar')}
         {tog('allowScreen', 'Permitir compartilhar a tela')}
         {tog('allowMic', 'Permitir entrar com microfone')}
         {tog('allowCam', 'Permitir entrar com câmera')}

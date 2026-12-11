@@ -1,9 +1,9 @@
-// Servidor local do Rafa Meet — implementa a mesma API que o app usa no Supabase:
+// Servidor local do Meet Flare — implementa a mesma API que o app usa no Supabase:
 //   Auth (cadastro/login com senha, sessão, recuperação), REST (salas), RPC (meet_get_room),
-//   Edge Function (ice-servers) e Realtime (WebSocket Phoenix com broadcast + presence).
-// Use para rodar sem nuvem (rede local) e para os testes automáticos.
-//   node meet-server/server.js            → http://localhost:5180
-//   node meet-server/server.js --https    → https na rede local (certificado próprio)
+//   Edge Function livekit-token (a MESMA lógica da nuvem) e, para testes, uma sala LiveKit falsa
+//   (/rtc + /twirp) — com LIVEKIT_URL/API_KEY/API_SECRET no .env ele usa o LiveKit de verdade.
+//   node --import tsx meet-server/server.js            → http://localhost:5180
+//   node --import tsx meet-server/server.js --https    → https na rede local (certificado próprio)
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -66,7 +66,7 @@ const ROOM_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 function cleanSettings(s) {
   s = s && typeof s === 'object' ? s : {};
-  return { maxParticipants: Math.max(2, Math.min(50, Number(s.maxParticipants) || 8)), requireName: s.requireName !== false, allowScreen: s.allowScreen !== false, allowMic: s.allowMic !== false, allowCam: s.allowCam !== false };
+  return { maxParticipants: Math.max(2, Math.min(100, Number(s.maxParticipants) || 8)), requireName: s.requireName !== false, allowScreen: s.allowScreen !== false, allowMic: s.allowMic !== false, allowCam: s.allowCam !== false };
 }
 const publicRoom = (r) => r && ({ id: r.id, name: r.name, owner_id: r.owner_id, settings: r.settings, locked: r.locked, ended: r.ended, blocked: r.blocked, created_at: r.created_at });
 
@@ -76,11 +76,12 @@ function limited(key) { const t = (tries.get(key) || []).filter((x) => Date.now(
 
 // ---------------- HTTP ----------------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const VENDOR_FAKE = process.env.MEET_FAKE_LIVEKIT ? path.join(ROOT, 'tests/fake-livekit.js') : null;
 function handler(req, res) {
   const u = new URL(req.url, 'http://x');
   res.setHeader('access-control-allow-origin', '*');
   res.setHeader('access-control-allow-headers', 'apikey, authorization, content-type, prefer, x-client-info');
-  res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, OPTIONS');
+  res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.end();
   if (!/^\/(auth|rest|functions)\//.test(u.pathname)) return serveStatic(u.pathname, res);
   let body = '';
@@ -93,7 +94,8 @@ function handler(req, res) {
 }
 function send(res, code, obj) { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(obj === undefined ? '' : JSON.stringify(obj)); }
 function serveStatic(p, res) {
-  let f = p === '/' || p === '/meet' || p.startsWith('/room/') ? 'meet.html' : p === '/chat' ? 'chat.html' : decodeURIComponent(p).replace(/^\/+/, '');
+  if (VENDOR_FAKE && p === '/vendor/livekit-client.umd.js') { res.setHeader('content-type', 'text/javascript'); return fs.createReadStream(VENDOR_FAKE).pipe(res); }
+  let f = p === '/' || p === '/meet' || p.startsWith('/meet/') || p.startsWith('/room/') ? 'meet.html' : p === '/chat' ? 'chat.html' : decodeURIComponent(p).replace(/^\/+/, '');
   const full = path.join(DIST, f);
   if (!full.startsWith(DIST) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.statusCode = 404; return res.end('não encontrado'); }
   res.setHeader('content-type', MIME[path.extname(full)] || 'application/octet-stream');
@@ -149,11 +151,22 @@ function api(req, u, j, res) {
     }
     return send(res, 200, pubUser(me));
   }
-  // ---- Edge Function: servidores ICE (STUN/TURN vindos do .env, nunca do código) ----
-  if (p === '/functions/v1/ice-servers') {
-    const servers = [{ urls: (process.env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478').split(',') }];
-    if (process.env.TURN_URLS) servers.push({ urls: process.env.TURN_URLS.split(','), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
-    return send(res, 200, { iceServers: servers });
+  // ---- Edge Function livekit-token: mesma lógica da nuvem (supabase/functions/livekit-token/logic.ts) ----
+  if (p === '/functions/v1/livekit-token') {
+    const bearer = (req.headers.authorization || '').replace(/^Bearer /, '');
+    import('../supabase/functions/livekit-token/logic.ts').then(async ({ handle, lkCall, HttpError }) => {
+      const env = lkEnv();
+      const deps = {
+        env,
+        room: async (id) => db.rooms.find((r) => r.id === id) || null,
+        user: async (t) => { const a = verify(t); const u = a && db.users.find((x) => x.id === a.sub); return u ? { id: u.id, email: u.email, name: u.meta?.name, avatar: u.meta?.avatar || null } : null; },
+        setRoom: async (id, patch) => { const r = db.rooms.find((x) => x.id === id); if (r) Object.assign(r, patch); persist(); },
+        lk: (m, b, t) => (process.env.LIVEKIT_URL ? lkCall(env.url, m, b, t) : fakeTwirp(m, b, t)),
+      };
+      try { send(res, 200, await handle(deps, j || {}, bearer.split('.').length === 3 ? bearer : null)); }
+      catch (e) { send(res, e instanceof HttpError ? e.status : 500, { error: e.message }); }
+    }).catch((e) => { console.error(e); send(res, 500, { error: 'rode com: node --import tsx meet-server/server.js' }); });
+    return;
   }
   // ---- RPC: sala por ID (sem listar as outras) ----
   if (p === '/rest/v1/rpc/meet_get_room') {
@@ -186,7 +199,12 @@ function api(req, u, j, res) {
       persist();
       return send(res, 204);
     }
-    if (req.method === 'GET') return send(res, 200, db.rooms.filter((r) => r.owner_id === me.id).map(publicRoom));
+    if (req.method === 'GET') return send(res, 200, db.rooms.filter((r) => r.owner_id === me.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(publicRoom));
+    if (req.method === 'DELETE') {
+      const id = (u.searchParams.get('id') || '').replace(/^eq\./, '');
+      db.rooms = db.rooms.filter((r) => !(r.id === id && r.owner_id === me.id)); persist();
+      return send(res, 204);
+    }
   }
   send(res, 404, { message: 'rota desconhecida' });
 }
@@ -194,7 +212,8 @@ function api(req, u, j, res) {
 // ---------------- Realtime (Phoenix v1 JSON: broadcast + presence) ----------------
 const topics = new Map(); // topic -> Map(ws -> { joinRef, key, metas: [{...meta, phx_ref}] })
 function attachRealtime(server) {
-  const wss = new WebSocketServer({ server, path: '/realtime/v1/websocket', maxPayload: 256 * 1024 });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
+  server.on('upgrade', (req, sock, head) => { if (req.url.startsWith('/realtime/v1/websocket')) wss.handleUpgrade(req, sock, head, (ws) => wss.emit('connection', ws, req)); });
   wss.on('connection', (ws) => {
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
@@ -248,6 +267,83 @@ function leave(ws, topic) {
   if (!members.size) topics.delete(topic);
 }
 
+// ---------------- LiveKit falso (só sem LIVEKIT_URL no .env): sala com sinalização, sem mídia ----------------
+// Usado pelos testes com tests/fake-livekit.js. Confere o token igual ao LiveKit (HS256, sala, fontes permitidas).
+const LK_SECRET = process.env.LIVEKIT_API_SECRET || crypto.createHash('sha256').update('lk:' + SECRET).digest('hex');
+function lkEnv() {
+  if (process.env.LIVEKIT_URL) return { url: process.env.LIVEKIT_URL, key: process.env.LIVEKIT_API_KEY, secret: process.env.LIVEKIT_API_SECRET };
+  const proto = process.argv.includes('--https') ? 'wss' : 'ws';
+  return { url: `${proto}://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${PORT}`, key: 'local', secret: LK_SECRET };
+}
+function lkVerify(tok) {
+  const [h, b, s] = String(tok || '').split('.');
+  if (!s) return null;
+  const good = b64u(crypto.createHmac('sha256', LK_SECRET).update(`${h}.${b}`).digest());
+  if (good.length !== s.length || !crypto.timingSafeEqual(Buffer.from(good), Buffer.from(s))) return null;
+  const p = JSON.parse(Buffer.from(b, 'base64url').toString());
+  return p.exp > Date.now() / 1000 ? p : null;
+}
+const lkRooms = new Map(); // nome -> { max, members: Map(identity -> { ws, info }) }
+const lkSend = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
+const lkCast = (room, m, except) => { for (const [id, x] of room.members) if (id !== except) lkSend(x.ws, m); };
+async function fakeTwirp(method, body, token) {
+  const g = lkVerify(token);
+  if (!g?.video?.roomAdmin && !g?.video?.roomCreate) throw new Error('LiveKit falso: token sem permissão');
+  const name = body.name || body.room;
+  const room = lkRooms.get(name);
+  if (method === 'CreateRoom') { if (!room) lkRooms.set(name, { max: body.max_participants || 0, members: new Map() }); else room.max = body.max_participants || room.max; return { name }; }
+  if (!room) return method === 'ListParticipants' ? { participants: [] } : {};
+  if (method === 'ListParticipants') return { participants: [...room.members.values()].map((x) => ({ identity: x.info.identity, tracks: x.info.tracks.map((t) => ({ sid: t.sid, type: t.kind === 'audio' ? 'AUDIO' : 'VIDEO', source: t.source.toUpperCase(), muted: t.muted })) })) };
+  if (method === 'MutePublishedTrack') {
+    const x = room.members.get(body.identity); const t = x?.info.tracks.find((y) => y.sid === body.track_sid);
+    if (t) { t.muted = true; lkSend(x.ws, { t: 'forcemute', sid: t.sid }); lkCast(room, { t: 'mute', identity: body.identity, sid: t.sid, muted: true }, body.identity); }
+    return {};
+  }
+  if (method === 'RemoveParticipant') { const x = room.members.get(body.identity); if (x) { lkSend(x.ws, { t: 'bye', reason: 4 }); x.ws.close(); } return {}; }
+  if (method === 'DeleteRoom') { for (const x of room.members.values()) { lkSend(x.ws, { t: 'bye', reason: 5 }); x.ws.close(); } lkRooms.delete(name); return {}; }
+  throw new Error('LiveKit falso: método ' + method);
+}
+function attachFakeLiveKit(server, wssRealtime) {
+  if (process.env.LIVEKIT_URL) return;
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
+  server.on('upgrade', (req, sock, head) => {
+    if (!req.url.startsWith('/rtc')) return;
+    wss.handleUpgrade(req, sock, head, (ws) => wss.emit('connection', ws, req));
+  });
+  wss.on('connection', (ws, req) => {
+    const g = lkVerify(new URL(req.url, 'http://x').searchParams.get('access_token'));
+    const name = g?.video?.room; const room = name && lkRooms.get(name);
+    if (!g || !g.video.roomJoin || !room) { lkSend(ws, { t: 'error', message: 'token inválido ou sala inexistente' }); return ws.close(); }
+    if (room.max && room.members.size >= room.max) { lkSend(ws, { t: 'error', message: 'sala cheia' }); return ws.close(); }
+    const old = room.members.get(g.sub); if (old) { lkSend(old.ws, { t: 'bye', reason: 2 }); old.ws.close(); }
+    const info = { identity: g.sub, name: g.name || g.sub, metadata: g.metadata || '', attributes: {}, tracks: [] };
+    const sources = g.video.canPublish ? g.video.canPublishSources || ['camera', 'microphone', 'screen_share', 'screen_share_audio'] : [];
+    lkSend(ws, { t: 'joined', room: name, you: { ...info, sources }, participants: [...room.members.values()].map((x) => x.info) });
+    room.members.set(g.sub, { ws, info });
+    lkCast(room, { t: 'pjoin', p: info }, g.sub);
+    ws.on('message', (raw) => {
+      let m; try { m = JSON.parse(raw); } catch { return; }
+      const id = g.sub;
+      if (m.t === 'pub' && m.track && sources.includes(m.track.source)) { info.tracks.push(m.track); lkCast(room, { t: 'pub', identity: id, track: m.track }, id); }
+      else if (m.t === 'unpub') { info.tracks = info.tracks.filter((t) => t.sid !== m.sid); lkCast(room, { t: 'unpub', identity: id, sid: m.sid }, id); }
+      else if (m.t === 'mute') { const t = info.tracks.find((x) => x.sid === m.sid); if (t) { t.muted = !!m.muted; lkCast(room, { t: 'mute', identity: id, sid: m.sid, muted: t.muted }, id); } }
+      else if (m.t === 'attrs' && m.attrs && typeof m.attrs === 'object') { info.attributes = m.attrs; lkCast(room, { t: 'attrs', identity: id, attrs: m.attrs }, id); }
+      else if (m.t === 'data' && typeof m.payload === 'string' && m.payload.length < 100000) {
+        const out = { t: 'data', from: id, topic: m.topic, payload: m.payload };
+        if (Array.isArray(m.to) && m.to.length) for (const to of m.to) { const x = room.members.get(to); if (x) lkSend(x.ws, out); } else lkCast(room, out, id);
+      } else if (m.t === 'speaking') {
+        room.speaking ||= new Set(); if (m.on) room.speaking.add(id); else room.speaking.delete(id);
+        lkCast(room, { t: 'speakers', ids: [...room.speaking] });
+      }
+    });
+    ws.on('close', () => {
+      if (room.members.get(g.sub)?.ws !== ws) return;
+      room.members.delete(g.sub); room.speaking?.delete(g.sub);
+      lkCast(room, { t: 'pleave', identity: g.sub });
+    });
+  });
+}
+
 // ---------------- início ----------------
 let server;
 if (process.argv.includes('--https')) {
@@ -257,8 +353,9 @@ if (process.argv.includes('--https')) {
   server = https.createServer({ key: fs.readFileSync(path.join(dir, 'key.pem')), cert: fs.readFileSync(path.join(dir, 'cert.pem')) }, handler);
 } else server = http.createServer(handler);
 attachRealtime(server);
+attachFakeLiveKit(server);
 server.listen(PORT, HOST, () => {
   const proto = process.argv.includes('--https') ? 'https' : 'http';
-  console.log(`[meet] Rafa Meet local em ${proto}://${HOST === '0.0.0.0' ? 'SEU-IP' : HOST}:${PORT}/meet`);
+  console.log(`[meet] Meet Flare local em ${proto}://${HOST === '0.0.0.0' ? 'SEU-IP' : HOST}:${PORT}/meet`);
 });
 module.exports = { server };

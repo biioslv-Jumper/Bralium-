@@ -1,6 +1,6 @@
 // Compila a interface (React + TypeScript) para dist/ usando esbuild.
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 await import('./gen-skills.mjs'); // skills/ → src/chat/skills.generated.json
@@ -33,13 +33,19 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 copyFileSync(join(root, 'src/admin/admin.html'), join(out, 'admin.html'));
-// Rafa Meet (reuniões de vídeo): meet.html + /room/:id
+// Meet Flare (reuniões de vídeo): meet.html + /room/:id
 await build({
   entryPoints: [join(root, 'src/meet/main.tsx')], bundle: true, outfile: join(out, 'meet.js'), format: 'iife', jsx: 'automatic',
   minify: true, target: ['chrome110', 'safari16', 'firefox115'], logLevel: 'warning',
   define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 copyFileSync(join(root, 'src/meet/meet.html'), join(out, 'meet.html'));
+copyFileSync(join(root, 'src/meet/meet.webmanifest'), join(out, 'meet.webmanifest'));
+for (const f of readdirSync(join(root, 'src/meet/assets'))) copyFileSync(join(root, 'src/meet/assets', f), join(out, f));
+// LiveKit (cliente de mídia do Meet Flare): copiado do node_modules; sem ele o Meet usa a cópia fixa do jsDelivr
+mkdirSync(join(out, 'vendor'), { recursive: true });
+const lkUmd = join(root, 'node_modules/livekit-client/dist/livekit-client.umd.js');
+if (existsSync(lkUmd)) copyFileSync(lkUmd, join(out, 'vendor/livekit-client.umd.js'));
 // Rafa AI (chat): chat.html
 await build({
   entryPoints: [join(root, 'src/chat/main.tsx')], bundle: true, outfile: join(out, 'chat.js'), format: 'iife', jsx: 'automatic',

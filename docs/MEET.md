@@ -1,114 +1,59 @@
-# Rafa Meet — reuniões de vídeo, áudio, tela e chat
+# Meet Flare — reuniões de vídeo
 
-Endereço: **https://rafa-studio-ai.vercel.app/meet** · salas em `/room/ABCD-1234-EFGH`.
+*Conecte. Colabore. Compartilhe.* Endereço: `/meet` (salas em `/room/ABCD-EFGH-JKLM`).
+Identidade: modo escuro, laranja `#FF4D2E` / `#FF8A3D`, fundo `#0D1424`, Montserrat nos títulos e Inter na interface.
 
 ## Arquitetura
 
 ```
- Navegador A ──── WebRTC (áudio, vídeo, tela; criptografado DTLS-SRTP) ──── Navegador B
-     │                                                                         │
-     └──── Sinalização (ofertas, candidatos ICE, chat, presença) ──────────────┘
-            Supabase Realtime (produção)  ou  meet-server/server.js (local)
-     Auth + salas: Supabase Auth + tabela meet_rooms (RLS) · STUN/TURN: Edge Function "ice-servers"
+ Navegador (React)                          Supabase                         LiveKit Cloud (SFU)
+ ───────────────────                        ────────────────────────         ─────────────────────
+ Painel / Minhas reuniões ── REST (RLS) ──► meet_rooms
+ "Pronto para entrar?"   ── RPC ─────────► meet_get_room
+ Chamada ── POST livekit-token ──────────► Edge Function livekit-token ──► Twirp RoomService
+          ◄── token JWT (6 h) ───────────  (chave secreta só aqui)         (CreateRoom, Mute, Remove, Delete)
+          ══ áudio/vídeo/tela/dados (WebRTC + TURN do LiveKit) ════════════════► sala
 ```
 
-| Peça | Arquivo | O que faz |
-|---|---|---|
-| Sinalização | `src/meet/realtime.ts` | Cliente do Supabase Realtime (protocolo Phoenix): broadcast + presença, reconexão com espera progressiva, batimento |
-| Mídia | `src/meet/rtc.ts` | Malha P2P com *perfect negotiation*, anti-colisão, vigia que reinicia o ICE, banda por nº de pessoas, detecção de conexão lenta |
-| Dispositivos | `src/meet/media.ts` | Câmera/microfone/tela/saída, qualidade, mensagens de erro amigáveis, medidor de nível |
-| Salas/Auth | `src/meet/api.ts`, `src/cloud/cloud.ts` | Criar/obter/alterar sala, login com senha, cadastro, recuperação, perfil |
-| Interface | `src/meet/ui/*` | Início, pré-entrada, chamada, chat, participantes, organizador, configurações |
-| Servidor local | `meet-server/server.js` | Mesma API do Supabase (auth, REST, RPC, função, Realtime) para rodar sem nuvem e nos testes |
-| Banco | `supabase/migrations/003_meet.sql` | Tabela `meet_rooms` com RLS + função `meet_get_room` |
-| TURN | `supabase/functions/ice-servers` | Devolve STUN/TURN; credenciais ficam nos secrets |
+- **Mídia pelo LiveKit (SFU):** cada pessoa envia o vídeo uma vez; o servidor repassa. Funciona entre redes diferentes
+  (o LiveKit tem TURN), com simulcast, dynacast, adaptive stream, VP8, DTX e RED no áudio.
+  O antigo modo ponto-a-ponto (sem TURN) foi removido — era a causa da tela preta e do som que não saía.
+- **Token:** gerado só na função `livekit-token`, assinado com `LIVEKIT_API_SECRET` (nunca vai ao navegador).
+  O token diz o que cada um pode publicar (câmera, microfone, tela) conforme as regras da sala; o organizador ganha `roomAdmin`.
+- **Moderação no servidor:** silenciar, silenciar todos, remover (e bloquear a volta), trancar/destrancar e encerrar
+  passam pela função, que confere se quem pediu é o dono da sala. Um participante comum recebe 403.
+- **Chat, mão levantada e reações:** pelo canal de dados da própria sala LiveKit (mensagens privadas usam `destinationIdentities`).
+- **SDK:** `livekit-client` 2.26.3, servido do próprio site (`/vendor`, copiado no build); se faltar, a mesma versão do jsDelivr.
 
-**Por que Supabase Realtime e não WebSocket próprio:** a Vercel não mantém conexões WebSocket abertas;
-o Supabase já tem um servidor de tempo real gerenciado, com o mesmo login. Para rodar sem nuvem, o
-`meet-server` fala exatamente o mesmo protocolo — o app é o mesmo nos dois casos.
+## Configuração (uma vez)
 
-### P2P × SFU
-- **P2P (atual):** cada pessoa envia o vídeo para cada outra. Excelente até **6–8 pessoas** (latência mínima, sem servidor de mídia).
-  Acima disso o upload de cada um cresce (n−1 envios). O app já reduz a resolução/banda automaticamente conforme o número de pessoas.
-- **SFU (próximo passo para salas grandes):** cada um envia 1 vez para um servidor (ex.: LiveKit, mediasoup) que repassa.
-  A interface já separa sinalização (`realtime.ts`) e mídia (`rtc.ts`); trocar `Mesh` por um cliente SFU não muda a UI.
+1. Crie uma conta grátis em <https://cloud.livekit.io> e um projeto.
+2. Em **Settings → Keys**, copie a **URL** (`wss://...livekit.cloud`), a **API Key** e o **API Secret**.
+3. No Supabase, em **Edge Functions → Secrets**, cadastre `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET`.
+   Enquanto não estiverem cadastradas, a chamada mostra: “O servidor de vídeo (LiveKit) ainda não foi configurado…”.
 
-## Rodar localmente
-```bash
-npm install
-npm run build:web          # gera dist-web/ (app, painel e Meet)
-npm run meet:local         # http://localhost:5180/meet
-```
-Teste com duas janelas (uma normal e uma anônima). Câmera e microfone só funcionam em **HTTPS ou localhost**.
+O plano grátis do LiveKit Cloud cobre testes e uso leve (minutos de participante e banda mensais limitados).
 
-### Duas máquinas na mesma rede
-```bash
-npm run meet:lan           # HTTPS com certificado próprio em https://SEU-IP:5180/meet
-```
-No outro aparelho, abra o endereço e aceite o aviso do certificado. Para internet aberta, use a produção (Vercel + Supabase).
+## Rodar local e testar
 
-## Produção (Vercel + Supabase)
-1. Rode as migrações `001`, `002` e `003` no Supabase (SQL Editor).
-2. Supabase → **Authentication → URL Configuration**: Site URL `https://rafa-studio-ai.vercel.app`, Redirect `https://rafa-studio-ai.vercel.app/**`.
-3. Na Vercel, `RAFA_SUPABASE_URL` e `RAFA_SUPABASE_KEY` (chave pública).
-4. Edge Function `ice-servers` publicada (já está). Opcional: configure um TURN nos secrets (abaixo).
-5. HTTPS: a Vercel já entrega HTTPS automaticamente (obrigatório para câmera/microfone).
+- `npm run meet:local` → `http://localhost:5180/meet` (servidor local com a mesma API do Supabase e a **mesma lógica**
+  da função `livekit-token`). Com as três variáveis `LIVEKIT_*` no `.env`, usa o LiveKit de verdade.
+- `npm run test:meet` → teste ponta a ponta com 3–4 navegadores (computador e celular). Sem LiveKit na máquina de teste,
+  ele usa um SDK falso (`tests/fake-livekit.js`) e uma sala falsa no servidor local: testa toda a interface, permissões,
+  moderação e o fluxo de faixas; a mídia remota nesse teste é sintetizada. A mídia real é do LiveKit.
+- `tests/unit/livekit.test.ts` → token (assinatura, permissões, dono x convidado), recusas e moderação.
 
-### STUN/TURN
-- **STUN** (já configurado: Google e Cloudflare) descobre o endereço público — resolve a maioria das conexões.
-- **TURN** retransmite a mídia quando a conexão direta é impossível (4G com CGNAT de algumas operadoras, redes corporativas, firewalls).
-  Sem TURN, **uma parte das chamadas entre redes difíceis não conecta**. Opções:
-  - Cloudflare Calls TURN (camada gratuita generosa) → secrets `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`;
-  - Metered.ca (gratuito com limite) → `METERED_DOMAIN` e `METERED_API_KEY`;
-  - servidor próprio **coturn** → `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL`.
+## Funcionalidades (etapas 1 e 2)
 
-## Testes
-`npm run test:meet` abre 3 navegadores reais (computador e celular), com câmera/microfone simulados, e verifica:
-cadastro, criação de sala, link, pré-visualização, conexão WebRTC, vídeo ao vivo nos dois sentidos, áudio, liga/desliga,
-compartilhamento de tela (destaque + câmera ativa), chat (nome, horário, sistema), entrada só com áudio, silenciar,
-comando falso ignorado, trancar, remover (e não voltar), bloquear tela, reconexão após queda do servidor,
-erro amigável sem permissão de câmera, limite de participantes e encerrar para todos.
+Painel com barra lateral (Início, Minhas reuniões, Configurações) e abas no celular · criar sala com limite (2–100),
+nome obrigatório, regras de câmera/microfone/tela · entrar por código ou link, sem conta · prévia com escolha de câmera,
+microfone, saída e qualidade · grade e modo destaque, fixar quadro, tela em destaque · indicador de quem fala e da
+qualidade da conexão · mão levantada, reações, chat geral e privado com links · atalhos (M, V, S, H, C, P) ·
+organizador: silenciar, silenciar todos, remover, trancar, encerrar para todos · histórico (encerrar/apagar) ·
+perfil e troca de senha · diagnóstico copiável · app Android para compartilhar a tela do celular · PWA instalável.
 
-## Segurança
-- HTTPS obrigatório; mídia WebRTC sempre criptografada (DTLS-SRTP).
-- IDs de sala com 60 bits aleatórios (`crypto.getRandomValues`), impossíveis de adivinhar por tentativa.
-- Salas: RLS — só o dono cria/altera; convidados só **leem uma sala pelo ID** (`meet_get_room`), não listam.
-- Nenhum segredo no app: só a chave pública do Supabase; TURN nos secrets da função.
-- Validação no banco (formato do ID, tamanho do nome, limites) e no servidor local.
+## Próximas etapas (combinadas)
 
-**Limitações próprias de WebRTC P2P (explicadas com honestidade):**
-- **Os participantes veem o IP uns dos outros** (necessário para a conexão direta). Com TURN forçado (`iceTransportPolicy: relay`) isso some, ao custo de mais latência.
-- **Moderação é cooperativa:** "silenciar" e "parar tela" são pedidos que o app de cada um obedece; um cliente modificado poderia ignorar.
-  Já **remover** e **encerrar** são gravados no banco (verificados no servidor) — quem foi removido não entra de novo.
-- O canal de sinalização usa canais públicos do Realtime: quem tiver o ID da sala pode ouvir a sinalização (não a mídia).
-  Para salas sensíveis: ativar canais privados do Realtime com políticas RLS (melhoria planejada).
-- Sem gravação no servidor (P2P não passa por servidor). Gravação exige SFU.
-
-## Recursos funcionando
-Criar/entrar por código ou link · copiar/compartilhar convite · contador de pessoas · nome da sala, limite, exigir nome,
-permitir tela/mic/câmera · pré-entrada com prévia, medidor e dispositivos · vídeo, áudio, só áudio · trocar câmera ·
-escolher microfone e saída (quando o navegador permite) · grade automática e destaque · tela cheia · quem está falando ·
-status de mic/câmera · tela inteira/janela/aba (o navegador oferece) com aviso, destaque e parar · chat com sistema ·
-participantes com volume individual · organizador: silenciar, remover, trancar, controlar tela, encerrar ·
-conta: cadastro, login, sair, recuperar senha, perfil com nome e foto · reconexão automática, aviso de conexão lenta,
-troca de rede, dispositivo desconectado, permissões negadas · tema claro/escuro · atalhos (M V S C P F Esc) ·
-layout próprio para celular (vertical e horizontal).
-
-## Depende de infraestrutura externa
-- **TURN** para redes restritivas (ver acima).
-- **E-mails de cadastro/recuperação**: o Supabase envia com limite baixo no plano gratuito; para uso real, configure SMTP próprio.
-- **Salas grandes (>8)** e **gravação**: precisam de um SFU.
-- **Compartilhar tela no celular**: nenhum navegador de celular permite (nem Android, nem iPhone) — só um app instalado. No computador funciona no Chrome, Edge, Firefox e Safari. Se a tela chegar preta, compartilhe uma "Janela" ou "Guia" em vez da tela inteira ou desative a aceleração de hardware do Chrome.
-
-## App Android (compartilhar a tela do celular)
-
-O navegador do celular não deixa compartilhar a tela. O app **Rafa Meet para Android** abre a mesma chamada e usa a gravação de tela do Android (MediaProjection), igual ao app do Google Meet.
-
-- **Baixar:** https://github.com/biioslv-Jumper/Bralium-/releases/download/android-latest/rafa-meet.apk (o link também aparece na tela inicial do Meet quando ela é aberta num Android).
-- **Instalar:** abra o arquivo no celular. O Android vai pedir para permitir "instalar apps desconhecidos" para o navegador ou para o app de arquivos.
-- **Usar:** entre na reunião pelo app (os links de convite abrem nele) e toque no botão de tela. O Android pergunta se pode gravar a tela; toque em "Começar". Para parar, use o botão da chamada ou o "Parar" da notificação.
-- Para a tela continuar indo depois que você trocar de app, o app fica em primeiro plano, com uma notificação.
-
-Como o app é montado: a pasta `android/` (Kotlin, sem bibliotecas extras) é compilada pelo GitHub Actions (`.github/workflows/android.yml`) a cada mudança, e o APK sai no release `android-latest`. Para assinar com uma chave sua, crie os segredos `RAFA_KEYSTORE_B64`, `RAFA_KEYSTORE_PASSWORD`, `RAFA_KEY_ALIAS` e `RAFA_KEY_PASSWORD`; sem eles, o Actions usa uma chave de depuração fixa guardada no cache. Também dá para abrir a pasta `android/` no Android Studio.
-
-A tela vai em até 1280 px a 10 quadros por segundo, em JPEG. Isso basta para mostrar apps, fotos e documentos; jogos e vídeos rápidos ficam travados. O som do celular não vai junto.
+3 reuniões agendadas, senha e sala de espera · 4 layouts extras · 5 chat salvo · 6 permissões finas · 7 gravação ·
+8 legendas/tradução · 9 quadro branco, enquetes, notas, timer, salas paralelas, desfoque · 10 agenda e convites por e-mail ·
+11 login com Google · 12 administração, planos e segurança · 13 app Android com a nova marca.
