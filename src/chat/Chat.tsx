@@ -225,6 +225,7 @@ export function ChatApp() {
         <div className="msgs" ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} data-testid="messages">
           {!visible.length && (
             <div className="empty">
+              <span className="logo"><I n="chat" s={30} /></span>
               <h1>Como posso ajudar?</h1>
               <p className="muted">Converso, crio vídeos, reuniões e mando tarefas para os seus PCs.</p>
               <div className="sugs">{SUGGEST.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
@@ -236,13 +237,13 @@ export function ChatApp() {
                 editing === m.id ? <EditBox text={m.content} onCancel={() => setEditing(null)} onSave={(t) => editAndResend(m.id, t)} />
                   : <div className="bubble"><p>{m.content}</p><button className="edit" onClick={() => setEditing(m.id)} aria-label="Editar mensagem" disabled={busy}>editar</button></div>
               ) : (
-                <div className="answer">
+                <><span className="aav" aria-hidden="true"><I n="chat" s={17} /></span><div className="answer">
                   {(m.tools || []).map((t, i) => <div key={i} className={'toolchip ' + (t.done ? 'done' : '')} data-testid="tool-chip">{t.done ? '✓' : '⋯'} {LABEL[t.name] || t.name}</div>)}
                   {m.content ? <Markdown text={m.content} /> : !m.error && busy && m === visible[visible.length - 1] ? <span className="typing" aria-label="digitando"><i /><i /><i /></span> : null}
                   {(m.cards || []).map((c, i) => <CardView key={i} c={c} />)}
                   {m.error && <div className="err" role="alert" data-testid="chat-error">{m.error} <button className="link" onClick={() => setModal('brain')}>Configurar</button></div>}
                   {!busy && m.content && <Actions m={m} last={m === lastAssistant} onCopy={() => navigator.clipboard.writeText(m.content)} onRegen={regenerate} onRate={rate} />}
-                </div>
+                </div></>
               )}
             </div>
           ))}
