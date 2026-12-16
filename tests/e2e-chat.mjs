@@ -113,6 +113,7 @@ try {
   await waitIdle();
   ok(/entrar na conta/.test(await page.getByTestId('tool-card').last().textContent()), 'sem login: avisa que precisa entrar (não falha em silêncio)');
   await page.getByTestId('chat-login').click();
+  await page.getByTestId('login-tab-link').click();
   await page.getByTestId('login-email').fill('rafa@teste.com');
   await page.getByTestId('login-send').click();
   await page.getByTestId('login-code').fill('123456');

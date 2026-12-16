@@ -361,19 +361,32 @@ function BrainModal({ brain, backup, onSave, onClose }: { brain: Brain; backup: 
   );
 }
 
+const authMsg = (m: string) => /rate limit|429/i.test(m) ? 'O Supabase já mandou e-mails demais na última hora (limite do plano grátis). Entre com a senha, ou espere cerca de 1 hora para pedir outro link.'
+  : /Invalid login|invalid_credentials|400/i.test(m) ? 'E-mail ou senha incorretos. Se você nunca criou senha, use a mesma conta do Meet Flare ou entre pelo link.'
+  : /not confirmed/i.test(m) ? 'Confirme o e-mail primeiro (link que chegou na sua caixa de entrada).'
+  : /Failed to fetch|NetworkError/i.test(m) ? 'Sem conexão com o servidor.' : m.replace(/^Supabase \d+: /, '');
+
 function LoginModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
-  const [email, setEmail] = useState(''); const [code, setCode] = useState(''); const [sent, setSent] = useState(false); const [err, setErr] = useState('');
+  const [tab, setTab] = useState<'senha' | 'link'>('senha');
+  const [email, setEmail] = useState(''); const [pass, setPass] = useState(''); const [code, setCode] = useState(''); const [sent, setSent] = useState(false); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const run = async (fn: () => Promise<unknown>) => { setErr(''); setBusy(true); try { await fn(); } catch (e) { setErr(authMsg((e as Error).message)); } finally { setBusy(false); } };
   return (
     <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label="Entrar">
         <h2>Entrar</h2>
-        <p className="muted small">Use o e-mail liberado no painel. Você recebe um link (e, se configurado, um código).</p>
-        <input className="in" type="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="login-email" />
-        {!sent ? <button className="btn primary" disabled={!email} onClick={async () => { try { await cloud.sendLogin(email.trim(), location.origin + '/chat'); setSent(true); } catch (e) { setErr((e as Error).message); } }} data-testid="login-send">Enviar acesso</button>
-          : <><input className="in" inputMode="numeric" placeholder="Código de 6 dígitos (se veio no e-mail)" value={code} onChange={(e) => setCode(e.target.value)} data-testid="login-code" />
-            <button className="btn primary" disabled={code.length < 6} onClick={async () => { try { await cloud.verifyCode(email.trim(), code.trim()); onClose(); } catch (e) { setErr((e as Error).message); } }} data-testid="login-verify">Entrar</button>
+        <p className="muted small">Use o e-mail liberado no painel. Serve a mesma conta do Meet Flare.</p>
+        <div className="seg"><button className={tab === 'senha' ? 'on' : ''} onClick={() => { setTab('senha'); setErr(''); }} data-testid="login-tab-pass">Com senha</button><button className={tab === 'link' ? 'on' : ''} onClick={() => { setTab('link'); setErr(''); }} data-testid="login-tab-link">Link por e-mail</button></div>
+        <input className="in" type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="login-email" />
+        {tab === 'senha' ? (
+          <form onSubmit={(e) => { e.preventDefault(); run(async () => { await cloud.signInPassword(email.trim(), pass); onClose(); }); }}>
+            <input className="in" type="password" autoComplete="current-password" placeholder="Senha" value={pass} onChange={(e) => setPass(e.target.value)} data-testid="login-pass" style={{ marginTop: 10 }} />
+            <button className="btn primary" disabled={!email || !pass || busy} data-testid="login-pass-btn">Entrar</button>
+          </form>
+        ) : !sent ? <button className="btn primary" disabled={!email || busy} onClick={() => run(async () => { await cloud.sendLogin(email.trim(), location.origin + '/chat'); setSent(true); })} data-testid="login-send">Enviar acesso</button>
+          : <><input className="in" inputMode="numeric" placeholder="Código de 6 dígitos (se veio no e-mail)" value={code} onChange={(e) => setCode(e.target.value)} data-testid="login-code" style={{ marginTop: 10 }} />
+            <button className="btn primary" disabled={code.length < 6 || busy} onClick={() => run(async () => { await cloud.verifyCode(email.trim(), code.trim()); onClose(); })} data-testid="login-verify">Entrar</button>
             <p className="muted small">Ou toque no link do e-mail neste aparelho.</p></>}
-        {err && <p className="err">{err}</p>}
+        {err && <p className="err" data-testid="login-err">{err}</p>}
       </div>
     </div>
   );
