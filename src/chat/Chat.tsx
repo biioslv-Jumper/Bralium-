@@ -264,7 +264,7 @@ export function ChatApp() {
   );
 }
 
-const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
 
 function Model3dCard({ c }: { c: ToolCard }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
@@ -281,6 +281,12 @@ function Model3dCard({ c }: { c: ToolCard }) {
 function CardView({ c }: { c: ToolCard }) {
   if (c.kind === 'skill') return <div className="skillchip" data-testid="skill-chip">Usando a skill <b>{c.title}</b></div>;
   if (c.kind === 'modelo3d') return <Model3dCard c={c} />;
+  if (c.kind === 'fontes') return (
+    <div className="card fontes" data-testid="tool-card">
+      <b>{c.title}</b>{c.detail && <p>{c.detail}</p>}
+      {!!c.links?.length && <ol className="srcs">{c.links.map((l, i) => <li key={i}><a href={l.url} target="_blank" rel="noreferrer noopener">{l.title}</a><span className="muted small">{(() => { try { return new URL(l.url).hostname.replace(/^www\./, ''); } catch { return ''; } })()}</span></li>)}</ol>}
+    </div>
+  );
   if (c.kind === 'calc') return <div className="card calc" data-testid="tool-card">{c.detail && <p>{c.detail}</p>}<b data-testid="calc-result">{c.title}</b></div>;
   return (
     <div className={'card ' + c.kind} data-testid="tool-card">

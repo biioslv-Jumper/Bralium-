@@ -135,3 +135,7 @@ button.link { background: none; border: 0; color: var(--acc2); cursor: pointer; 
   .aav { width: 28px; height: 28px; border-radius: 9px; } .row { gap: 10px; }
   .composer { width: calc(100% - 20px); padding-left: 16px; }
 }
+.chat .card.fontes { align-items: stretch; }
+.srcs { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14.5px; }
+.srcs li a { color: var(--acc2); text-decoration: none; font-weight: 600; } .srcs li a:hover { text-decoration: underline; }
+.srcs li span { display: block; }

@@ -27,7 +27,7 @@ várias conversas (barra lateral / gaveta no celular) · tema claro/escuro · av
 
 ## Limitações honestas
 - A qualidade depende do modelo do PC: um 7–8B é bom para conversa e para usar as ferramentas, mas **bem abaixo de Claude/GPT/Grok** em raciocínio longo.
-- Sem busca na internet e sem leitura de arquivos nesta versão.
+- Pesquisa na web pelo Ollama (função `web`, segredo `OLLAMA_API_KEY`; precisa estar logado no chat). Ainda sem leitura de arquivos.
 - O app do celular só alcança o PC com o **Tailscale ligado** no celular.
 
 ## Contas e idiomas

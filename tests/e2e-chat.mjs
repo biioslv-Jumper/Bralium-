@@ -37,6 +37,7 @@ const brain = http.createServer((req, res) => {
     const sayTokens = async (text, delay = 8) => { for (const w of text.match(/\S+\s*|\s+/g)) { if (res.destroyed) return; chunk({ content: w }); await new Promise((r) => setTimeout(r, delay)); } };
     const tool = (name, args) => { const a = JSON.stringify(args); chunk({ tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name, arguments: a.slice(0, 10) } }] }); chunk({ tool_calls: [{ index: 0, function: { arguments: a.slice(10) } }] }); chunk({}, 'tool_calls'); };
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
+    else if (/pesquis/i.test(userText)) tool('pesquisar_web', { consulta: 'o que é ollama' });
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
     else if (/vídeo|video/i.test(userText)) { await sayTokens('Vou montar no Rafa Studio. '); tool('criar_video', { pedido: 'dragão voando sobre a cidade à noite, 15 segundos' }); }
     else if (/blender/i.test(userText) && last.role === 'user') tool('usar_skill', { nome: 'blender-python' });
@@ -81,7 +82,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 6 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 6 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 8 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 8 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');
@@ -127,6 +128,11 @@ try {
   const after = reqs[reqs.length - 1].messages;
   ok(after.some((m) => m.role === 'tool' && /Planejamento/.test(m.content)) && after.some((m) => m.role === 'assistant' && m.tool_calls), 'histórico leva a chamada e o resultado da ferramenta');
 
+  await page.getByTestId('chat-input').fill('Pesquisa na web o que é o Ollama');
+  await page.keyboard.press('Enter'); await waitIdle();
+  const src = page.locator('.card.fontes').last();
+  ok(await src.locator('.srcs li').count() === 2 && await src.locator('a[href="https://ollama.com/"]').count() === 1, 'pesquisar_web: cartão com as fontes (links perigosos filtrados)');
+  ok(reqs.at(-1).messages.some((m) => m.role === 'tool' && /\[1\] Ollama\nhttps:\/\/ollama.com\//.test(m.content)), 'resultados da pesquisa vão para o cérebro com número e link');
   await page.getByTestId('chat-input').fill('Faz um vídeo de um dragão');
   await page.keyboard.press('Enter');
   await waitIdle();

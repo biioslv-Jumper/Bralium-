@@ -44,6 +44,18 @@ export async function startMockSupabase(port, allowed) {
         try { return send(200, await handle(agentStore(db), j || {}, req.headers['x-agent-token'] || null)); }
         catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
       }
+      if (u.pathname === '/functions/v1/web') {
+        const { handle, HttpError } = await import('../supabase/functions/web/logic.ts');
+        const fakeFetch = async (url, init) => {
+          const b = JSON.parse(init.body);
+          const out = url.endsWith('web_search')
+            ? { results: [{ title: 'Ollama', url: 'https://ollama.com/', content: 'Ollama roda modelos de IA no seu computador. Consulta: ' + b.query }, { title: 'Docs', url: 'https://docs.ollama.com/', content: 'Documentação' }, { title: 'ruim', url: 'javascript:alert(1)', content: 'x' }] }
+            : { title: 'Página', content: 'Conteúdo da página ' + b.url, links: ['https://a.com'] };
+          return new Response(JSON.stringify(out), { status: 200 });
+        };
+        try { return send(200, await handle({ key: 'k', allowed: async () => !!(emailOf(req) && allowed.includes(emailOf(req))), fetch: fakeFetch }, j || {}, (req.headers.authorization || '').replace(/^Bearer /, '') || null)); }
+        catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
+      }
       if (dl && req.method === 'POST') {
         if (!(emailOf(req) && allowed.includes(emailOf(req)))) return send(400, { message: 'not allowed' });
         return send(200, { signedURL: `/object/sign/resultados/${dl[1]}?token=ok` });

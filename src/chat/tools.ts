@@ -37,6 +37,31 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
       },
     },
     {
+      name: 'pesquisar_web',
+      description: 'Pesquisa na internet (como no Google) e devolve os melhores resultados com trechos do conteúdo. Use para fatos atuais, notícias, preços, pessoas, lançamentos, referências e qualquer coisa que você não tenha certeza. Depois responda citando as fontes.',
+      parameters: { type: 'object', properties: { consulta: { type: 'string', description: 'O que pesquisar, curto e específico (ex.: "preço RX 7600 dezembro 2026")' } }, required: ['consulta'] },
+      run: async (a) => {
+        const c = need();
+        const q = str(a.consulta, 300);
+        if (!q) throw new Error('faltou o que pesquisar');
+        const r = await c.fn<{ results: { title: string; url: string; content: string }[] }>('web', { action: 'search', query: q, max: 5 });
+        if (!r.results.length) return { text: `Nenhum resultado para "${q}".`, card: { kind: 'fontes', title: `Pesquisa: ${q}`, detail: 'Nenhum resultado.' } };
+        const text = r.results.map((x, i) => `[${i + 1}] ${x.title}\n${x.url}\n${x.content}`).join('\n\n');
+        return { text: `Resultados da pesquisa "${q}" (cite as fontes pelo número e link):\n\n${text}`, card: { kind: 'fontes', title: `Pesquisei: ${q}`, links: r.results.map((x) => ({ title: x.title, url: x.url })) } };
+      },
+    },
+    {
+      name: 'ler_pagina',
+      description: 'Abre e lê o conteúdo de uma página da internet (endereço completo). Use para ler um resultado da pesquisa com mais detalhes ou um link que a pessoa mandou.',
+      parameters: { type: 'object', properties: { url: { type: 'string', description: 'Endereço completo, começando com https://' } }, required: ['url'] },
+      run: async (a) => {
+        const c = need();
+        const url = str(a.url, 2000);
+        const r = await c.fn<{ title: string; content: string }>('web', { action: 'fetch', url });
+        return { text: `Conteúdo de ${r.title} (${url}):\n\n${r.content}`, card: { kind: 'fontes', title: 'Li a página', links: [{ title: r.title, url }] } };
+      },
+    },
+    {
       name: 'criar_video',
       description: 'Cria um vídeo animado no Rafa Studio a partir de uma descrição (cenas, câmera, efeitos, texto). Use quando a pessoa pedir um vídeo, animação, short, reels ou TikTok.',
       parameters: { type: 'object', properties: { pedido: { type: 'string', description: 'Descrição completa do vídeo, em português, como a pessoa quer' } }, required: ['pedido'] },
@@ -97,12 +122,14 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
 }
 
 export const SYSTEM = `Você é o Rafa AI, um assistente pessoal em português do Brasil, direto, amigável e honesto.
-Você roda num PC da casa do usuário. Quando não souber algo, diga que não sabe; não invente fatos.
+Você roda num PC da casa do usuário. Quando não souber algo, pesquise na web; se mesmo assim não achar, diga que não sabe. Nunca invente fatos nem links.
 Ferramentas disponíveis:
 - criar_video: para qualquer pedido de vídeo/animação/short (gera no Rafa Studio).
 - criar_reuniao: para criar reunião de vídeo (Meet Flare).
 - criar_3d: para modelos, personagens animados e cenários 3D (gera na hora, aparece no chat).
 - tarefa_no_pc: para pedir algo aos PCs (3D com vídeo .mp4, treino). SEMPRE avise que a tarefa espera confirmação no painel.
+- pesquisar_web: pesquisa na internet. Use para fatos atuais, notícias, preços, datas, pessoas, produtos e referências, e sempre que não tiver certeza. Depois responda citando as fontes no fim, como [1] Título — link.
+- ler_pagina: lê uma página da internet (um resultado da pesquisa ou um link que a pessoa mandou).
 - calcular: para QUALQUER conta, porcentagem, equação ou estatística. Nunca faça conta de cabeça: chame calcular e use o resultado dela. Para problemas com texto, monte a expressão e explique o passo a passo.
 Idiomas: responda sempre no mesmo idioma em que a pessoa escreveu (português, inglês, espanhol, japonês, etc.). Se ela pedir tradução, traduza com naturalidade e, se o idioma for raro, avise que pode haver erros.
 Use as outras ferramentas só quando a pessoa pedir uma ação. Para conversa e perguntas, responda normalmente.
