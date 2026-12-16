@@ -19,6 +19,14 @@ const web = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 }).listen(5323, '127.0.0.1');
 
+// ---- pesquisa própria simulada (como o pesquisa-local/busca.js com SearXNG) ----
+const localSearch = http.createServer((req, res) => {
+  res.setHeader('access-control-allow-origin', '*'); res.setHeader('content-type', 'application/json');
+  const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/search') return res.end(JSON.stringify({ results: [{ title: 'Resultado local', url: 'https://local.example/', content: 'via SearXNG: ' + u.searchParams.get('q') }] }));
+  res.statusCode = 404; res.end('{}');
+}).listen(5297, '127.0.0.1');
+
 // ---- cérebro simulado (como o Ollama em /v1/chat/completions) ----
 const reqs = [];
 let slow = false;
@@ -37,6 +45,7 @@ const brain = http.createServer((req, res) => {
     const sayTokens = async (text, delay = 8) => { for (const w of text.match(/\S+\s*|\s+/g)) { if (res.destroyed) return; chunk({ content: w }); await new Promise((r) => setTimeout(r, delay)); } };
     const tool = (name, args) => { const a = JSON.stringify(args); chunk({ tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name, arguments: a.slice(0, 10) } }] }); chunk({ tool_calls: [{ index: 0, function: { arguments: a.slice(10) } }] }); chunk({}, 'tool_calls'); };
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
+    else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/pesquis/i.test(userText)) tool('pesquisar_web', { consulta: 'o que é ollama' });
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
     else if (/vídeo|video/i.test(userText)) { await sayTokens('Vou montar no Rafa Studio. '); tool('criar_video', { pedido: 'dragão voando sobre a cidade à noite, 15 segundos' }); }
@@ -129,11 +138,31 @@ try {
   const after = reqs[reqs.length - 1].messages;
   ok(after.some((m) => m.role === 'tool' && /Planejamento/.test(m.content)) && after.some((m) => m.role === 'assistant' && m.tool_calls), 'histórico leva a chamada e o resultado da ferramenta');
 
+  await page.getByTestId('chat-input').fill('Pense antes de responder');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.think.live', { timeout: 5000 }).then(() => ok(true, 'painel "pensando" aparece enquanto a IA trabalha'), () => ok(false, 'painel "pensando" ao vivo'));
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(shots, 'chat-pensando.png') });
+  await waitIdle();
+  const th = page.locator('[data-testid=thinking]').last();
+  ok(/Pensou por \d+s/.test(await th.textContent()), 'no fim mostra "Pensou por Xs"');
+  await th.locator('.thead').click();
+  ok(/Primeiro entendo o pedido/.test(await th.textContent()) && /passo interno/.test(await th.textContent()), 'raciocínio do modelo fica guardado (inclusive o que vem em <think>)');
+  ok(/Pronto, pensei bem\./.test(await lastAnswer().locator('.md').textContent()) && !/think/.test(await lastAnswer().locator('.md').textContent()), 'resposta sai limpa, sem o raciocínio');
   await page.getByTestId('chat-input').fill('Pesquisa na web o que é o Ollama');
   await page.keyboard.press('Enter'); await waitIdle();
   const src = page.locator('.card.fontes').last();
   ok(await src.locator('.srcs li').count() === 2 && await src.locator('a[href="https://ollama.com/"]').count() === 1, 'pesquisar_web: cartão com as fontes (links perigosos filtrados)');
   ok(reqs.at(-1).messages.some((m) => m.role === 'tool' && /\[1\] Ollama\nhttps:\/\/ollama.com\//.test(m.content)), 'resultados da pesquisa vão para o cérebro com número e link');
+  await page.getByTestId('brain-btn').click();
+  await page.getByTestId('search-url').fill('http://127.0.0.1:5297');
+  await page.getByTestId('search-test-btn').click();
+  await page.waitForFunction(() => /Funcionando! Primeiro resultado: Resultado local/.test(document.querySelector('[data-testid=search-test]')?.textContent || ''));
+  ok(true, 'pesquisa própria: botão Testar confirma que funciona');
+  await page.getByTestId('brain-save').click();
+  await page.getByTestId('chat-input').fill('Pesquisa de novo o que é o Ollama');
+  await page.keyboard.press('Enter'); await waitIdle();
+  const src2 = page.locator('.card.fontes').last();
+  ok(/via pesquisa própria/.test(await src2.textContent()) && await src2.locator('a[href="https://local.example/"]').count() === 1, 'com a pesquisa própria configurada, usa ela (sem cota)');
   await page.getByTestId('chat-input').fill('Faz um vídeo de um dragão');
   await page.keyboard.press('Enter');
   await waitIdle();
@@ -264,7 +293,7 @@ try {
   fail(); console.error('ERRO:', e);
   await page.screenshot({ path: path.join(shots, 'chat-erro.png') }).catch(() => {});
 } finally {
-  await browser.close(); brain.close(); web.close(); sb.close();
+  await browser.close(); brain.close(); web.close(); localSearch.close(); sb.close();
 }
 console.log(count() ? `\n${count()} falha(s)` : '\nTodos os testes do chat passaram.');
 process.exit(count() ? 1 : 0);

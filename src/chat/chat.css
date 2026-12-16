@@ -142,3 +142,12 @@ button.link { background: none; border: 0; color: var(--acc2); cursor: pointer; 
 .seg { display: flex; gap: 4px; background: var(--bg3); border-radius: 12px; padding: 4px; margin: 12px 0; } .seg button { flex: 1; height: 36px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-weight: 600; color: var(--tx2); }
 .seg button.on { background: var(--bg2); color: var(--tx); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 .chat .err, .modal .err { color: var(--bad); background: rgba(248, 113, 113, .1); padding: 10px 12px; border-radius: 10px; margin: 10px 0 0; font-size: 14.5px; }
+.think { border: 1px solid var(--line); background: var(--bg2); border-radius: 14px; margin: 0 0 12px; overflow: hidden; }
+.think.live { border-color: rgba(109, 93, 252, .55); box-shadow: 0 0 0 3px rgba(109, 93, 252, .12); }
+.thead { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--tx); text-align: left; }
+.thead .chev { margin-left: auto; color: var(--tx3); } .thead .tok { color: var(--ok); }
+.tspin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bg4); border-top-color: var(--acc2); animation: sp .8s linear infinite; flex: none; display: inline-block; }
+.tspin.sm { width: 12px; height: 12px; }
+.tbody { padding: 0 14px 12px; display: grid; gap: 6px; font-size: 14px; color: var(--tx2); }
+.tstep { display: flex; align-items: center; gap: 8px; } .tstep.done > :first-child { color: var(--ok); } .tstep em { color: var(--tx3); font-style: normal; }
+.tthink { white-space: pre-wrap; border-left: 2px solid var(--line); padding: 4px 0 4px 12px; color: var(--tx3); font-size: 13.5px; max-height: 260px; overflow: auto; line-height: 1.55; }

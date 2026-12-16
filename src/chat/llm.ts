@@ -42,6 +42,7 @@ export function explain(e: unknown): string {
 /** Envia a conversa; vai chamando as ferramentas que o modelo pedir e devolve tudo por eventos. */
 export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], on: {
   token: (t: string) => void;
+  think?: (t: string) => void;
   toolStart: (name: string, args: Record<string, unknown>) => void;
   toolEnd: (name: string, out: { text: string; card?: ToolCard }) => void;
 }, signal: AbortSignal): Promise<ChatMsg[]> {
@@ -58,6 +59,7 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
     });
     if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}`);
     let text = '';
+    let inThink = false;
     const calls: ToolCall[] = [];
     const reader = r.body.getReader();
     const dec = new TextDecoder();
@@ -74,7 +76,19 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
         if (data === '[DONE]') continue;
         let j; try { j = JSON.parse(data); } catch { continue; }
         const d = j.choices?.[0]?.delta || {};
-        if (d.content) { text += d.content; on.token(d.content); }
+        const th = d.reasoning || d.reasoning_content;
+        if (th) on.think?.(th);
+        if (d.content) {
+          // modelos que pensam dentro do texto (<think>…</think>): separa o raciocínio da resposta
+          let c: string = d.content;
+          if (inThink || c.includes('<think>')) {
+            c = c.replace('<think>', () => { inThink = true; return ''; });
+            const end = c.indexOf('</think>');
+            if (end >= 0) { on.think?.(c.slice(0, end)); inThink = false; c = c.slice(end + 8).replace(/^\s+/, ''); }
+            else { on.think?.(c); c = ''; }
+          }
+          if (c) { text += c; on.token(c); }
+        }
         for (const tc of d.tool_calls || []) {
           const k = tc.index ?? calls.length;
           const c = calls[k] || (calls[k] = { id: tc.id || `call_${round}_${k}`, type: 'function', function: { name: '', arguments: '' } });

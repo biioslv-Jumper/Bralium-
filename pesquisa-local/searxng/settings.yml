@@ -1,0 +1,14 @@
+# Configuração mínima do SearXNG para o Rafa AI: respostas em JSON e sem o limitador (uso só seu).
+use_default_settings: true
+general:
+  instance_name: "Rafa AI busca"
+search:
+  safe_search: 1
+  default_lang: "pt-BR"
+  formats:
+    - html
+    - json
+server:
+  secret_key: "TROQUE_ESTA_CHAVE_POR_QUALQUER_TEXTO_LONGO"
+  limiter: false
+  image_proxy: false

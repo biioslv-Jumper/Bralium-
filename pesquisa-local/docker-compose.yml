@@ -1,0 +1,23 @@
+# Pesquisa própria do Rafa AI — sem cota. Sobe o SearXNG (junta Google, Bing, DuckDuckGo, Wikipedia…)
+# e a ponte "busca" que o chat usa. Tudo fica só no seu PC (porta 8890, só para este computador).
+services:
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    volumes:
+      - ./searxng:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+  busca:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./busca.js:/app/busca.js:ro
+    command: ["node", "busca.js"]
+    environment:
+      - SEARXNG_URL=http://searxng:8080
+    ports:
+      - "127.0.0.1:8890:8890"
+    depends_on:
+      - searxng

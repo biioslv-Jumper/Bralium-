@@ -9,7 +9,16 @@ import { getSkill } from './skills';
 
 const str = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
-export function makeTools(cloud: () => Cloud | null): ToolDef[] {
+type Hit = { title: string; url: string; content: string };
+/** Pesquisa própria (SearXNG no PC, sem cota) — se não estiver configurada ou falhar, usa a do Ollama. */
+async function localGet<T>(base: string, path: string): Promise<T> {
+  const r = await fetch(base.replace(/\/+$/, '') + path, { signal: AbortSignal.timeout(25000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `pesquisa própria respondeu ${r.status}`);
+  return j as T;
+}
+
+export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = () => ''): ToolDef[] {
   const need = () => {
     const c = cloud();
     if (!c?.signedIn) throw new Error('É preciso entrar na conta (botão "Entrar") para usar esta ferramenta.');
@@ -41,13 +50,14 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
       description: 'Pesquisa na internet (como no Google) e devolve os melhores resultados com trechos do conteúdo. Use para fatos atuais, notícias, preços, pessoas, lançamentos, referências e qualquer coisa que você não tenha certeza. Depois responda citando as fontes.',
       parameters: { type: 'object', properties: { consulta: { type: 'string', description: 'O que pesquisar, curto e específico (ex.: "preço RX 7600 dezembro 2026")' } }, required: ['consulta'] },
       run: async (a) => {
-        const c = need();
         const q = str(a.consulta, 300);
         if (!q) throw new Error('faltou o que pesquisar');
-        const r = await c.fn<{ results: { title: string; url: string; content: string }[] }>('web', { action: 'search', query: q, max: 5 });
+        let r: { results: Hit[] } | null = null; let via = 'Ollama';
+        if (searchUrl()) { try { r = await localGet<{ results: Hit[] }>(searchUrl(), `/search?max=6&q=${encodeURIComponent(q)}`); via = 'pesquisa própria'; } catch { /* cai para o Ollama */ } }
+        if (!r) r = await need().fn<{ results: Hit[] }>('web', { action: 'search', query: q, max: 5 });
         if (!r.results.length) return { text: `Nenhum resultado para "${q}".`, card: { kind: 'fontes', title: `Pesquisa: ${q}`, detail: 'Nenhum resultado.' } };
         const text = r.results.map((x, i) => `[${i + 1}] ${x.title}\n${x.url}\n${x.content}`).join('\n\n');
-        return { text: `Resultados da pesquisa "${q}" (cite as fontes pelo número e link):\n\n${text}`, card: { kind: 'fontes', title: `Pesquisei: ${q}`, links: r.results.map((x) => ({ title: x.title, url: x.url })) } };
+        return { text: `Resultados da pesquisa "${q}" (cite as fontes pelo número e link):\n\n${text}`, card: { kind: 'fontes', title: `Pesquisei: ${q}`, detail: `via ${via}`, links: r.results.map((x) => ({ title: x.title, url: x.url })) } };
       },
     },
     {
@@ -55,9 +65,10 @@ export function makeTools(cloud: () => Cloud | null): ToolDef[] {
       description: 'Abre e lê o conteúdo de uma página da internet (endereço completo). Use para ler um resultado da pesquisa com mais detalhes ou um link que a pessoa mandou.',
       parameters: { type: 'object', properties: { url: { type: 'string', description: 'Endereço completo, começando com https://' } }, required: ['url'] },
       run: async (a) => {
-        const c = need();
         const url = str(a.url, 2000);
-        const r = await c.fn<{ title: string; content: string }>('web', { action: 'fetch', url });
+        let r: { title: string; content: string } | null = null;
+        if (searchUrl()) { try { r = await localGet<{ title: string; content: string }>(searchUrl(), `/fetch?url=${encodeURIComponent(url)}`); } catch { /* cai para o Ollama */ } }
+        if (!r) r = await need().fn<{ title: string; content: string }>('web', { action: 'fetch', url });
         return { text: `Conteúdo de ${r.title} (${url}):\n\n${r.content}`, card: { kind: 'fontes', title: 'Li a página', links: [{ title: r.title, url }] } };
       },
     },

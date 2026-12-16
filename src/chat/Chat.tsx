@@ -14,9 +14,9 @@ import { makeTools, SYSTEM } from './tools';
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean }[]; rating?: 1 | -1; error?: string; at: number }
+interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean; arg?: string }[]; rating?: 1 | -1; error?: string; at: number; think?: string; took?: number }
 interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
-interface Store { brain: Brain; backup?: Brain; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+interface Store { brain: Brain; backup?: Brain; search?: string; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
 
 const LS = 'rafa-chat';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -24,7 +24,7 @@ function load(): Store {
   let j: Partial<Store> = {};
   try { j = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { /* vazio */ }
   const q = new URLSearchParams(location.search);
-  return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, backup: j.backup || (q.get('reserva') ? { url: q.get('reserva')!, model: q.get('reserva_model') || 'qwen2.5:3b' } : { url: '', model: 'qwen2.5:3b' }), convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
+  return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, backup: j.backup || (q.get('reserva') ? { url: q.get('reserva')!, model: q.get('reserva_model') || 'qwen2.5:3b' } : { url: '', model: 'qwen2.5:3b' }), search: j.search || q.get('busca') || '', convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
 }
 function persist(s: Store) { try { localStorage.setItem(LS, JSON.stringify({ ...s, convs: s.convs.slice(0, 100) })); } catch { /* cheio */ } }
 
@@ -40,7 +40,8 @@ export function ChatApp() {
   const set = (fn: (s: Store) => Store) => setSt((s) => { const n = fn(s); persist(n); return n; });
   const cloud = useMemo(() => (st.url && st.key ? new Cloud({ url: st.url, key: st.key }, st.session, (session) => set((s) => ({ ...s, session }))) : null), [st.url, st.key, st.session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
   const cloudRef = useRef(cloud); cloudRef.current = cloud;
-  const tools = useMemo(() => makeTools(() => cloudRef.current), []);
+  const searchRef = useRef(st.search || ''); searchRef.current = st.search || '';
+  const tools = useMemo(() => makeTools(() => cloudRef.current, () => searchRef.current), []);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -120,8 +121,9 @@ export function ChatApp() {
         try {
           if (who === 'backup' && order[0].who === 'main' && i > 0) cur = { ...cur, content: '_(PC desligado — respondeu a reserva na nuvem.)_\n\n' };
           added = await converse(b, history, tools, {
+        think: (t) => { cur = { ...cur, think: (cur.think || '') + t }; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
         token: (t) => { pending += t; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
-        toolStart: (name) => { cur = { ...cur, content: cur.content + pending, tools: [...(cur.tools || []), { name, done: false }] }; pending = ''; push(); },
+        toolStart: (name, args) => { const arg = String(args.consulta || args.url || args.pedido || args.expressao || args.nome || args.detalhes || '').slice(0, 120); cur = { ...cur, content: cur.content + pending, tools: [...(cur.tools || []), { name, done: false, arg }] }; pending = ''; push(); },
         toolEnd: (name, out) => { cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === name && !t.done ? { ...t, done: true } : t)), cards: out.card ? [...(cur.cards || []), out.card] : cur.cards }; push(); },
           }, ac.signal);
           setActive(who);
@@ -136,7 +138,7 @@ export function ChatApp() {
       const visible = added.filter((m) => m.role === 'assistant');
       const hidden = added.filter((m) => m.role !== 'assistant' || m.tool_calls);
       const note = cur.content.match(/^_\(PC desligado[^\n]*\n\n/)?.[0] || '';
-      const final: Msg = { ...cur, content: note + visible.map((m) => m.content).filter(Boolean).join('\n\n') };
+      const final: Msg = { ...cur, took: Date.now() - cur.at, content: note + visible.map((m) => m.content).filter(Boolean).join('\n\n') };
       patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...hidden.map((m) => ({ ...m, id: uid(), at: Date.now(), hidden: true } as Msg & { hidden: boolean })), final] }));
       setStatus('ok');
     } catch (e) {
@@ -238,8 +240,8 @@ export function ChatApp() {
                   : <div className="bubble"><p>{m.content}</p><button className="edit" onClick={() => setEditing(m.id)} aria-label="Editar mensagem" disabled={busy}>editar</button></div>
               ) : (
                 <><span className="aav" aria-hidden="true"><I n="chat" s={17} /></span><div className="answer">
-                  {(m.tools || []).map((t, i) => <div key={i} className={'toolchip ' + (t.done ? 'done' : '')} data-testid="tool-chip">{t.done ? '✓' : '⋯'} {LABEL[t.name] || t.name}</div>)}
-                  {m.content ? <Markdown text={m.content} /> : !m.error && busy && m === visible[visible.length - 1] ? <span className="typing" aria-label="digitando"><i /><i /><i /></span> : null}
+                  <Thinking m={m} live={busy && m === visible[visible.length - 1] && !m.error} />
+                  {m.content && <Markdown text={m.content} />}
                   {(m.cards || []).map((c, i) => <CardView key={i} c={c} />)}
                   {m.error && <div className="err" role="alert" data-testid="chat-error">{m.error} <button className="link" onClick={() => setModal('brain')}>Configurar</button></div>}
                   {!busy && m.content && <Actions m={m} last={m === lastAssistant} onCopy={() => navigator.clipboard.writeText(m.content)} onRegen={regenerate} onRate={rate} />}
@@ -257,7 +259,7 @@ export function ChatApp() {
         </form>
         <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
       </main>
-      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} onClose={() => setModal(null)} onSave={(b, r) => { set((s) => ({ ...s, brain: b, backup: r })); setModal(null); }} />}
+      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
       {modal === 'skills' && <SkillsModal onClose={() => setModal(null)} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
@@ -265,6 +267,36 @@ export function ChatApp() {
 }
 
 const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+
+/** Painel "pensando": mostra que a IA está trabalhando (etapas, tempo e o raciocínio, quando o modelo pensa). */
+function Thinking({ m, live }: { m: Msg; live: boolean }) {
+  const [, tick] = useState(0);
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => { if (!live) return; const i = setInterval(() => tick((x) => x + 1), 500); return () => clearInterval(i); }, [live]);
+  const steps = m.tools || [];
+  if (!live && !steps.length && !m.think) return null;
+  const secs = Math.max(0, Math.round(((live ? Date.now() : m.at + (m.took || 0)) - m.at) / 1000));
+  const runningTool = steps.find((t) => !t.done);
+  const now = runningTool ? LABEL[runningTool.name] || runningTool.name : m.content ? 'Escrevendo a resposta' : m.think ? 'Raciocinando' : 'Pensando';
+  const show = open ?? live;
+  return (
+    <div className={'think ' + (live ? 'live' : '')} data-testid="thinking">
+      <button className="thead" onClick={() => setOpen(!show)} aria-expanded={show}>
+        {live ? <span className="tspin" aria-hidden="true" /> : <span className="tok">✓</span>}
+        <span>{live ? `${now}…` : `Pensou por ${secs}s`}</span>
+        {live && <span className="muted small">{secs}s</span>}
+        <span className="chev" aria-hidden="true">{show ? '▾' : '▸'}</span>
+      </button>
+      {show && (
+        <div className="tbody">
+          {steps.map((t, i) => <div key={i} className={'tstep ' + (t.done ? 'done' : '')} data-testid="tool-chip">{t.done ? '✓' : <span className="tspin sm" />}<span>{LABEL[t.name] || t.name}{t.arg ? <em> — {t.arg}</em> : null}</span></div>)}
+          {m.think && <div className="tthink">{m.think.trim()}</div>}
+          {live && !steps.length && !m.think && <div className="tstep"><span className="typing" aria-label="pensando"><i /><i /><i /></span><span className="muted">Lendo o seu pedido e montando a resposta</span></div>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Model3dCard({ c }: { c: ToolCard }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
@@ -327,8 +359,9 @@ function EditBox({ text, onSave, onCancel }: { text: string; onSave: (t: string)
   );
 }
 
-function BrainModal({ brain, backup, onSave, onClose }: { brain: Brain; backup: Brain; onSave: (b: Brain, r: Brain) => void; onClose: () => void }) {
+function BrainModal({ brain, backup, search, onSave, onClose }: { brain: Brain; backup: Brain; search: string; onSave: (b: Brain, r: Brain, q: string) => void; onClose: () => void }) {
   const [b, setB] = useState(brain);
+  const [q, setQ] = useState(search);
   const [r, setR] = useState(backup);
   const [test, setTest] = useState<Record<string, string>>({});
   const [models, setModels] = useState<string[]>([]);
@@ -347,6 +380,15 @@ function BrainModal({ brain, backup, onSave, onClose }: { brain: Brain; backup: 
         <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /></label>
         {test.pc && <p className="note" data-testid="brain-test">{test.pc}</p>}
         <button className="btn" onClick={() => check('pc', b)} disabled={!b.url} data-testid="brain-test-btn">Testar PC</button>
+        <h3 className="mh">Pesquisa própria, sem limite (opcional)</h3>
+        <p className="muted small">SearXNG no seu PC — guia em <b>pesquisa-local/LEIA-ME.md</b>. Vazio = usa a pesquisa do Ollama.</p>
+        <label>Endereço<input className="in" value={q} onChange={(e) => setQ(e.target.value.trim())} placeholder="https://seu-pc.seu-tailnet.ts.net:8443" data-testid="search-url" /></label>
+        {test.busca && <p className="note" data-testid="search-test">{test.busca}</p>}
+        <button className="btn" disabled={!q} data-testid="search-test-btn" onClick={async () => {
+          setTest((t) => ({ ...t, busca: 'Testando…' }));
+          try { const r = await fetch(q.replace(/\/+$/, '') + '/search?max=1&q=teste', { signal: AbortSignal.timeout(20000) }); const j = await r.json(); setTest((t) => ({ ...t, busca: r.ok ? `Funcionando! ${j.results?.length ? 'Primeiro resultado: ' + j.results[0].title : 'Sem resultados para "teste" (o SearXNG pode estar começando).'}` : j.error || `Falhou (${r.status})` })); }
+          catch { setTest((t) => ({ ...t, busca: 'Não consegui acessar. O Docker está rodando, o "tailscale serve" da porta 8443 foi feito e o Tailscale está ligado neste aparelho?' })); }
+        }}>Testar pesquisa</button>
         <h3 className="mh">Reserva na nuvem (Oracle) — usada quando o PC estiver desligado</h3>
         <label>Endereço<input className="in" value={r.url} onChange={(e) => setR({ ...r, url: e.target.value.trim() })} placeholder="https://oracle.seu-tailnet.ts.net (opcional)" data-testid="backup-url" /></label>
         <label>Modelo<input className="in" value={r.model} onChange={(e) => setR({ ...r, model: e.target.value.trim() })} list="models" data-testid="backup-model" /></label>
@@ -354,7 +396,7 @@ function BrainModal({ brain, backup, onSave, onClose }: { brain: Brain; backup: 
         <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
         <div className="row2">
           <button className="btn" onClick={() => check('reserva', r)} disabled={!r.url} data-testid="backup-test-btn">Testar reserva</button>
-          <button className="btn primary" onClick={() => onSave(b, r)} disabled={(!b.url || !b.model) && (!r.url || !r.model)} data-testid="brain-save">Salvar</button>
+          <button className="btn primary" onClick={() => onSave(b, r, q)} disabled={(!b.url || !b.model) && (!r.url || !r.model)} data-testid="brain-save">Salvar</button>
         </div>
       </div>
     </div>
