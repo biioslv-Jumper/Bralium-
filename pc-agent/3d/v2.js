@@ -408,4 +408,77 @@ function scenery(spec) {
   return B.finish(nodes, 'cena', k === 'espaco' ? 20 : 12, { scenic: true, night, frame });
 }
 
-module.exports = { dragon, fish, scenery, place, join, tint, shadowNode, builder };
+
+// ================= ÁRVORE DETALHADA (pronta para jogos / Roblox) =================
+// Tronco curvo com raízes, galhos em 3 níveis, copa em tufos irregulares com cor por vértice
+// (mais escura embaixo, mais clara no alto). Duas malhas (madeira e folhas), cada uma < 20 mil triângulos.
+function treeDetailed(spec = {}) {
+  const rnd = rng(spec.seed || 7);
+  const B = builder('Árvore detalhada');
+  B.mat('madeira', [1, 1, 1], { rough: 0.9 });
+  B.mat('folhas', [1, 1, 1], { rough: 0.75 });
+  const leaf = spec.colorRgb || [0.2, 0.52, 0.18];
+  const bark = [0.36, 0.24, 0.15];
+  const wood = [], tufts = [];
+  const v = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+  const barkCol = (g) => { const c = []; for (let i = 0; i < g.p.length; i += 3) { const k = 0.82 + 0.3 * (0.5 + 0.5 * S(g.p[i + 1] * 23 + g.p[i] * 9)); c.push(bark[0] * k, bark[1] * k, bark[2] * k); } return { ...g, c }; };
+
+  // galho: curva de 4 pontos a partir de base/direção; devolve as pontas para os próximos galhos
+  function branch(base, dir, len, r0, level) {
+    const ctrl = [base];
+    let d = nrm(dir), p = base;
+    for (let i = 1; i <= 3; i++) {
+      d = nrm([d[0] + (rnd() - 0.5) * 0.35, d[1] + (level === 0 ? 0.08 : 0.12), d[2] + (rnd() - 0.5) * 0.35]);
+      p = [p[0] + d[0] * len / 3, p[1] + d[1] * len / 3, p[2] + d[2] * len / 3]; ctrl.push(p);
+    }
+    wood.push(barkCol(tube(ctrl, [r0, r0 * 0.75, r0 * 0.5, r0 * 0.3], level === 0 ? 14 : 8, level === 0 ? 6 : 4)));
+    const tip = ctrl[3];
+    if (level >= 2) { tufts.push({ c: tip, r: 0.42 + rnd() * 0.2 }); return; }
+    const kids = level === 0 ? 5 : 3;
+    for (let i = 0; i < kids; i++) {
+      const t = level === 0 ? 0.45 + (i / kids) * 0.5 : 0.5 + rnd() * 0.45;
+      const at = t < 1 / 3 ? v(ctrl[0], ctrl[1], t * 3) : t < 2 / 3 ? v(ctrl[1], ctrl[2], t * 3 - 1) : v(ctrl[2], ctrl[3], t * 3 - 2);
+      const a = (i / kids) * TAU + rnd() * 0.8;
+      const out = [C(a), level === 0 ? 0.55 + rnd() * 0.35 : 0.35 + rnd() * 0.4, S(a)];
+      branch(at, out, len * (level === 0 ? 0.55 : 0.6), r0 * (level === 0 ? 0.42 : 0.5), level + 1);
+    }
+    if (level === 1) tufts.push({ c: tip, r: 0.5 + rnd() * 0.2 });
+  }
+  branch([0, 0, 0], [0.05, 1, 0.02], 2.4, 0.2, 0);
+  // raízes aparentes
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU + rnd() * 0.5, L = 0.45 + rnd() * 0.25;
+    wood.push(barkCol(tube([[0, 0.28, 0], [C(a) * L * 0.5, 0.08, S(a) * L * 0.5], [C(a) * L, -0.04, S(a) * L]], [0.11, 0.07, 0.025], 7, 4)));
+  }
+  // topo da copa
+  tufts.push({ c: [0.05, 3.25, 0.0], r: 0.75 });
+  // tufos: esferas amassadas e irregulares, cor pela altura (sombra embaixo, sol em cima)
+  const ys = tufts.map((t) => t.c[1]), y0 = Math.min(...ys) - 0.6, y1 = Math.max(...ys) + 0.6;
+  const leafGeo = tufts.map((t, i) => {
+    const sub = [];
+    const n = 3;
+    for (let j = 0; j < n; j++) {
+      const o = j === 0 ? [0, 0, 0] : [(rnd() - 0.5) * t.r, (rnd() - 0.2) * t.r * 0.6, (rnd() - 0.5) * t.r];
+      const r = t.r * (j === 0 ? 1 : 0.65 + rnd() * 0.2);
+      const seed = i * 7 + j;
+      let g = place(G.sphere(1, 10, 7), [t.c[0] + o[0], t.c[1] + o[1], t.c[2] + o[2]], [0, rnd() * 360, 0], [r * 1.15, r * 0.85, r * 1.1]);
+      g = displace(g, (x, y, z, nx, ny, nz) => { const k = 0.09 * r * S(x * 9 + seed) * C(z * 8 - seed) + 0.06 * r * S(y * 13 + seed * 2); return [nx * k, ny * k, nz * k]; });
+      sub.push(g);
+    }
+    return join(...sub);
+  });
+  const leaves = join(...leafGeo);
+  leaves.c = [];
+  for (let i = 0; i < leaves.p.length; i += 3) {
+    const h = clamp((leaves.p[i + 1] - y0) / (y1 - y0)), up = clamp(leaves.n[i + 1] * 0.5 + 0.5);
+    const k = 0.55 + 0.35 * h + 0.25 * up, jit = 0.92 + 0.16 * (0.5 + 0.5 * S(leaves.p[i] * 17 + leaves.p[i + 2] * 13));
+    leaves.c.push(leaf[0] * k * jit * (1 + 0.15 * h), leaf[1] * k * jit, leaf[2] * k * jit * 0.9);
+  }
+  const trunk = join(...wood);
+  const nodes = [B.node('arvore', null, null, null, null, null, [B.node('tronco_galhos', trunk, 'madeira'), B.node('copa', leaves, 'folhas')])];
+  if (spec.shadow) nodes.push(shadowNode(B, 1.9)); // sem sombra por padrão: no Roblox ela viraria uma peça
+  return B.finish(nodes, 'parado', 1);
+}
+
+module.exports = { treeDetailed, dragon, fish, scenery, place, join, tint, shadowNode, builder };

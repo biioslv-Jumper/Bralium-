@@ -311,6 +311,7 @@ function build(spec) {
   if (spec.category === 'personagem') {
     return ({ dragao: (x) => V2.dragon(x, COLORS), robo: robot, gato: (x) => quadruped(x, 'gato'), cachorro: (x) => quadruped(x, 'cachorro'), passaro: bird, peixe: (x) => V2.fish(x, COLORS), humano: human }[spec.kind] || human)(spec);
   }
+  if (spec.category === 'modelo' && spec.kind === 'arvore') return V2.treeDetailed({ colorRgb: COLORS[spec.color] || undefined, seed: 7 });
   if (spec.category === 'cenario') return V2.scenery({ ...spec, colorRgb: COLORS[spec.color] });
   return model(spec);
 }
