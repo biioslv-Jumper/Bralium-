@@ -38,6 +38,11 @@ const brain = http.createServer((req, res) => {
   let body = ''; req.on('data', (d) => { body += d; });
   req.on('end', async () => {
     const j = JSON.parse(body); reqs.push(j);
+    if (!j.stream) { // modelo de visão (descreve a imagem)
+      const img = (j.messages[0].content || []).find?.((c) => c.type === 'image_url');
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ choices: [{ message: { content: img && /^data:image\/jpeg;base64,/.test(img.image_url.url) ? `Um quadrado vermelho (modelo ${j.model}).` : 'sem imagem' } }] }));
+    }
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     const chunk = (delta, finish = null) => res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
     const last = j.messages[j.messages.length - 1];
@@ -149,6 +154,30 @@ try {
   const fixed = await lastAnswer().textContent();
   ok(!/"name"|tool_call/.test(fixed) && !/"name"|tool_call/.test(await lastAnswer().locator('.md').first().textContent()) && await lastAnswer().locator('[data-testid=viewer3d]').count() === 1, 'chamada de ferramenta escrita no texto é recuperada e executada (sem mostrar o JSON)');
   ok(await lastAnswer().locator('[data-testid=viewer3d-spin]').count() === 1 && await lastAnswer().locator('[data-testid=viewer3d-full]').count() === 1, 'modelo sem animação gira sozinho, com botões Parar giro e Tela cheia');
+  console.log('Anexos');
+  const fx = (n) => path.join(root, 'tests/fixtures', n);
+  await page.route('**/vendor/pdfjs/pdf.min.mjs', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const GlobalWorkerOptions = {}; export function getDocument() { return { promise: Promise.resolve({ numPages: 2, getPage: async (i) => ({ getTextContent: async () => ({ items: [{ str: "Contrato página " + i, hasEOL: true }] }) }) }) }; }' }));
+  await page.getByTestId('file-input').setInputFiles([...['relatorio.docx', 'custos.xlsx', 'notas.txt'].map((n) => ({ name: n, mimeType: n.endsWith('txt') ? 'text/plain' : 'application/octet-stream', buffer: fs.readFileSync(fx(n)) })), { name: 'contrato.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 falso') }]);
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=pending-att]').length === 4 && !document.querySelector('[data-testid=pending] .tspin'), null, { timeout: 10000 });
+  ok(!(await page.locator('.pchip.bad').count()), 'anexa Word, Excel, texto e PDF (tudo lido no navegador)');
+  await page.screenshot({ path: path.join(shots, 'chat-anexos.png') });
+  await page.getByTestId('chat-input').fill('Resuma os anexos');
+  await page.keyboard.press('Enter'); await waitIdle();
+  const sent = reqs.at(-1).messages.findLast((m) => m.role === 'user').content;
+  ok(/Relatório de vendas/.test(sent) && /Total: R\$ 1\.234 & lucro/.test(sent) && /Placa RX 7600\t1899\.9/.test(sent) && /comprar SSD/.test(sent) && /Contrato página 2/.test(sent), 'conteúdo dos 4 arquivos vai para o cérebro (Word, Excel com valores, texto, PDF por página)');
+  ok(await page.locator('[data-testid=msg-atts] .achip').count() >= 4, 'anexos aparecem na mensagem');
+  // imagem colada
+  const png = fs.readFileSync(fx('foto.png')).toString('base64');
+  await page.getByTestId('chat-input').focus();
+  await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([bin], 'print.png', { type: 'image/png' })); document.querySelector('[data-testid=chat-input]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, png);
+  await page.waitForSelector('[data-testid=pending-att] img', { timeout: 8000 });
+  ok(true, 'colar imagem (Ctrl+V) na caixa de texto anexa a imagem');
+  await page.getByTestId('chat-send').click(); await waitIdle();
+  const vis = reqs.find((r) => !r.stream);
+  ok(vis && vis.model === 'gemma3:4b', 'imagem vai para o modelo de visão do PC (gemma3:4b)');
+  ok(/Um quadrado vermelho/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
+  ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 1, 'miniatura da imagem aparece na conversa');
+  await page.screenshot({ path: path.join(shots, 'chat-imagem.png') });
   await page.getByTestId('chat-input').fill('Teste do chinês');
   await page.keyboard.press('Enter'); await waitIdle();
   await page.waitForFunction(() => /Resposta certa/.test([...document.querySelectorAll('[data-testid=msg-assistant]')].pop()?.textContent || ''), null, { timeout: 8000 }).catch(() => {}); ok(/Resposta certa em português/.test(await lastAnswer().textContent()) && !/[\u4e00-\u9fff]/.test(await lastAnswer().textContent()), 'se o modelo escorregar para chinês, refaz sozinho em português');

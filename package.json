@@ -26,7 +26,8 @@
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0",
-    "livekit-client": "2.26.3"
+    "livekit-client": "2.26.3",
+    "pdfjs-dist": "4.10.38"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

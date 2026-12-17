@@ -46,6 +46,9 @@ for (const f of readdirSync(join(root, 'src/meet/assets'))) copyFileSync(join(ro
 mkdirSync(join(out, 'vendor'), { recursive: true });
 const lkUmd = join(root, 'node_modules/livekit-client/dist/livekit-client.umd.js');
 if (existsSync(lkUmd)) copyFileSync(lkUmd, join(out, 'vendor/livekit-client.umd.js'));
+// pdf.js (leitura de PDF anexado no chat): copiado do node_modules; sem ele o chat usa a mesma versão do jsDelivr
+const pdfDir = join(root, 'node_modules/pdfjs-dist/build');
+if (existsSync(join(pdfDir, 'pdf.min.mjs'))) { mkdirSync(join(out, 'vendor/pdfjs'), { recursive: true }); for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) copyFileSync(join(pdfDir, f), join(out, 'vendor/pdfjs', f)); }
 // Rafa AI (chat): chat.html
 await build({
   entryPoints: [join(root, 'src/chat/main.tsx')], bundle: true, outfile: join(out, 'chat.js'), format: 'iife', jsx: 'automatic',

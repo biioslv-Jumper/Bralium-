@@ -10,13 +10,14 @@ import { Viewer3D } from '../three/Viewer3D';
 import { generateInBrowser } from '../three/viewer';
 import { Markdown } from './markdown';
 import { makeTools, SYSTEM } from './tools';
+import { ACCEPT, type Att, attContext, describeImage, readAttachment } from './attach';
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
 
-interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean; arg?: string }[]; rating?: 1 | -1; error?: string; at: number; think?: string; took?: number }
+interface Msg extends ChatMsg { id: string; atts?: Att[]; cards?: ToolCard[]; tools?: { name: string; done: boolean; arg?: string }[]; rating?: 1 | -1; error?: string; at: number; think?: string; took?: number }
 interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
-interface Store { brain: Brain; backup?: Brain; search?: string; deep?: boolean; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+interface Store { brain: Brain; backup?: Brain; search?: string; deep?: boolean; vision?: string; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
 
 const LS = 'rafa-chat';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -26,7 +27,12 @@ function load(): Store {
   const q = new URLSearchParams(location.search);
   return { brain: j.brain || { url: q.get('brain') || '', model: q.get('model') || 'qwen2.5:7b' }, backup: j.backup || (q.get('reserva') ? { url: q.get('reserva')!, model: q.get('reserva_model') || 'qwen2.5:3b' } : { url: '', model: 'qwen2.5:3b' }), search: j.search || q.get('busca') || '', convs: j.convs || [], current: j.current || null, session: j.session || null, url: q.get('sb') || j.url || __SUPABASE_URL__, key: q.get('k') || j.key || __SUPABASE_KEY__ };
 }
-function persist(s: Store) { try { localStorage.setItem(LS, JSON.stringify({ ...s, convs: s.convs.slice(0, 100) })); } catch { /* cheio */ } }
+// imagens grandes e modelos 3D ficam só na memória (o armazenamento do navegador é pequeno)
+const slim = (m: Msg): Msg => (m.atts ? { ...m, atts: m.atts.map(({ image, glb, ...a }) => a) } : m);
+function persist(s: Store) {
+  const data = (n: number) => JSON.stringify({ ...s, convs: s.convs.slice(0, n).map((c) => ({ ...c, msgs: c.msgs.map(slim) })) });
+  try { localStorage.setItem(LS, data(100)); } catch { try { localStorage.setItem(LS, data(30)); } catch { /* cheio */ } }
+}
 
 const SUGGEST = [
   'Crie um vídeo vertical de 15 segundos de um dragão voando sobre uma cidade à noite',
@@ -49,6 +55,16 @@ export function ChatApp() {
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
   const [active, setActive] = useState<'main' | 'backup' | null>(null); // quem está respondendo: PC ou reserva
   const [editing, setEditing] = useState<string | null>(null);
+  const [pending, setPending] = useState<(Att & { loading?: boolean })[]>([]);
+  const [drag, setDrag] = useState(false);
+  const fileIn = useRef<HTMLInputElement>(null);
+  const addFiles = (files: File[]) => {
+    for (const f of files.slice(0, 10)) {
+      const tmp = { id: Math.random().toString(36).slice(2), name: f.name || 'imagem colada.png', kind: 'outro' as const, size: f.size, loading: true };
+      setPending((p) => [...p, tmp].slice(-10));
+      readAttachment(f.name ? f : new File([f], tmp.name, { type: f.type })).then((a) => setPending((p) => p.map((x) => (x.id === tmp.id ? a : x))));
+    }
+  };
   const abort = useRef<AbortController | null>(null);
   const learned = useRef('');
   const list = useRef<HTMLDivElement>(null);
@@ -112,8 +128,21 @@ export function ChatApp() {
     setBusy(true);
     const ac = new AbortController(); abort.current = ac;
     try {
+      // imagens: o modelo de visão do PC descreve antes (assim qualquer cérebro "enxerga", e as ferramentas continuam valendo)
+      const lastU = [...base].reverse().find((m) => m.role === 'user');
+      const toSee = (lastU?.atts || []).filter((a) => a.kind === 'imagem' && !a.text && a.image);
+      if (toSee.length && order.length) {
+        const vision = st.vision || 'gemma3:4b';
+        for (const a of toSee) {
+          cur = { ...cur, tools: [...(cur.tools || []), { name: 'ver_imagem', done: false, arg: a.name }] }; push();
+          try { a.text = await describeImage(order[0].b, vision, a.image!, lastU!.content, ac.signal); }
+          catch (e) { if ((e as Error).name === 'AbortError') throw e; a.error = (e as Error).message; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Não consegui ver a imagem', detail: (e as Error).message }] }; }
+          cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === 'ver_imagem' && !t.done ? { ...t, done: true } : t)) }; push();
+        }
+        patchConv(convId, (c) => ({ ...c, msgs: c.msgs.map((m) => (m.id === lastU!.id ? { ...m, atts: [...(m.atts || [])] } : m)) }));
+      }
       // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name, atts }) => ({ role, content: atts?.length ? `${content}\n\n${attContext(atts)}` : content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -162,14 +191,15 @@ export function ChatApp() {
   }
 
   function send(text = input) {
-    const t = text.trim();
-    if (!t || busy) return;
-    setInput('');
-    const m: Msg = { id: uid(), role: 'user', content: t, at: Date.now() };
+    const atts = pending.filter((a) => !a.loading && !a.error);
+    const t = text.trim() || (atts.length ? (atts.some((a) => a.kind === 'imagem') ? 'O que tem nesta imagem?' : 'Analise o anexo.') : '');
+    if (!t || busy || pending.some((a) => a.loading)) return;
+    setInput(''); setPending([]);
+    const m: Msg = { id: uid(), role: 'user', content: t, at: Date.now(), ...(atts.length ? { atts } : {}) };
     let id = conv?.id;
     if (!id) {
       id = uid();
-      const c: Conv = { id, title: t.slice(0, 48), updated: Date.now(), msgs: [m] };
+      const c: Conv = { id, title: (text.trim() || atts[0]?.name || t).slice(0, 48), updated: Date.now(), msgs: [m] };
       set((s) => ({ ...s, current: c.id, convs: [c, ...s.convs] }));
       run(id, [m]);
     } else {
@@ -247,7 +277,7 @@ export function ChatApp() {
             <div key={m.id} className={'row ' + m.role} data-testid={'msg-' + m.role}>
               {m.role === 'user' ? (
                 editing === m.id ? <EditBox text={m.content} onCancel={() => setEditing(null)} onSave={(t) => editAndResend(m.id, t)} />
-                  : <div className="bubble"><p>{m.content}</p><button className="edit" onClick={() => setEditing(m.id)} aria-label="Editar mensagem" disabled={busy}>editar</button></div>
+                  : <div className="bubble">{!!m.atts?.length && <Atts atts={m.atts} />}<p>{m.content}</p><button className="edit" onClick={() => setEditing(m.id)} aria-label="Editar mensagem" disabled={busy}>editar</button></div>
               ) : (
                 <><span className="aav" aria-hidden="true"><I n="chat" s={17} /></span><div className="answer">
                   <Thinking m={m} live={busy && m === visible[visible.length - 1] && !m.error} />
@@ -260,23 +290,51 @@ export function ChatApp() {
             </div>
           ))}
         </div>
-        <form className="composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Pergunte ou peça qualquer coisa" rows={1} data-testid="chat-input"
+        {!!pending.length && (
+          <div className="pend" data-testid="pending">
+            {pending.map((a) => (
+              <div key={a.id} className={'pchip ' + (a.error ? 'bad' : '')} title={a.error || a.name} data-testid="pending-att">
+                {a.thumb ? <img src={a.thumb} alt="" /> : <span className="pico">{a.loading ? <span className="tspin sm" /> : ICON[a.kind]}</span>}
+                <span className="pname">{a.name}<small>{a.loading ? 'lendo…' : a.error ? a.error : a.kind === 'imagem' ? 'imagem' : a.truncated ? `${a.kind} · grande, vou ler o começo` : a.kind}</small></span>
+                <button type="button" className="ib small" aria-label={`Tirar ${a.name}`} onClick={() => setPending((p) => p.filter((x) => x.id !== a.id))}><I n="close" s={14} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        <form className={'composer ' + (drag ? 'drag' : '')} onSubmit={(e) => { e.preventDefault(); send(); }}
+          onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDrag(true); } }} onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles([...e.dataTransfer.files]); }}>
+          <input ref={fileIn} type="file" multiple accept={ACCEPT} hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ''; }} data-testid="file-input" />
+          <button type="button" className="attb" onClick={() => fileIn.current?.click()} aria-label="Anexar arquivo ou imagem" title="Anexar imagem, PDF, Word, Excel, PowerPoint, texto, código ou modelo 3D (ou cole/arraste aqui)" data-testid="attach-btn"><I n="plus" s={20} /></button>
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Pergunte, cole uma imagem ou anexe um arquivo" rows={1} data-testid="chat-input"
+            onPaste={(e) => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); addFiles(fs); } }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as KeyboardEvent).isComposing) { e.preventDefault(); send(); } }}
             ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = Math.min(200, el.scrollHeight) + 'px'; } }} />
           {busy ? <button type="button" className="sendb stop" onClick={() => abort.current?.abort()} aria-label="Parar" data-testid="chat-stop"><span /></button>
-            : <button className="sendb" disabled={!input.trim()} aria-label="Enviar" data-testid="chat-send"><I n="send" s={18} /></button>}
+            : <button className="sendb" disabled={(!input.trim() && !pending.some((a) => !a.error && !a.loading)) || pending.some((a) => a.loading)} aria-label="Enviar" data-testid="chat-send"><I n="send" s={18} /></button>}
         </form>
         <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
       </main>
-      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
+      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} vision={st.vision || 'gemma3:4b'} onVision={(v) => set((s) => ({ ...s, vision: v }))} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
       {modal === 'skills' && <SkillsModal onClose={() => setModal(null)} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
   );
 }
 
-const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', ver_imagem: 'Olhando a imagem', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+
+const ICON: Record<string, string> = { imagem: '🖼️', pdf: '📕', documento: '📄', planilha: '📊', apresentacao: '📽️', texto: '📝', '3d': '🧊', outro: '📎' };
+function Atts({ atts }: { atts: Att[] }) {
+  return (
+    <div className="atts" data-testid="msg-atts">
+      {atts.map((a) => a.kind === 'imagem' && (a.image || a.thumb)
+        ? <a key={a.id} className="aimg" href={a.image || a.thumb} target="_blank" rel="noreferrer" title={a.text ? 'Visto pela IA: ' + a.text.slice(0, 300) : a.name}><img src={a.thumb || a.image} alt={a.name} /></a>
+        : a.kind === '3d' && a.glb ? <div key={a.id} className="a3d"><Viewer3D bytes={a.glb} name={a.name} height={220} /></div>
+        : <span key={a.id} className={'achip ' + (a.error ? 'bad' : '')} title={a.error || (a.truncated ? 'Arquivo grande: a IA leu só o começo' : a.name)}>{ICON[a.kind]} {a.name}</span>)}
+    </div>
+  );
+}
 
 /** Painel "pensando": mostra que a IA está trabalhando (etapas, tempo e o raciocínio, quando o modelo pensa). */
 function Thinking({ m, live }: { m: Msg; live: boolean }) {
@@ -369,7 +427,8 @@ function EditBox({ text, onSave, onCancel }: { text: string; onSave: (t: string)
   );
 }
 
-function BrainModal({ brain, backup, search, onSave, onClose }: { brain: Brain; backup: Brain; search: string; onSave: (b: Brain, r: Brain, q: string) => void; onClose: () => void }) {
+function BrainModal({ brain, backup, search, vision, onVision, onSave, onClose }: { brain: Brain; backup: Brain; search: string; vision: string; onVision: (v: string) => void; onSave: (b: Brain, r: Brain, q: string) => void; onClose: () => void }) {
+  const [vis, setVis] = useState(vision);
   const [b, setB] = useState(brain);
   const [q, setQ] = useState(search);
   const [r, setR] = useState(backup);
@@ -390,6 +449,8 @@ function BrainModal({ brain, backup, search, onSave, onClose }: { brain: Brain; 
         <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /></label>
         {test.pc && <p className="note" data-testid="brain-test">{test.pc}</p>}
         <button className="btn" onClick={() => check('pc', b)} disabled={!b.url} data-testid="brain-test-btn">Testar PC</button>
+        <label>Modelo para ver imagens<input className="in" value={vis} onChange={(e) => setVis(e.target.value.trim())} list="models" placeholder="gemma3:4b" data-testid="vision-model" /></label>
+        <p className="muted small">Quando você manda uma imagem, este modelo do PC olha e descreve para o cérebro. Instale no PC com <code>ollama pull {vis || 'gemma3:4b'}</code>.</p>
         <h3 className="mh">Pesquisa própria, sem limite (opcional)</h3>
         <p className="muted small">Ponte no seu PC (com ou sem Docker) — guia em <b>pesquisa-local/LEIA-ME.md</b>. Vazio = usa a pesquisa do Ollama.</p>
         <label>Endereço<input className="in" value={q} onChange={(e) => setQ(e.target.value.trim())} placeholder="https://seu-pc.seu-tailnet.ts.net:8443" data-testid="search-url" /></label>
@@ -406,7 +467,7 @@ function BrainModal({ brain, backup, search, onSave, onClose }: { brain: Brain; 
         <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
         <div className="row2">
           <button className="btn" onClick={() => check('reserva', r)} disabled={!r.url} data-testid="backup-test-btn">Testar reserva</button>
-          <button className="btn primary" onClick={() => onSave(b, r, q)} disabled={(!b.url || !b.model) && (!r.url || !r.model)} data-testid="brain-save">Salvar</button>
+          <button className="btn primary" onClick={() => { onVision(vis || 'gemma3:4b'); onSave(b, r, q); }} disabled={(!b.url || !b.model) && (!r.url || !r.model)} data-testid="brain-save">Salvar</button>
         </div>
       </div>
     </div>
