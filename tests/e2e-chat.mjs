@@ -53,6 +53,8 @@ const brain = http.createServer((req, res) => {
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
     else if (/no texto/i.test(userText) && last.role === 'user') await sayTokens('Vamos gerar de novo.\n\nRonaldo\n{"name": "criar_3d", "arguments": {"pedido": "árvore", "tipo": "modelo"}}\n</tool_call>');
+    else if (/lembra que/i.test(userText) && last.role === 'user') tool('lembrar', { conteudo: 'A placa de vídeo do PC principal do Rafa é uma RX 7600 de 8 GB', tipo: 'fato' });
+    else if (/qual (é )?a minha placa/i.test(userText) && last.role === 'user') await sayTokens(/RX 7600/.test(j.messages[0].content) ? 'Sua placa é a RX 7600.' : 'Não sei.');
     else if (/cota/i.test(userText) && last.role === 'user') tool('pesquisar_web', { consulta: 'cota esgotada' });
     else if (/pesquis/i.test(userText)) tool('pesquisar_web', { consulta: 'o que é ollama' });
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
@@ -69,6 +71,14 @@ const brain = http.createServer((req, res) => {
 const sb = await startMockSupabase(5296, ['rafa@teste.com']);
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1300, height: 860 }, ignoreHTTPSErrors: true, permissions: ['clipboard-read', 'clipboard-write'] });
+// voz falsa (o Chrome de teste não tem microfone nem vozes): reconhece uma frase fixa e registra o que foi falado
+await ctx.addInitScript(() => {
+  window.__spoken = [];
+  class FakeRec { start() { setTimeout(() => { this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: 'Qual é a minha placa de vídeo' }], { isFinal: true })] }); this.onend?.(); }, 300); } stop() {} abort() {} }
+  window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = FakeRec;
+  window.speechSynthesis.speak = (u) => { window.__spoken.push(u.text); setTimeout(() => u.onend?.(), 50); };
+  window.speechSynthesis.cancel = () => {};
+});
 const page = await ctx.newPage();
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
 const URL0 = `http://127.0.0.1:5323/chat?sb=${encodeURIComponent(sb.url)}&k=pk_test`;
@@ -99,7 +109,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 8 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 8 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 11 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 11 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');
@@ -178,6 +188,33 @@ try {
   ok(/Um quadrado vermelho/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
   ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 1, 'miniatura da imagem aparece na conversa');
   await page.screenshot({ path: path.join(shots, 'chat-imagem.png') });
+  console.log('Memória de longo prazo');
+  await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');
+  await page.keyboard.press('Enter'); await waitIdle();
+  ok(sb.db.memories.length === 1 && sb.db.memories[0].owner === 'rafa@teste.com' && /RX 7600/.test(sb.db.memories[0].content), 'lembrar: guarda na memória do dono');
+  ok(await page.locator('[data-testid=memory-chip]').last().isVisible(), 'cartão "Guardei na memória"');
+  await page.getByTestId('new-chat').click();
+  await page.getByTestId('chat-input').fill('Qual é a minha placa de vídeo?');
+  await page.keyboard.press('Enter'); await waitIdle();
+  ok(/Sua placa é a RX 7600/.test(await lastAnswer().textContent()), 'em outra conversa, a memória entra sozinha no contexto e a IA lembra');
+  const nReq = reqs.length;
+  await page.getByTestId('mic-btn').click();
+  for (let i = 0; i < 50 && reqs.length === nReq; i++) await page.waitForTimeout(100);
+  await page.waitForTimeout(300); await waitIdle();
+  ok(reqs.length > nReq && /Qual é a minha placa de vídeo/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'voz: fala vira mensagem e é enviada sozinha');
+  ok(await page.evaluate(() => window.__spoken.some((t) => /Sua placa é a RX 7600/.test(t))), 'voz: quando pergunta falando, a resposta é lida em voz alta');
+  await page.getByTestId('speak-btn').last().click();
+  ok(await page.evaluate(() => window.__spoken.length >= 2), 'botão Ouvir lê qualquer resposta');
+  await page.getByTestId('memory-btn').click();
+  await page.waitForSelector('[data-testid=memory-row]');
+  await page.getByTestId('memory-add').fill('Prefiro respostas curtas');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=memory-row]').length === 2);
+  ok(true, 'painel de memória: lista e ensinar manualmente');
+  await page.locator('[data-testid=memory-del]').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=memory-row]').length === 1);
+  ok(sb.db.memories.length === 1, 'painel de memória: apagar');
+  await page.getByRole('button', { name: 'Fechar' }).click();
   await page.getByTestId('chat-input').fill('Teste do chinês');
   await page.keyboard.press('Enter'); await waitIdle();
   await page.waitForFunction(() => /Resposta certa/.test([...document.querySelectorAll('[data-testid=msg-assistant]')].pop()?.textContent || ''), null, { timeout: 8000 }).catch(() => {}); ok(/Resposta certa em português/.test(await lastAnswer().textContent()) && !/[\u4e00-\u9fff]/.test(await lastAnswer().textContent()), 'se o modelo escorregar para chinês, refaz sozinho em português');
@@ -271,7 +308,7 @@ try {
 
   console.log('6. Persistência, erros e celular');
   await page.reload();
-  ok(await page.locator('.conv').count() === 3, 'conversas continuam após recarregar');
+  ok(await page.locator('.conv').count() === 4, 'conversas continuam após recarregar');
   await page.getByTestId('brain-btn').click();
   await page.getByTestId('brain-url').fill('http://127.0.0.1:5399');
   await page.getByTestId('brain-save').click();

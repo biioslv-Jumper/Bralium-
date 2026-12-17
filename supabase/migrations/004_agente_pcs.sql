@@ -43,4 +43,8 @@ create policy "liberados leem resultados" on storage.objects for select to authe
 drop policy if exists "liberados apagam resultados" on storage.objects;
 create policy "liberados apagam resultados" on storage.objects for delete to authenticated using (bucket_id = 'resultados' and private.is_allowed());
 
-alter publication supabase_realtime add table public.devices;
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'devices') then
+    alter publication supabase_realtime add table public.devices;
+  end if;
+end $$;

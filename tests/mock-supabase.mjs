@@ -8,7 +8,7 @@ import path from 'path';
 export async function startMockSupabase(port, allowed) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mocksb-'));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj /CN=127.0.0.1 2>/dev/null`);
-  const db = { mcp_keys: [], device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
+  const db = { memories: [], mcp_keys: [], device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
   const log = [];
   let seq = 1;
   const tok = (email) => 'h.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.s';
@@ -64,11 +64,17 @@ export async function startMockSupabase(port, allowed) {
       if (u.pathname === '/auth/v1/otp') return send(200, {});
       if (u.pathname === '/auth/v1/verify') return j.token === '123456' ? send(200, { access_token: tok(j.email), refresh_token: 'r', expires_in: 3600, user: { email: j.email } }) : send(400, { msg: 'Token has expired or is invalid' });
       if (u.pathname === '/auth/v1/token') return send(200, { access_token: tok('?'), refresh_token: 'r', expires_in: 3600 });
+      if (u.pathname === '/rest/v1/rpc/memory_search') { // igual à função do banco: qualquer palavra (>=3 letras), só do dono
+        const email = emailOf(req); if (!(email && allowed.includes(email))) return send(403, { message: 'permission denied' });
+        const ws = String(j?.q || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+        const hits = db.memories.filter((r) => r.owner === email && ws.some((w) => r.content.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2)))));
+        return send(200, hits.slice(0, j?.n || 6));
+      }
       const m = u.pathname.match(/^\/rest\/v1\/(\w+)$/);
       if (!m || !db[m[1]]) return send(404, { message: 'not found' });
       const t = m[1], email = emailOf(req), ok = email && allowed.includes(email);
       if (req.method === 'GET') {
-        let rows = ok ? [...db[t]] : [];
+        let rows = ok ? [...db[t]].filter((r) => t !== 'memories' || r.owner === email) : [];
         const order = u.searchParams.get('order');
         if (order) { const [col, dir] = order.split('.'); rows.sort((a, b) => String(a[col] ?? '').localeCompare(String(b[col] ?? '')) * (dir === 'desc' ? -1 : 1)); }
         return send(200, rows.slice(0, Number(u.searchParams.get('limit') || 1e9)));
@@ -82,6 +88,7 @@ export async function startMockSupabase(port, allowed) {
           if (t === 'changes') { r.id = seq++; r.at = r.at || new Date().toISOString(); }
           if (t === 'suggestions') { r.id = r.id || 's' + seq++; r.at = new Date().toISOString(); }
           if (t === 'jobs') { r.id = r.id || 'job' + seq++; r.created_at = new Date().toISOString(); r.created_by = email; }
+          if (t === 'memories') { r.owner = email; r.created_at = r.updated_at = new Date().toISOString(); if (db.memories.some((x) => x.owner === email && x.content.toLowerCase() === r.content.toLowerCase())) continue; }
           if (t === 'mcp_keys') { r.id = 'key' + seq++; r.created_by = email; r.created_at = new Date().toISOString(); r.revoked = false; r.last_used_at = null; }
           if (t === 'device_pairings') { r.id = 'pair' + seq++; r.created_by = email; r.created_at = new Date().toISOString(); r.expires_at = new Date(Date.now() + 900000).toISOString(); r.used_at = null; }
           if (t === 'meet_rooms') { r.owner_id = 'u-' + email; r.locked = false; r.ended = false; r.blocked = []; r.created_at = new Date().toISOString(); }

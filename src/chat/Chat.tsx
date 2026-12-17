@@ -9,7 +9,8 @@ import { allSkills, installFromUrl, removeSkill, setEnabled, skillsPrompt, type 
 import { Viewer3D } from '../three/Viewer3D';
 import { generateInBrowser } from '../three/viewer';
 import { Markdown } from './markdown';
-import { makeTools, SYSTEM } from './tools';
+import { makeTools, type Mem, SYSTEM } from './tools';
+import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
 import { ACCEPT, type Att, attContext, describeImage, readAttachment } from './attach';
 
 declare const __SUPABASE_URL__: string;
@@ -17,7 +18,7 @@ declare const __SUPABASE_KEY__: string;
 
 interface Msg extends ChatMsg { id: string; atts?: Att[]; cards?: ToolCard[]; tools?: { name: string; done: boolean; arg?: string }[]; rating?: 1 | -1; error?: string; at: number; think?: string; took?: number }
 interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
-interface Store { brain: Brain; backup?: Brain; search?: string; deep?: boolean; vision?: string; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+interface Store { brain: Brain; backup?: Brain; search?: string; deep?: boolean; vision?: string; voice?: boolean; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
 
 const LS = 'rafa-chat';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -51,12 +52,26 @@ export function ChatApp() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [modal, setModal] = useState<null | 'brain' | 'login' | 'skills'>(null);
+  const [modal, setModal] = useState<null | 'brain' | 'login' | 'skills' | 'memory'>(null);
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
   const [active, setActive] = useState<'main' | 'backup' | null>(null); // quem está respondendo: PC ou reserva
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, setPending] = useState<(Att & { loading?: boolean })[]>([]);
   const [drag, setDrag] = useState(false);
+  const [mic, setMic] = useState<null | (() => void)>(null);
+  const [micErr, setMicErr] = useState('');
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  const viaVoice = useRef(false);
+  const startMic = () => {
+    if (mic) { mic(); return; }
+    stopSpeaking(); setSpeaking(null); setMicErr('');
+    const stop = listen({
+      text: (t) => setInput(t),
+      end: (t) => { setMic(null); if (t) { viaVoice.current = true; send(t); } },
+      error: (m) => { setMic(null); if (m) setMicErr(m); },
+    });
+    setMic(() => stop);
+  };
   const fileIn = useRef<HTMLInputElement>(null);
   const addFiles = (files: File[]) => {
     for (const f of files.slice(0, 10)) {
@@ -75,6 +90,8 @@ export function ChatApp() {
     if (location.hash.includes('access_token') && cloud?.takeSessionFromHash(location.hash)) history.replaceState(null, '', location.pathname);
   }, [cloud]);
   const backup = st.backup?.url ? st.backup : null;
+  // reserva na nuvem do Ollama (função "cerebro" do Supabase): usa o login da pessoa como chave
+  const keyed = async (b: Brain): Promise<Brain> => (/\/functions\/v1\/cerebro\/?$/.test(b.url) && cloud?.signedIn ? (await cloud.ensureFresh().catch(() => null), { ...b, key: cloud.session?.access_token }) : b);
   // Escolhe o cérebro: o PC primeiro; se estiver desligado, a reserva (Oracle). Confere de novo a cada minuto.
   useEffect(() => {
     let alive = true;
@@ -84,7 +101,7 @@ export function ChatApp() {
         if (!alive) return;
         if (r.ok) { setActive('main'); setStatus('ok'); learnedOf(st.brain).then((l) => { learned.current = l; }); return; }
       }
-      if (backup) { const r = await testBrain(backup); if (!alive) return; if (r.ok) { setActive('backup'); setStatus('ok'); return; } }
+      if (backup) { const r = await testBrain(await keyed(backup)); if (!alive) return; if (r.ok) { setActive('backup'); setStatus('ok'); return; } }
       if (alive) { setActive(null); setStatus('off'); }
     };
     pick();
@@ -118,7 +135,7 @@ export function ChatApp() {
     // ordem de tentativa: quem respondeu por último primeiro; se falhar antes de começar a responder, passa para o outro
     const order: { b: Brain; who: 'main' | 'backup' }[] = [];
     if (active !== 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
-    if (backup) order.push({ b: backup, who: 'backup' });
+    if (backup) order.push({ b: await keyed(backup), who: 'backup' });
     if (active === 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
     const aid = uid();
     let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
@@ -141,8 +158,21 @@ export function ChatApp() {
         }
         patchConv(convId, (c) => ({ ...c, msgs: c.msgs.map((m) => (m.id === lastU!.id ? { ...m, atts: [...(m.atts || [])] } : m)) }));
       }
+      // memória de longo prazo: traz o que a IA já sabe sobre o assunto (silencioso; se não der, segue sem)
+      let mem = '';
+      if (cloud?.signedIn && lastU?.content) {
+        try {
+          // o que combina com a pergunta + as preferências (valem sempre)
+          const [hit, pref] = await Promise.race([Promise.all([
+            cloud.rpc<Mem[]>('memory_search', { q: lastU.content, n: 6 }),
+            cloud.select<Mem>('memories', 'select=id,kind,content,ref,updated_at,created_at,source&kind=eq.preferencia&order=updated_at.desc&limit=5').catch(() => [] as Mem[]),
+          ]), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('lento')), 2500))]);
+          const rows = [...pref, ...hit].filter((m, i, a) => a.findIndex((x) => x.id === m.id) === i);
+          if (rows?.length) mem = '\n\n### Memória de longo prazo (o que você já sabe; use se for relevante, sem citar que é "memória")\n' + rows.map((m) => `- ${m.content}`).join('\n');
+        } catch { /* sem memória instalada ou offline */ }
+      }
       // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name, atts }) => ({ role, content: atts?.length ? `${content}\n\n${attContext(atts)}` : content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + mem + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name, atts }) => ({ role, content: atts?.length ? `${content}\n\n${attContext(atts)}` : content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -179,6 +209,8 @@ export function ChatApp() {
       }
       patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...hidden.map((m) => ({ ...m, id: uid(), at: Date.now(), hidden: true } as Msg & { hidden: boolean })), final] }));
       setStatus('ok');
+      if ((st.voice || viaVoice.current) && final.content && canSpeak()) { setSpeaking(final.id); speak(final.content, () => setSpeaking((x) => (x === final.id ? null : x))); }
+      viaVoice.current = false;
     } catch (e) {
       if ((e as Error).name === 'AbortError') { cur = { ...cur, content: cur.content + ' …' }; push(); }
       else {
@@ -194,7 +226,7 @@ export function ChatApp() {
     const atts = pending.filter((a) => !a.loading && !a.error);
     const t = text.trim() || (atts.length ? (atts.some((a) => a.kind === 'imagem') ? 'O que tem nesta imagem?' : 'Analise o anexo.') : '');
     if (!t || busy || pending.some((a) => a.loading)) return;
-    setInput(''); setPending([]);
+    setInput(''); setPending([]); stopSpeaking(); setSpeaking(null);
     const m: Msg = { id: uid(), role: 'user', content: t, at: Date.now(), ...(atts.length ? { atts } : {}) };
     let id = conv?.id;
     if (!id) {
@@ -251,6 +283,7 @@ export function ChatApp() {
           ))}
         </div>
         <div className="sidef">
+          <button className="sidelink" onClick={() => { setModal(cloud?.signedIn ? 'memory' : 'login'); setDrawer(false); }} data-testid="memory-btn">🧠 Memória da IA</button>
           <a className="sidelink" href="/meet">Meet Flare</a><a className="sidelink" href="/">Rafa Studio</a><a className="sidelink" href="/admin.html">Painel</a>
           {cloud?.signedIn ? <button className="sidelink" onClick={() => cloud.signOut()} data-testid="chat-logout">Sair ({cloud.session?.email})</button>
             : <button className="sidelink" onClick={() => setModal('login')} data-testid="chat-login">Entrar</button>}
@@ -261,6 +294,7 @@ export function ChatApp() {
         <header className="top">
           <button className="ib only-sm" onClick={() => setDrawer(true)} aria-label="Conversas"><I n="more" /></button>
           <button className={'brainb mode ' + (st.deep ? 'deep' : '')} onClick={() => set((s) => ({ ...s, deep: !s.deep }))} data-testid="mode-btn" title={st.deep ? 'Pensar: mais lento, raciocina antes de responder. Clique para o modo rápido.' : 'Rápido: responde direto. Clique para ela pensar antes (mais lento, melhor em problemas difíceis).'}>{st.deep ? '🧠 Pensar' : '⚡ Rápido'}</button>
+          {canSpeak() && <button className={'brainb mode ' + (st.voice ? 'deep' : '')} onClick={() => { if (st.voice) stopSpeaking(); set((s) => ({ ...s, voice: !s.voice })); }} data-testid="voice-btn" title={st.voice ? 'Lendo as respostas em voz alta. Clique para desligar.' : 'Ler as respostas em voz alta'}>{st.voice ? '🔊 Voz' : '🔈 Voz'}</button>}
           <button className="brainb" onClick={() => setModal('skills')} data-testid="skills-btn" title="Skills">Skills</button>
           <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{active === 'backup' && backup ? `reserva · ${backup.model}` : st.brain.url ? st.brain.model : backup ? `reserva · ${backup.model}` : 'Conectar cérebro'}</button>
         </header>
@@ -284,7 +318,8 @@ export function ChatApp() {
                   {m.content && <Markdown text={m.content} />}
                   {(m.cards || []).map((c, i) => <CardView key={i} c={c} />)}
                   {m.error && <div className="err" role="alert" data-testid="chat-error">{m.error} <button className="link" onClick={() => setModal('brain')}>Configurar</button></div>}
-                  {!busy && m.content && <Actions m={m} last={m === lastAssistant} onCopy={() => navigator.clipboard.writeText(m.content)} onRegen={regenerate} onRate={rate} />}
+                  {!busy && m.content && <Actions m={m} last={m === lastAssistant} onCopy={() => navigator.clipboard.writeText(m.content)} onRegen={regenerate} onRate={rate}
+                    speaking={speaking === m.id} onSpeak={canSpeak() ? () => { if (speaking === m.id) { stopSpeaking(); setSpeaking(null); } else { setSpeaking(m.id); speak(m.content, () => setSpeaking((x) => (x === m.id ? null : x))); } } : undefined} />}
                 </div></>
               )}
             </div>
@@ -310,19 +345,23 @@ export function ChatApp() {
             onPaste={(e) => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); addFiles(fs); } }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as KeyboardEvent).isComposing) { e.preventDefault(); send(); } }}
             ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = Math.min(200, el.scrollHeight) + 'px'; } }} />
+          {canListen() && !busy && <button type="button" className={'micb ' + (mic ? 'on' : '')} onClick={startMic} aria-label={mic ? 'Parar de ouvir' : 'Falar'} title={mic ? 'Ouvindo… clique para parar' : 'Falar em vez de digitar'} data-testid="mic-btn"><I n={mic ? 'micOff' : 'mic'} s={19} /></button>}
           {busy ? <button type="button" className="sendb stop" onClick={() => abort.current?.abort()} aria-label="Parar" data-testid="chat-stop"><span /></button>
             : <button className="sendb" disabled={(!input.trim() && !pending.some((a) => !a.error && !a.loading)) || pending.some((a) => a.loading)} aria-label="Enviar" data-testid="chat-send"><I n="send" s={18} /></button>}
         </form>
+        {micErr && <p className="foot err" role="alert" data-testid="mic-err">{micErr}</p>}
+        {mic && <p className="foot listening" data-testid="listening">🎙️ Ouvindo… fale e eu envio quando você parar.</p>}
         <p className="foot muted">O Rafa AI roda nos seus PCs e pode errar. Tarefas nos PCs só rodam depois da sua confirmação.</p>
       </main>
-      {modal === 'brain' && <BrainModal brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} vision={st.vision || 'gemma3:4b'} onVision={(v) => set((s) => ({ ...s, vision: v }))} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
+      {modal === 'brain' && <BrainModal cloudUrl={st.url ? `${st.url.replace(/\/+$/, '')}/functions/v1/cerebro` : ''} keyed={keyed} brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} vision={st.vision || 'gemma3:4b'} onVision={(v) => set((s) => ({ ...s, vision: v }))} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
       {modal === 'skills' && <SkillsModal onClose={() => setModal(null)} />}
+      {modal === 'memory' && cloud && <MemoryModal cloud={cloud} onClose={() => setModal(null)} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
   );
 }
 
-const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', ver_imagem: 'Olhando a imagem', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
+const LABEL: Record<string, string> = { usar_skill: 'Lendo a skill', calcular: 'Calculando', lembrar: 'Guardando na memória', recordar: 'Lembrando', esquecer: 'Esquecendo', ver_imagem: 'Olhando a imagem', pesquisar_web: 'Pesquisando na web', ler_pagina: 'Lendo a página', criar_3d: 'Gerando o modelo 3D', criar_video: 'Criando o vídeo', criar_reuniao: 'Criando a reunião', tarefa_no_pc: 'Enviando tarefa para o PC' };
 
 const ICON: Record<string, string> = { imagem: '🖼️', pdf: '📕', documento: '📄', planilha: '📊', apresentacao: '📽️', texto: '📝', '3d': '🧊', outro: '📎' };
 function Atts({ atts }: { atts: Att[] }) {
@@ -381,6 +420,7 @@ function Model3dCard({ c }: { c: ToolCard }) {
 function CardView({ c }: { c: ToolCard }) {
   if (c.kind === 'skill') return <div className="skillchip" data-testid="skill-chip">Usando a skill <b>{c.title}</b></div>;
   if (c.kind === 'modelo3d') return <Model3dCard c={c} />;
+  if (c.kind === 'memoria') return <div className="memchip" data-testid="memory-chip" title={c.detail}>🧠 {c.title}{c.detail ? <span> — {c.detail.slice(0, 140)}</span> : null}</div>;
   if (c.kind === 'fontes') return (
     <div className="card fontes" data-testid="tool-card">
       <b>{c.title}</b>{c.detail && <p>{c.detail}</p>}
@@ -396,13 +436,14 @@ function CardView({ c }: { c: ToolCard }) {
   );
 }
 
-function Actions({ m, last, onCopy, onRegen, onRate }: { m: Msg; last: boolean; onCopy: () => void; onRegen: () => void; onRate: (m: Msg, r: 1 | -1, note?: string) => void }) {
+function Actions({ m, last, onCopy, onRegen, onRate, onSpeak, speaking }: { m: Msg; last: boolean; onCopy: () => void; onRegen: () => void; onRate: (m: Msg, r: 1 | -1, note?: string) => void; onSpeak?: () => void; speaking?: boolean }) {
   const [why, setWhy] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   return (
     <>
       <div className="acts">
         <button onClick={() => { onCopy(); setCopied(true); setTimeout(() => setCopied(false), 1200); }} aria-label="Copiar resposta">{copied ? 'Copiado' : 'Copiar'}</button>
+        {onSpeak && <button onClick={onSpeak} aria-label={speaking ? 'Parar de falar' : 'Ouvir a resposta'} data-testid="speak-btn">{speaking ? '⏹ Parar' : '🔈 Ouvir'}</button>}
         {last && <button onClick={onRegen} data-testid="regen">Refazer</button>}
         <button className={m.rating === 1 ? 'on' : ''} onClick={() => onRate(m, 1)} aria-label="Boa resposta" data-testid="rate-up">👍</button>
         <button className={m.rating === -1 ? 'on' : ''} onClick={() => setWhy('')} aria-label="Resposta ruim" data-testid="rate-down">👎</button>
@@ -427,7 +468,7 @@ function EditBox({ text, onSave, onCancel }: { text: string; onSave: (t: string)
   );
 }
 
-function BrainModal({ brain, backup, search, vision, onVision, onSave, onClose }: { brain: Brain; backup: Brain; search: string; vision: string; onVision: (v: string) => void; onSave: (b: Brain, r: Brain, q: string) => void; onClose: () => void }) {
+function BrainModal({ cloudUrl, keyed, brain, backup, search, vision, onVision, onSave, onClose }: { cloudUrl: string; keyed: (b: Brain) => Promise<Brain>; brain: Brain; backup: Brain; search: string; vision: string; onVision: (v: string) => void; onSave: (b: Brain, r: Brain, q: string) => void; onClose: () => void }) {
   const [vis, setVis] = useState(vision);
   const [b, setB] = useState(brain);
   const [q, setQ] = useState(search);
@@ -436,7 +477,7 @@ function BrainModal({ brain, backup, search, vision, onVision, onSave, onClose }
   const [models, setModels] = useState<string[]>([]);
   const check = async (which: 'pc' | 'reserva', x: Brain) => {
     setTest((t) => ({ ...t, [which]: 'Testando…' }));
-    const res = await testBrain(x); setModels((m) => [...new Set([...m, ...res.models])]);
+    const res = await testBrain(which === 'reserva' ? await keyed(x) : x); setModels((m) => [...new Set([...m, ...res.models])]);
     setTest((t) => ({ ...t, [which]: res.ok ? `Conectado! Modelos: ${res.models.join(', ') || '(nenhum)'}${res.models.length && !res.models.includes(x.model) ? ` — "${x.model}" não está instalado.` : ''}` : res.error || 'Falhou' }));
   };
   return (
@@ -460,8 +501,12 @@ function BrainModal({ brain, backup, search, vision, onVision, onSave, onClose }
           try { const r = await fetch(q.replace(/\/+$/, '') + '/search?max=1&q=teste', { signal: AbortSignal.timeout(20000) }); const j = await r.json(); setTest((t) => ({ ...t, busca: r.ok ? `Funcionando! ${j.results?.length ? 'Primeiro resultado: ' + j.results[0].title : 'Sem resultados para "teste" (a pesquisa pode estar começando).'}` : j.error || `Falhou (${r.status})` })); }
           catch { setTest((t) => ({ ...t, busca: 'Não consegui acessar. A janela da busca (ou o Docker) está aberta, o "tailscale serve" da porta 8443 foi feito e o Tailscale está ligado neste aparelho?' })); }
         }}>Testar pesquisa</button>
-        <h3 className="mh">Reserva na nuvem (Oracle) — usada quando o PC estiver desligado</h3>
-        <label>Endereço<input className="in" value={r.url} onChange={(e) => setR({ ...r, url: e.target.value.trim() })} placeholder="https://oracle.seu-tailnet.ts.net (opcional)" data-testid="backup-url" /></label>
+        <h3 className="mh">Reserva — usada quando o PC estiver desligado</h3>
+        {cloudUrl && <div className="row2" style={{ justifyContent: 'flex-start' }}>
+          <button className="btn small" type="button" onClick={() => setR({ url: cloudUrl, model: /cloud|gpt-oss|qwen3-coder|deepseek|kimi|glm|minimax/.test(r.model) ? r.model : 'gpt-oss:120b' })} data-testid="backup-cloud">☁️ Usar a nuvem do Ollama</button>
+          <span className="muted small">grátis com limite de uso · precisa estar logado no chat</span>
+        </div>}
+        <label>Endereço<input className="in" value={r.url} onChange={(e) => setR({ ...r, url: e.target.value.trim() })} placeholder="nuvem do Ollama (botão acima) ou outro PC: https://….ts.net" data-testid="backup-url" /></label>
         <label>Modelo<input className="in" value={r.model} onChange={(e) => setR({ ...r, model: e.target.value.trim() })} list="models" data-testid="backup-model" /></label>
         {test.reserva && <p className="note" data-testid="backup-test">{test.reserva}</p>}
         <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
@@ -500,6 +545,44 @@ function LoginModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
             <button className="btn primary" disabled={code.length < 6 || busy} onClick={() => run(async () => { await cloud.verifyCode(email.trim(), code.trim()); onClose(); })} data-testid="login-verify">Entrar</button>
             <p className="muted small">Ou toque no link do e-mail neste aparelho.</p></>}
         {err && <p className="err" data-testid="login-err">{err}</p>}
+      </div>
+    </div>
+  );
+}
+
+const KINDS: Record<string, string> = { preferencia: 'Preferência', fato: 'Fato', procedimento: 'Procedimento', projeto: 'Projeto', pesquisa: 'Pesquisa' };
+/** O que a IA guardou na memória de longo prazo: ver, procurar, adicionar e apagar (cada pessoa só vê as próprias). */
+function MemoryModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) {
+  const [list, setList] = useState<Mem[] | null>(null);
+  const [err, setErr] = useState('');
+  const [q, setQ] = useState('');
+  const [add, setAdd] = useState(''); const [kind, setKind] = useState('fato');
+  const load = () => (q.trim() ? cloud.rpc<Mem[]>('memory_search', { q, n: 20 }) : cloud.select<Mem>('memories', 'select=id,kind,content,source,ref,updated_at,created_at&order=updated_at.desc&limit=200'))
+    .then((r) => { setList(r); setErr(''); })
+    .catch((e) => { setList([]); setErr(/404|PGRST20/.test((e as Error).message) ? 'A memória ainda não foi instalada no banco (falta aplicar a atualização do Supabase).' : /401|403|42501/.test((e as Error).message) ? 'O seu e-mail não está liberado (lista allowed_emails).' : (e as Error).message); });
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal wide" role="dialog" aria-label="Memória da IA" data-testid="memory-modal">
+        <h2>🧠 Memória da IA</h2>
+        <p className="muted small">O que a IA lembra entre conversas. Ela guarda quando você pede ("lembra que…") ou quando aprende algo útil numa pesquisa. Só você vê as suas memórias.</p>
+        <form className="row2" style={{ justifyContent: 'stretch' }} onSubmit={(e) => { e.preventDefault(); load(); }}><input className="in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar na memória" data-testid="memory-search" /><button className="btn small">Procurar</button></form>
+        {err && <p className="err">{err}</p>}
+        <div className="memlist" data-testid="memory-list">
+          {list === null ? <p className="muted">Carregando…</p> : !list.length && !err ? <p className="muted">Nada guardado ainda.</p> : list.map((m) => (
+            <div key={m.id} className="memrow" data-testid="memory-row">
+              <span className="memk">{KINDS[m.kind] || m.kind}</span>
+              <span className="memt">{m.content}{m.ref && <a href={m.ref} target="_blank" rel="noreferrer noopener"> fonte</a>}<small className="muted"> · {new Date(m.updated_at).toLocaleDateString('pt-BR')}</small></span>
+              <button className="ib small" aria-label="Apagar memória" title="Apagar" onClick={() => cloud.remove('memories', `id=eq.${m.id}`).then(load).catch((e) => setErr((e as Error).message))} data-testid="memory-del"><I n="close" s={14} /></button>
+            </div>
+          ))}
+        </div>
+        <form className="row2" style={{ justifyContent: 'stretch', marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); if (!add.trim()) return; cloud.insert('memories', [{ content: add.trim().slice(0, 1000), kind, source: 'manual' }], { upsert: true, ignoreDuplicates: true }).then(() => { setAdd(''); load(); }).catch((er) => setErr((er as Error).message)); }}>
+          <select className="in" style={{ width: 150 }} value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Tipo">{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <input className="in" style={{ flex: 1 }} value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Ensinar algo à IA (ex.: meu PC tem uma RX 7600)" data-testid="memory-add" />
+          <button className="btn small primary" disabled={!add.trim()}>Guardar</button>
+        </form>
+        <div className="row2"><button className="btn" onClick={onClose}>Fechar</button></div>
       </div>
     </div>
   );

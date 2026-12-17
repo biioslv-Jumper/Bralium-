@@ -10,6 +10,17 @@ import { getSkill } from './skills';
 const str = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
 type Hit = { title: string; url: string; content: string };
+export type Mem = { id: string; kind: string; content: string; source: string; ref: string | null; updated_at: string; created_at: string };
+const SECRET = /(senha|password|passwd|api[_ -]?key|token|secret|segredo)\s*[:=]|\b(?:\d[ -]?){13,19}\b|\bsk-[a-z0-9]{10,}/i;
+/** Erros da memória com mensagem humana (ex.: tabela ainda não instalada no Supabase). */
+async function memCall<T>(f: () => Promise<T>): Promise<T> {
+  try { return await f(); } catch (e) {
+    const m = (e as Error).message;
+    if (/404|PGRST20[25]|memories|memory_search/.test(m) && /not find|does not exist|404|PGRST/.test(m)) throw new Error('a memória de longo prazo ainda não foi instalada no banco (falta aplicar a atualização do Supabase)');
+    if (/401|403|42501|permission/.test(m)) throw new Error('o seu e-mail não está liberado para usar a memória (lista allowed_emails)');
+    throw e;
+  }
+}
 /** Pesquisa própria (SearXNG no PC, sem cota) — se não estiver configurada ou falhar, usa a do Ollama. */
 async function localGet<T>(base: string, path: string): Promise<T> {
   const r = await fetch(base.replace(/\/+$/, '') + path, { signal: AbortSignal.timeout(25000) });
@@ -43,6 +54,48 @@ export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = (
         const e = str(a.expressao, 500);
         try { const out = calc(e); return { text: out, card: { kind: 'calc', title: out.split('\n').slice(-1)[0], detail: out.includes('\n') ? out.split('\n')[0] : undefined } }; }
         catch (err) { throw new Error(`não consegui calcular "${e}": ${(err as Error).message}`); }
+      },
+    },
+    {
+      name: 'lembrar',
+      description: 'Guarda na MEMÓRIA DE LONGO PRAZO algo que vale lembrar em conversas futuras: preferências da pessoa ("prefiro respostas curtas"), fatos sobre ela ou os projetos dela, procedimentos que deram certo, e conclusões importantes de pesquisas. Use quando a pessoa pedir ("lembra que…", "guarda isso") ou quando ela contar algo duradouro sobre si. NÃO guarde senhas, documentos, dados de cartão nem coisas passageiras.',
+      parameters: { type: 'object', properties: {
+        conteudo: { type: 'string', description: 'O que lembrar, numa frase completa e autoexplicativa (ex.: "O PC principal do Rafa tem uma RX 7600 de 8 GB")' },
+        tipo: { type: 'string', enum: ['preferencia', 'fato', 'procedimento', 'projeto', 'pesquisa'] },
+        fonte: { type: 'string', description: 'Link de onde veio, se foi de uma pesquisa (opcional)' },
+      }, required: ['conteudo'] },
+      run: async (a) => {
+        const c = need();
+        const content = str(a.conteudo, 1000);
+        if (!content) throw new Error('faltou o que lembrar');
+        if (SECRET.test(content)) throw new Error('isso parece senha, chave ou dado de cartão — por segurança eu não guardo na memória');
+        const kind = ['preferencia', 'fato', 'procedimento', 'projeto', 'pesquisa'].includes(String(a.tipo)) ? String(a.tipo) : 'fato';
+        const ref = str(a.fonte, 500);
+        await memCall(() => c.insert('memories', [{ content, kind, source: kind === 'pesquisa' ? 'pesquisa' : 'chat', ...(/^https?:\/\//.test(ref) ? { ref } : {}) }], { upsert: true, ignoreDuplicates: true }));
+        return { text: `Guardado na memória (${kind}): ${content}`, card: { kind: 'memoria', title: 'Guardei na memória', detail: content } };
+      },
+    },
+    {
+      name: 'recordar',
+      description: 'Procura na MEMÓRIA DE LONGO PRAZO o que você já sabe sobre um assunto (preferências, fatos, projetos, pesquisas antigas). Use antes de responder perguntas sobre a pessoa, os projetos ou coisas já conversadas.',
+      parameters: { type: 'object', properties: { assunto: { type: 'string', description: 'Palavras-chave do que procurar' } }, required: ['assunto'] },
+      run: async (a) => {
+        const c = need();
+        const q = str(a.assunto, 300);
+        const rows = await memCall(() => c.rpc<Mem[]>('memory_search', { q, n: 8 }));
+        if (!rows.length) return { text: `Nada na memória sobre "${q}".`, card: { kind: 'memoria', title: 'Procurei na memória', detail: 'Nada encontrado.' } };
+        return { text: 'Memórias encontradas:\n' + rows.map((m) => `- (${m.kind}, ${m.updated_at.slice(0, 10)}) ${m.content}${m.ref ? ` [fonte: ${m.ref}]` : ''}`).join('\n'), card: { kind: 'memoria', title: `Lembrei de ${rows.length} coisa${rows.length > 1 ? 's' : ''}`, detail: rows.slice(0, 3).map((m) => m.content).join(' · ') } };
+      },
+    },
+    {
+      name: 'esquecer',
+      description: 'Apaga da memória o que combinar com o assunto. Use só quando a pessoa pedir para esquecer algo.',
+      parameters: { type: 'object', properties: { assunto: { type: 'string' } }, required: ['assunto'] },
+      run: async (a) => {
+        const c = need();
+        const rows = await memCall(() => c.rpc<Mem[]>('memory_search', { q: str(a.assunto, 300), n: 5 }));
+        for (const m of rows) await c.remove('memories', `id=eq.${m.id}`);
+        return { text: rows.length ? `Apaguei ${rows.length} memória(s): ${rows.map((m) => m.content).join(' | ')}` : 'Não achei nada parecido na memória.', card: { kind: 'memoria', title: rows.length ? `Esqueci ${rows.length} memória(s)` : 'Nada para esquecer' } };
       },
     },
     {
@@ -142,6 +195,7 @@ Ferramentas disponíveis:
 - criar_reuniao: para criar reunião de vídeo (Meet Flare).
 - criar_3d: para modelos, personagens animados e cenários 3D (gera na hora, aparece no chat).
 - tarefa_no_pc: para pedir algo aos PCs (3D com vídeo .mp4, treino). SEMPRE avise que a tarefa espera confirmação no painel.
+- lembrar / recordar / esquecer: memória de longo prazo. Quando a pessoa contar algo duradouro sobre ela ou pedir para lembrar, chame lembrar. Para perguntas sobre ela ou projetos dela, use recordar se as memórias do topo não bastarem. Quando uma pesquisa trouxer uma conclusão útil para o futuro, guarde com lembrar (tipo pesquisa, com a fonte).
 - pesquisar_web: pesquisa na internet. Use para fatos atuais, notícias, preços, datas, pessoas, produtos e referências, e sempre que não tiver certeza. Depois responda citando as fontes no fim, como [1] Título — link.
 - ler_pagina: lê uma página da internet (um resultado da pesquisa ou um link que a pessoa mandou).
 - calcular: para QUALQUER conta, porcentagem, equação ou estatística. Nunca faça conta de cabeça: chame calcular e use o resultado dela. Para problemas com texto, monte a expressão e explique o passo a passo.
