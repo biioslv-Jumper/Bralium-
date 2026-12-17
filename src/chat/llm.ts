@@ -43,6 +43,7 @@ export function explain(e: unknown): string {
 export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], on: {
   token: (t: string) => void;
   think?: (t: string) => void;
+  fixText?: (clean: string) => void;
   toolStart: (name: string, args: Record<string, unknown>) => void;
   toolEnd: (name: string, out: { text: string; card?: ToolCard }) => void;
 }, signal: AbortSignal): Promise<ChatMsg[]> {
@@ -98,6 +99,11 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
         }
       }
     }
+    // alguns modelos (qwen3, hermes) às vezes escrevem a chamada da ferramenta no TEXTO em vez de chamá-la: recupera e executa
+    if (!calls.length && tools.length) {
+      const rec = textToolCalls(text, tools.map((t) => t.name));
+      if (rec.calls.length) { text = rec.text; rec.calls.forEach((c, k) => calls.push({ id: `call_txt_${round}_${k}`, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.arguments) } })); on.fixText?.(rec.text); }
+    }
     const assistant: ChatMsg = { role: 'assistant', content: text, ...(calls.length ? { tool_calls: calls } : {}) };
     msgs.push(assistant); added.push(assistant);
     if (!calls.length) return added;
@@ -115,4 +121,30 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
     }
   }
   return added;
+}
+
+/** Acha chamadas de ferramenta escritas como texto: <tool_call>{...}</tool_call> ou {"name": "...", "arguments": {...}}. */
+export function textToolCalls(text: string, names: string[]): { text: string; calls: { name: string; arguments: Record<string, unknown> }[] } {
+  const calls: { name: string; arguments: Record<string, unknown> }[] = [];
+  let out = text;
+  for (let guard = 0; guard < 5; guard++) {
+    const m = out.match(/\{\s*"name"\s*:\s*"([\w-]+)"/);
+    if (!m || m.index === undefined || !names.includes(m[1])) break;
+    // fecha as chaves para achar o fim do JSON
+    let depth = 0, end = -1, inStr = false, esc = false;
+    for (let i = m.index; i < out.length; i++) {
+      const ch = out[i];
+      if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true; else if (ch === '{') depth++; else if (ch === '}' && --depth === 0) { end = i + 1; break; }
+    }
+    if (end < 0) break;
+    try {
+      const j = JSON.parse(out.slice(m.index, end));
+      const args = typeof j.arguments === 'string' ? JSON.parse(j.arguments) : j.arguments || j.parameters || {};
+      calls.push({ name: j.name, arguments: args });
+      out = out.slice(0, m.index) + out.slice(end);
+    } catch { break; }
+  }
+  if (calls.length) out = out.replace(/<\/?tool_call>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return { text: out, calls };
 }

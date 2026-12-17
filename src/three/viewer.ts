@@ -41,7 +41,7 @@ void main(){ vec3 N = normalize(vn); vec3 V = normalize(eye - vw); if (dot(N,V) 
  float fog = scenic * clamp((length(vw - eye) - fogr.x) / fogr.y, 0.0, 0.8);
  gl_FragColor = vec4(mix(o, fogc, fog), col.a); }`;
 
-export interface ViewerHandle { dispose(): void; setPlaying(p: boolean): void; info: { nodes: number; tris: number; anim: string | null; duration: number } }
+export interface ViewerHandle { dispose(): void; setPlaying(p: boolean): void; setSpin(on: boolean): void; info: { nodes: number; tris: number; anim: string | null; duration: number } }
 
 export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): ViewerHandle {
   const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true }) as WebGLRenderingContext | null;
@@ -99,7 +99,11 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
   }
   const scenic = !!ex.scenic;
   let yaw = 0.5, pitch = scenic ? 0.38 : 0.26, zoom = 1, playing = true, raf = 0, t0 = performance.now(), paused = 0;
+  // giro automático (vitrine): ligado quando o modelo não tem animação própria; pausa enquanto a pessoa arrasta
+  let spin = !anim && !scenic, lastTouch = 0, lastFrame = performance.now();
   const draw = () => {
+    const nowT = performance.now(); const dt = Math.min(0.05, (nowT - lastFrame) / 1000); lastFrame = nowT;
+    if (spin && nowT - lastTouch > 2500) yaw += dt * 0.5;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -129,7 +133,7 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
   // girar com dedo/mouse, zoom com roda ou pinça
   const pts = new Map<number, { x: number; y: number }>();
   let pinch = 0;
-  const down = (e: PointerEvent) => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  const down = (e: PointerEvent) => { lastTouch = performance.now(); canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
   const move = (e: PointerEvent) => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) {
@@ -138,6 +142,7 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
       const [c, dd] = [...pts.values()]; const d1 = Math.hypot(c.x - dd.x, c.y - dd.y);
       if (pinch && d0) zoom = Math.min(3, Math.max(0.3, zoom * (d0 / d1))); pinch = 1; return;
     }
+    lastTouch = performance.now();
     yaw -= (e.clientX - p.x) * 0.01; pitch = Math.min(1.4, Math.max(-0.2, pitch + (e.clientY - p.y) * 0.01));
     p.x = e.clientX; p.y = e.clientY;
   };
@@ -149,6 +154,7 @@ export function mountViewer(canvas: HTMLCanvasElement, bytes: Uint8Array): Viewe
   return {
     info: { nodes: json.nodes.length, tris, anim: anim?.name || null, duration },
     setPlaying(p) { if (p && !playing) t0 = performance.now() - paused * 1000; if (!p && playing) paused = (performance.now() - t0) / 1000; playing = p; },
+    setSpin(on: boolean) { spin = on; lastTouch = 0; },
     dispose() { cancelAnimationFrame(raf); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }
