@@ -52,9 +52,12 @@ export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = (
       run: async (a) => {
         const q = str(a.consulta, 300);
         if (!q) throw new Error('faltou o que pesquisar');
-        let r: { results: Hit[] } | null = null; let via = 'Ollama';
-        if (searchUrl()) { try { r = await localGet<{ results: Hit[] }>(searchUrl(), `/search?max=6&q=${encodeURIComponent(q)}`); via = 'pesquisa própria'; } catch { /* cai para o Ollama */ } }
-        if (!r) r = await need().fn<{ results: Hit[] }>('web', { action: 'search', query: q, max: 5 });
+        // 1º a pesquisa do Ollama (melhor qualidade); se acabar a cota, não estiver logado ou falhar, a pesquisa própria do PC (sem cota)
+        let r: { results: Hit[] } | null = null; let via = 'Ollama'; let err: Error | null = null;
+        const c = cloud();
+        if (c?.signedIn) { try { r = await c.fn<{ results: Hit[] }>('web', { action: 'search', query: q, max: 5 }); } catch (e) { err = e as Error; } }
+        if ((!r || !r.results.length) && searchUrl()) { try { const l = await localGet<{ results: Hit[] }>(searchUrl(), `/search?max=6&q=${encodeURIComponent(q)}`); if (l.results.length || !r) { r = l; via = 'pesquisa própria'; } } catch (e) { err = err || (e as Error); } }
+        if (!r) { if (!c?.signedIn && !searchUrl()) need(); throw err || new Error('a pesquisa falhou'); }
         if (!r.results.length) return { text: `Nenhum resultado para "${q}".`, card: { kind: 'fontes', title: `Pesquisa: ${q}`, detail: 'Nenhum resultado.' } };
         const text = r.results.map((x, i) => `[${i + 1}] ${x.title}\n${x.url}\n${x.content}`).join('\n\n');
         return { text: `Resultados da pesquisa "${q}" (cite as fontes pelo número e link):\n\n${text}`, card: { kind: 'fontes', title: `Pesquisei: ${q}`, detail: `via ${via}`, links: r.results.map((x) => ({ title: x.title, url: x.url })) } };

@@ -46,6 +46,7 @@ const brain = http.createServer((req, res) => {
     const tool = (name, args) => { const a = JSON.stringify(args); chunk({ tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name, arguments: a.slice(0, 10) } }] }); chunk({ tool_calls: [{ index: 0, function: { arguments: a.slice(10) } }] }); chunk({}, 'tool_calls'); };
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
+    else if (/cota/i.test(userText) && last.role === 'user') tool('pesquisar_web', { consulta: 'cota esgotada' });
     else if (/pesquis/i.test(userText)) tool('pesquisar_web', { consulta: 'o que é ollama' });
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
     else if (/vídeo|video/i.test(userText)) { await sayTokens('Vou montar no Rafa Studio. '); tool('criar_video', { pedido: 'dragão voando sobre a cidade à noite, 15 segundos' }); }
@@ -159,10 +160,10 @@ try {
   await page.waitForFunction(() => /Funcionando! Primeiro resultado: Resultado local/.test(document.querySelector('[data-testid=search-test]')?.textContent || ''));
   ok(true, 'pesquisa própria: botão Testar confirma que funciona');
   await page.getByTestId('brain-save').click();
-  await page.getByTestId('chat-input').fill('Pesquisa de novo o que é o Ollama');
+  await page.getByTestId('chat-input').fill('Pesquisa algo depois que a cota acabou');
   await page.keyboard.press('Enter'); await waitIdle();
   const src2 = page.locator('.card.fontes').last();
-  ok(/via pesquisa própria/.test(await src2.textContent()) && await src2.locator('a[href="https://local.example/"]').count() === 1, 'com a pesquisa própria configurada, usa ela (sem cota)');
+  ok(/via pesquisa própria/.test(await src2.textContent()) && await src2.locator('a[href="https://local.example/"]').count() === 1, 'cota do Ollama acabou: cai sozinho para a pesquisa própria (sem cota)');
   await page.getByTestId('chat-input').fill('Faz um vídeo de um dragão');
   await page.keyboard.press('Enter');
   await waitIdle();

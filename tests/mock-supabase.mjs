@@ -48,6 +48,7 @@ export async function startMockSupabase(port, allowed) {
         const { handle, HttpError } = await import('../supabase/functions/web/logic.ts');
         const fakeFetch = async (url, init) => {
           const b = JSON.parse(init.body);
+          if (/cota/.test(b.query || '')) return new Response('{}', { status: 429 });
           const out = url.endsWith('web_search')
             ? { results: [{ title: 'Ollama', url: 'https://ollama.com/', content: 'Ollama roda modelos de IA no seu computador. Consulta: ' + b.query }, { title: 'Docs', url: 'https://docs.ollama.com/', content: 'Documentação' }, { title: 'ruim', url: 'javascript:alert(1)', content: 'x' }] }
             : { title: 'Página', content: 'Conteúdo da página ' + b.url, links: ['https://a.com'] };

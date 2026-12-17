@@ -42,7 +42,7 @@ function htmlToText(html) {
 }
 async function fetchPage(raw, hops = 0) {
   const u = await safeUrl(raw);
-  const r = await fetch(u, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (RafaAI pesquisa)', accept: 'text/html,text/plain;q=0.9,*/*;q=0.5' }, signal: AbortSignal.timeout(15000) });
+  const r = await fetch(u, { redirect: 'manual', headers: { 'user-agent': UA, 'accept-language': 'pt-BR,pt;q=0.9,en;q=0.7', accept: 'text/html,text/plain;q=0.9,*/*;q=0.5' }, signal: AbortSignal.timeout(15000) });
   if (r.status >= 300 && r.status < 400 && r.headers.get('location') && hops < 5) return fetchPage(new URL(r.headers.get('location'), u).href, hops + 1);
   if (!r.ok) throw Object.assign(new Error(`a página respondeu ${r.status}`), { code: 502 });
   const buf = Buffer.from(await r.arrayBuffer()).subarray(0, MAX_PAGE).toString('utf8');
@@ -69,14 +69,31 @@ function parseDuck(html) {
   }
   return out;
 }
+/** Lê a página de resultados do Bing (reserva quando o DuckDuckGo não traz nada). */
+function parseBing(html) {
+  const out = [];
+  for (const block of html.match(/<li class="b_algo"[\s\S]*?<\/li>/g) || []) {
+    const a = block.match(/<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!a) continue;
+    let url = decode(a[1]);
+    const ck = url.match(/[?&]u=a1([^&]+)/);
+    if (ck) { try { url = Buffer.from(ck[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'); } catch { /* fica o original */ } }
+    if (!/^https?:\/\//.test(url) || /bing\.com\/(ck|aclick)/.test(url)) continue;
+    const sn = (block.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1];
+    out.push({ title: strip(a[2]) || url, url, content: strip(sn), engines: ['bing'] });
+  }
+  return out;
+}
+const getHtml = (url) => fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'pt-BR,pt;q=0.9,en;q=0.7', accept: 'text/html' }, signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))));
 async function searchDirect(q, max) {
   const [duck, wiki] = await Promise.allSettled([
-    fetch('https://html.duckduckgo.com/html/', { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' }, body: `q=${encodeURIComponent(q)}&kl=br-pt`, signal: AbortSignal.timeout(15000) }).then((r) => r.text()).then(parseDuck),
+    getHtml(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}&kl=br-pt`).then(parseDuck)
+      .then(async (r) => (r.length ? r : parseBing(await getHtml(`https://www.bing.com/search?q=${encodeURIComponent(q)}&setlang=pt-br&cc=br`)))),
     fetch(`https://pt.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=2&srsearch=${encodeURIComponent(q)}`, { headers: { 'user-agent': 'RafaAI/1.0' }, signal: AbortSignal.timeout(10000) }).then((r) => r.json())
       .then((j) => (j.query?.search || []).map((x) => ({ title: x.title + ' — Wikipédia', url: `https://pt.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}`, content: strip(x.snippet), engines: ['wikipedia'] }))),
   ]);
   const a = duck.status === 'fulfilled' ? duck.value : [], b = wiki.status === 'fulfilled' ? wiki.value : [];
-  if (!a.length && !b.length) throw Object.assign(new Error(duck.status === 'rejected' ? 'o DuckDuckGo não respondeu' : 'nenhum resultado (o DuckDuckGo pode ter limitado por alguns minutos)'), { code: 502 });
+  if (!a.length && !b.length) throw Object.assign(new Error(duck.status === 'rejected' ? 'o DuckDuckGo e o Bing não responderam' : 'nenhum resultado (o DuckDuckGo pode ter limitado por alguns minutos)'), { code: 502 });
   const seen = new Set();
   return [...a.slice(0, max - Math.min(1, b.length)), ...b, ...a.slice(max - Math.min(1, b.length))].filter((x) => !seen.has(x.url) && seen.add(x.url)).slice(0, max);
 }
@@ -105,4 +122,4 @@ http.createServer(async (req, res) => {
     send(404, { error: 'não encontrado' });
   } catch (e) { send(e.code || 500, { error: e.message }); }
 }).listen(PORT, process.env.HOST || '127.0.0.1', () => console.log(`[busca] pronto em http://localhost:${PORT} — modo ${SEARX ? 'SearXNG (' + SEARX + ')' : 'direto (DuckDuckGo + Wikipédia)'}. Deixe esta janela aberta.`));
-module.exports = { parseDuck };
+module.exports = { parseDuck, parseBing };

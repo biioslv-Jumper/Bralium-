@@ -7,7 +7,11 @@ Não tem chave nem limite de uso da sua parte.
 > No modo direto, espere alguns minutos; com o SearXNG, ele continua com os outros buscadores. Para uso normal, isso não acontece.
 
 ## Opção A — sem Docker (mais simples, não precisa mexer na BIOS)
-Pesquisa no **DuckDuckGo** e na **Wikipédia** direto do seu PC. Só precisa do **Node.js**.
+Pesquisa no **DuckDuckGo** (e no **Bing**, se o DuckDuckGo não responder) e na **Wikipédia** direto do seu PC. Só precisa do **Node.js**.
+
+**Atalho:** `instalar-tudo.bat` faz os passos 1, 3, 5 e o início automático de uma vez. `reiniciar-busca.bat` reinicia a pesquisa depois de atualizar o `busca.js`.
+
+O chat usa primeiro a pesquisa do Ollama (melhor qualidade) e passa para esta sozinho quando a cota acaba ou dá erro. Para **ler páginas**, usa esta primeiro (sem limite).
 
 1. Instale o **Node.js LTS**: https://nodejs.org (botão LTS → instalar com tudo padrão).
 2. Extraia esta pasta em `C:\rafa\pesquisa-local`.
