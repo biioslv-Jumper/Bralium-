@@ -1,6 +1,6 @@
 ---
 name: engenharia-de-prompt
-description: Use quando a pessoa pedir para escrever ou melhorar um prompt para outra IA (texto, imagem, vídeo, música, 3D) ou quiser entender por que uma IA não fez o que ela queria.
+description: Use para dúvidas rápidas sobre prompts e para entender por que uma IA não fez o que a pessoa queria (para criar um prompt completo, prefira a skill prompt-mestre).
 ---
 
 # Escrever bons prompts

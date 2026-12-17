@@ -1,0 +1,44 @@
+{
+  "name": "prompt-mestre",
+  "version": "1.0.0",
+  "description": "Framework profissional de criação e refinamento de prompts para obter o melhor resultado de qualquer IA generativa (imagem, texto, vídeo, código).",
+  "keywords": [
+    "prompt",
+    "prompt engineering",
+    "geração de imagem",
+    "prompt mestre",
+    "IA generativa",
+    "master prompt"
+  ],
+  "author": "Kimi",
+  "homepage": "https://www.kimi.com",
+  "license": "MIT",
+  "skills": "./skills/",
+  "skillInstructions": "Quando o usuário pedir para criar, melhorar ou avaliar um prompt — para geração de imagem, texto, vídeo, código ou qualquer tarefa com IA — use a skill prompt-mestre. Aplique o framework de seis blocos (PAPEL, OBJETIVO, SUJEITO, COMPOSIÇÃO/ESTILO, REGRAS, SAÍDA), converta adjetivos vagos em detalhes sensoriais, adicione restrições negativas contra clichês e proponha uma decisão criativa inesperada porém coerente. Pergunte ao usuário o tema/objetivo quando estiverem ausentes antes de escrever o prompt final.",
+  "interface": {
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "displayName": "Prompt Mestre",
+    "shortDescription": "Master AI prompting",
+    "longDescription": "A professional prompt-engineering framework packed as a skill. It teaches any AI to build master prompts with six blocks (role, objective, subject, composition, rules, output), replacing vague adjectives with sensory detail, banning clichés and self-critiquing before delivering. Works for image, text, video and code generation.",
+    "developerName": "Kimi",
+    "websiteURL": "https://www.kimi.com",
+    "iconUrl": "https://raw.githubusercontent.com/primer/octicons/main/icons/sparkle-fill-24.svg",
+    "category": "PRODUCTIVITY",
+    "brandColor": {
+      "light": "#1783FF",
+      "dark": "#1783FF"
+    },
+    "tryPrompts": [
+      "Write a master prompt for a product launch video",
+      "Crie um prompt mestre para minha campanha",
+      "Melhore este meu prompt de geração de imagem"
+    ],
+    "skillOverrides": {
+      "prompt-mestre": {
+        "displayName": "Prompt Mestre",
+        "description": "Create and refine master prompts for any generative AI task."
+      }
+    }
+  }
+}
