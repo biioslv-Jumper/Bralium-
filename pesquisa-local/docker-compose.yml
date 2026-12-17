@@ -17,6 +17,7 @@ services:
     command: ["node", "busca.js"]
     environment:
       - SEARXNG_URL=http://searxng:8080
+      - HOST=0.0.0.0
     ports:
       - "127.0.0.1:8890:8890"
     depends_on:

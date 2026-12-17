@@ -381,13 +381,13 @@ function BrainModal({ brain, backup, search, onSave, onClose }: { brain: Brain; 
         {test.pc && <p className="note" data-testid="brain-test">{test.pc}</p>}
         <button className="btn" onClick={() => check('pc', b)} disabled={!b.url} data-testid="brain-test-btn">Testar PC</button>
         <h3 className="mh">Pesquisa própria, sem limite (opcional)</h3>
-        <p className="muted small">SearXNG no seu PC — guia em <b>pesquisa-local/LEIA-ME.md</b>. Vazio = usa a pesquisa do Ollama.</p>
+        <p className="muted small">Ponte no seu PC (com ou sem Docker) — guia em <b>pesquisa-local/LEIA-ME.md</b>. Vazio = usa a pesquisa do Ollama.</p>
         <label>Endereço<input className="in" value={q} onChange={(e) => setQ(e.target.value.trim())} placeholder="https://seu-pc.seu-tailnet.ts.net:8443" data-testid="search-url" /></label>
         {test.busca && <p className="note" data-testid="search-test">{test.busca}</p>}
         <button className="btn" disabled={!q} data-testid="search-test-btn" onClick={async () => {
           setTest((t) => ({ ...t, busca: 'Testando…' }));
-          try { const r = await fetch(q.replace(/\/+$/, '') + '/search?max=1&q=teste', { signal: AbortSignal.timeout(20000) }); const j = await r.json(); setTest((t) => ({ ...t, busca: r.ok ? `Funcionando! ${j.results?.length ? 'Primeiro resultado: ' + j.results[0].title : 'Sem resultados para "teste" (o SearXNG pode estar começando).'}` : j.error || `Falhou (${r.status})` })); }
-          catch { setTest((t) => ({ ...t, busca: 'Não consegui acessar. O Docker está rodando, o "tailscale serve" da porta 8443 foi feito e o Tailscale está ligado neste aparelho?' })); }
+          try { const r = await fetch(q.replace(/\/+$/, '') + '/search?max=1&q=teste', { signal: AbortSignal.timeout(20000) }); const j = await r.json(); setTest((t) => ({ ...t, busca: r.ok ? `Funcionando! ${j.results?.length ? 'Primeiro resultado: ' + j.results[0].title : 'Sem resultados para "teste" (a pesquisa pode estar começando).'}` : j.error || `Falhou (${r.status})` })); }
+          catch { setTest((t) => ({ ...t, busca: 'Não consegui acessar. A janela da busca (ou o Docker) está aberta, o "tailscale serve" da porta 8443 foi feito e o Tailscale está ligado neste aparelho?' })); }
         }}>Testar pesquisa</button>
         <h3 className="mh">Reserva na nuvem (Oracle) — usada quando o PC estiver desligado</h3>
         <label>Endereço<input className="in" value={r.url} onChange={(e) => setR({ ...r, url: e.target.value.trim() })} placeholder="https://oracle.seu-tailnet.ts.net (opcional)" data-testid="backup-url" /></label>
