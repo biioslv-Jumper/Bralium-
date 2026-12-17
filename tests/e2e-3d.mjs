@@ -85,6 +85,7 @@ try {
 
   console.log('2. Pedido para o PC (precisa de conta e de permissão)');
   await page.getByTestId('chat-login').click();
+  await page.getByTestId('login-tab-link').click();
   await page.getByTestId('login-email').fill('rafa@teste.com');
   await page.getByTestId('login-send').click();
   await page.getByTestId('login-code').fill('123456');
