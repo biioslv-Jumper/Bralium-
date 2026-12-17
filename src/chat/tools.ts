@@ -29,7 +29,7 @@ async function localGet<T>(base: string, path: string): Promise<T> {
   return j as T;
 }
 
-export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = () => ''): ToolDef[] {
+export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = () => '', lastImage: () => string | null = () => null): ToolDef[] {
   const need = () => {
     const c = cloud();
     if (!c?.signedIn) throw new Error('É preciso entrar na conta (botão "Entrar") para usar esta ferramenta.');
@@ -140,6 +140,21 @@ export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = (
       },
     },
     {
+      name: 'imagem_para_3d',
+      description: 'Transforma a IMAGEM que a pessoa anexou num modelo 3D de verdade (recorta o objeto do fundo, dá volume e usa as cores da própria imagem). Use SEMPRE que a pessoa mandar uma imagem e pedir 3D dela ("faça um 3D disso", "use como referência", "transforme em modelo").',
+      parameters: { type: 'object', properties: { nome: { type: 'string', description: 'nome curto do objeto, ex.: "cabelo"' }, espessura: { type: 'number', description: 'volume de 0.1 (achatado, tipo relevo) a 1 (bem gordinho); padrão 0.45' } } },
+      run: async (a) => {
+        const src = lastImage();
+        if (!src) throw new Error('não achei imagem anexada nesta conversa — peça para a pessoa colar ou anexar a imagem');
+        const { imageTo3d, smallCopy } = await import('./img3d');
+        const esp = Number(a.espessura); const espessura = Number.isFinite(esp) ? Math.min(1, Math.max(0.1, esp)) : 0.45;
+        const nome = str(a.nome, 40) || 'modelo';
+        const img = await smallCopy(src);
+        const r = await imageTo3d(img, { espessura, nome });
+        return { text: `Modelo 3D gerado a partir da imagem (${r.tris} triângulos, fundo ${r.fundo}, espessura ${espessura}). Ele aparece no chat girando; dá para baixar o .glb. Diga à pessoa que pode pedir mais ou menos volume.`, card: { kind: 'modelo3d', title: `3D da imagem: ${nome}`, detail: `espessura ${espessura}`, img, pedido: String(espessura) } };
+      },
+    },
+    {
       name: 'criar_3d',
       description: 'Gera na hora um modelo 3D (.glb) — personagem animado (dragão, robô, gato, cachorro, pássaro, peixe, pessoa), objeto (casa, carro, foguete, espada, castelo, árvore, mesa, cadeira, troféu) ou cenário (cidade, floresta, montanhas, deserto, praia, espaço, sala). Aceita cor e animação (voar, andar, pular, nadar, acenar, girar).',
       parameters: { type: 'object', properties: { pedido: { type: 'string', description: 'O que gerar, em português (ex.: "dragão vermelho voando")' }, tipo: { type: 'string', enum: ['personagem', 'modelo', 'cenario'] } }, required: ['pedido'] },
@@ -193,7 +208,8 @@ Você roda num PC da casa do usuário. Quando não souber algo, pesquise na web;
 Ferramentas disponíveis:
 - criar_video: para qualquer pedido de vídeo/animação/short (gera no Rafa Studio).
 - criar_reuniao: para criar reunião de vídeo (Meet Flare).
-- criar_3d: para modelos, personagens animados e cenários 3D (gera na hora, aparece no chat).
+- criar_3d: para modelos, personagens animados e cenários 3D descritos em texto (gera na hora, aparece no chat).
+- imagem_para_3d: quando a pessoa ANEXAR uma imagem e pedir 3D dela (não use criar_3d nesse caso).
 - tarefa_no_pc: para pedir algo aos PCs (3D com vídeo .mp4, treino). SEMPRE avise que a tarefa espera confirmação no painel.
 - lembrar / recordar / esquecer: memória de longo prazo. Quando a pessoa contar algo duradouro sobre ela ou pedir para lembrar, chame lembrar. Para perguntas sobre ela ou projetos dela, use recordar se as memórias do topo não bastarem. Quando uma pesquisa trouxer uma conclusão útil para o futuro, guarde com lembrar (tipo pesquisa, com a fonte).
 - pesquisar_web: pesquisa na internet. Use para fatos atuais, notícias, preços, datas, pessoas, produtos e referências, e sempre que não tiver certeza. Depois responda citando as fontes no fim, como [1] Título — link.

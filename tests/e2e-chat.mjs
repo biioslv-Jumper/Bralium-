@@ -55,6 +55,7 @@ const brain = http.createServer((req, res) => {
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
     else if (/calculadora/i.test(userText) && last.role === 'user') await sayTokens(j.tools.some((t) => t.function.name === 'calcular') ? 'Usei a calculadora: 2+2 = 4.' : 'Aqui está a calculadora:\n\n```html\n<!DOCTYPE html><html><head><title>Calculadora</title></head><body><input id="v" value="0"><button id="b7" onclick="p(7)">7</button><button id="mais" onclick="p(\'+\')">+</button><button id="b5" onclick="p(5)">5</button><button id="ig" onclick="v.value=eval(v.value)">=</button><script>function p(x){v.value=v.value===\'0\'?String(x):v.value+x}</script></body></html>\n```\n\nClique em Rodar para usar.', 2);
+    else if (/3d dela/i.test(userText) && last.role === 'user') tool('imagem_para_3d', { nome: 'quadrado', espessura: 0.5 });
     else if (/3d fingido/i.test(userText) && last.role === 'user') await sayTokens('Entendido! Vou criar o modelo.\n\nRonaldo\n\nRonaldo\n\nAqui está o modelo 3D gerado:\n\n![Modelo 3D do Dragão vermelho](dragao_vermelho_3d.glb)\n\nVocê pode girar e observar o modelo.');
     else if (/no texto/i.test(userText) && last.role === 'user') await sayTokens('Vamos gerar de novo.\n\nRonaldo\n{"name": "criar_3d", "arguments": {"pedido": "árvore", "tipo": "modelo"}}\n</tool_call>');
     else if (/lembra que/i.test(userText) && last.role === 'user') tool('lembrar', { conteudo: 'A placa de vídeo do PC principal do Rafa é uma RX 7600 de 8 GB', tipo: 'fato' });
@@ -113,7 +114,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 11 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 11 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 12 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 12 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');
@@ -242,10 +243,22 @@ try {
   await page.getByTestId('chat-send').click(); await waitIdle();
   sb.db.visionOff = false; pcVisionOff = false; await page.evaluate(() => { window.__eyeFail = false; });
   const onlyCanvas = reqs.at(-1).messages.findLast((m) => m.role === 'user').content;
-  ok(/Só a análise local/.test(onlyCanvas) && /Análise local da imagem/.test(onlyCanvas) && !/Não consegui ver a imagem/.test(await lastAnswer().textContent()), 'sem nenhum modelo de visão: a análise local por Canvas ainda funciona (sem erro)');
+  ok(/Só a análise local/.test(onlyCanvas) && /Análise local da imagem/.test(onlyCanvas) && !/Não consegui ver a imagem/.test(await lastAnswer().textContent()), 'sem nenhum modelo de visão: a análise local por Canvas ainda funciona');
+  ok(/Vi só cores e formas/.test(await lastAnswer().textContent()) && /no navegador:/.test(await lastAnswer().textContent()), 'mostra por que os modelos de visão falharam (para dar para consertar)');
   ok(reqs.some((r) => r.stream && /Um quadrado vermelho \(modelo gemma3:4b\)/.test(r.messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(r.messages.findLast((m) => m.role === 'user').content)), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
   ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 4, 'miniatura da imagem aparece na conversa');
   await page.screenshot({ path: path.join(shots, 'chat-imagem.png') });
+  console.log('Imagem → 3D');
+  await page.getByTestId('chat-input').focus();
+  await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([bin], 'print.png', { type: 'image/png' })); document.querySelector('[data-testid=chat-input]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, png);
+  await page.waitForSelector('[data-testid=pending-att] img', { timeout: 8000 });
+  await page.getByTestId('chat-input').fill('faça um 3d dela');
+  await page.getByTestId('chat-send').click(); await waitIdle();
+  ok(/imagem_para_3d/.test(reqs.filter((r) => r.stream).at(-2)?.messages[0].content || '') || reqs.some((r) => /chame imagem_para_3d/.test(r.messages[0].content)), 'imagem + pedido de 3D: o cérebro é orientado a usar imagem_para_3d');
+  await lastAnswer().locator('[data-testid=viewer3d-info]').waitFor({ timeout: 15000 });
+  const info3d = await lastAnswer().locator('[data-testid=viewer3d-info]').textContent();
+  ok(/3D da imagem: quadrado/.test(await lastAnswer().textContent()) && /triângulos/.test(info3d) && Number(info3d.replace(/\D+/g, ' ').trim().split(' ').join('')) > 0, 'imagem_para_3d: modelo 3D feito da própria imagem aparece no chat');
+  await page.screenshot({ path: path.join(shots, 'chat-imagem-3d.png') });
   console.log('Memória de longo prazo');
   await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');
   await page.keyboard.press('Enter'); await waitIdle();

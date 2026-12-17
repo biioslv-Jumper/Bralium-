@@ -51,7 +51,8 @@ export function ChatApp() {
   const cloud = useMemo(() => (st.url && st.key ? new Cloud({ url: st.url, key: st.key }, st.session, (session) => set((s) => ({ ...s, session }))) : null), [st.url, st.key, st.session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
   const cloudRef = useRef(cloud); cloudRef.current = cloud;
   const searchRef = useRef(st.search || ''); searchRef.current = st.search || '';
-  const tools = useMemo(() => makeTools(() => cloudRef.current, () => searchRef.current), []);
+  const imgRef = useRef<string | null>(null);
+  const tools = useMemo(() => makeTools(() => cloudRef.current, () => searchRef.current, () => imgRef.current), []);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -181,7 +182,7 @@ export function ChatApp() {
           try { const d = await see(a.image!); a.text = quick ? `${d}\n\n${quick}` : d; }
           catch (e) {
             if ((e as Error).name === 'AbortError') throw e;
-            if (quick) a.text = `(Só a análise local de cores e formas: nenhum modelo de visão disponível agora — diga isso se precisar de detalhes do conteúdo.)\n${quick}`;
+            if (quick) { a.text = `(Só a análise local de cores e formas: nenhum modelo de visão disponível agora — diga isso se precisar de detalhes do conteúdo.)\n${quick}`; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Vi só cores e formas (os modelos de visão falharam)', detail: (e as Error).message }] }; }
             else { a.error = (e as Error).message; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Não consegui ver a imagem', detail: (e as Error).message }] }; }
           }
           cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === 'ver_imagem' && !t.done ? { ...t, done: true } : t)) }; push();
@@ -203,9 +204,12 @@ export function ChatApp() {
       }
       // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
       const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + mem + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name, atts }) => ({ role, content: atts?.length ? `${content}\n\n${attContext(atts)}` : content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      // última imagem da conversa (para imagem_para_3d)
+      imgRef.current = [...base].reverse().flatMap((m) => (m.atts || []).filter((a) => a.kind === 'imagem' && a.image).map((a) => a.image!))[0] || null;
       // pedido de PROGRAMA (calculadora, site, jogo…): tira a calculadora de contas desta vez e lembra o modelo de escrever o código
       const coding = wantsCode(lastU?.content || '');
       const turnTools = coding ? tools.filter((t) => t.name !== 'calcular') : tools;
+      if (imgRef.current && lastU?.atts?.some((a) => a.kind === 'imagem') && /\b3d\b|modelo|tridimension|refer[eê]ncia|escultur/i.test(lastU.content)) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa anexou uma imagem e quer um 3D dela: chame imagem_para_3d (não criar_3d).' };
       if (coding) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa quer um PROGRAMA. Escreva o código completo e funcionando (para algo com tela: um único arquivo em bloco ```html com CSS e JavaScript juntos). Não faça contas de exemplo: entregue o programa.' };
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
@@ -442,7 +446,12 @@ function Thinking({ m, live }: { m: Msg; live: boolean }) {
 function Model3dCard({ c }: { c: ToolCard }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [name, setName] = useState('modelo.glb');
-  useEffect(() => { let alive = true; generateInBrowser(c.pedido || c.detail || '', c.tipo).then((r) => { if (alive) { setBytes(r.bytes); setName(`${r.spec.kind}${r.spec.color ? '-' + r.spec.color : ''}.glb`); } }); return () => { alive = false; }; }, [c.pedido, c.detail, c.tipo]);
+  useEffect(() => {
+    let alive = true;
+    if (c.img) import('./img3d').then(({ imageTo3d }) => imageTo3d(c.img!, { espessura: Number(c.pedido) || 0.45, nome: c.title.replace(/^3D da imagem: /, '') })).then((r) => { if (alive) { setBytes(r.bytes); setName(`${c.title.replace(/^3D da imagem: /, '').replace(/\W+/g, '-') || 'modelo'}.glb`); } }).catch(() => {});
+    else generateInBrowser(c.pedido || c.detail || '', c.tipo).then((r) => { if (alive) { setBytes(r.bytes); setName(`${r.spec.kind}${r.spec.color ? '-' + r.spec.color : ''}.glb`); } });
+    return () => { alive = false; };
+  }, [c.pedido, c.detail, c.tipo, c.img]);
   return (
     <div className="card modelo3d" data-testid="tool-card">
       <b>{c.title}</b>
