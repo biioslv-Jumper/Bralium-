@@ -139,6 +139,8 @@ try {
   const after = reqs[reqs.length - 1].messages;
   ok(after.some((m) => m.role === 'tool' && /Planejamento/.test(m.content)) && after.some((m) => m.role === 'assistant' && m.tool_calls), 'histórico leva a chamada e o resultado da ferramenta');
 
+  ok(/no_think/.test(reqs.at(-1).messages[0].content), 'modo rápido (padrão): pede ao modelo para responder direto');
+  await page.getByTestId('mode-btn').click();
   await page.getByTestId('chat-input').fill('Pense antes de responder');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.think.live', { timeout: 5000 }).then(() => ok(true, 'painel "pensando" aparece enquanto a IA trabalha'), () => ok(false, 'painel "pensando" ao vivo'));
@@ -146,6 +148,8 @@ try {
   await waitIdle();
   const th = page.locator('[data-testid=thinking]').last();
   ok(/Pensou por \d+s/.test(await th.textContent()), 'no fim mostra "Pensou por Xs"');
+  ok(!/no_think/.test(reqs.at(-1).messages[0].content), 'modo Pensar: deixa o modelo raciocinar');
+  await page.getByTestId('mode-btn').click();
   await th.locator('.thead').click();
   ok(/Primeiro entendo o pedido/.test(await th.textContent()) && /passo interno/.test(await th.textContent()), 'raciocínio do modelo fica guardado (inclusive o que vem em <think>)');
   ok(/Pronto, pensei bem\./.test(await lastAnswer().locator('.md').textContent()) && !/think/.test(await lastAnswer().locator('.md').textContent()), 'resposta sai limpa, sem o raciocínio');

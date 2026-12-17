@@ -16,7 +16,7 @@ declare const __SUPABASE_KEY__: string;
 
 interface Msg extends ChatMsg { id: string; cards?: ToolCard[]; tools?: { name: string; done: boolean; arg?: string }[]; rating?: 1 | -1; error?: string; at: number; think?: string; took?: number }
 interface Conv { id: string; title: string; updated: number; msgs: Msg[] }
-interface Store { brain: Brain; backup?: Brain; search?: string; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
+interface Store { brain: Brain; backup?: Brain; search?: string; deep?: boolean; convs: Conv[]; current: string | null; session: Session | null; url: string; key: string }
 
 const LS = 'rafa-chat';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -112,7 +112,8 @@ export function ChatApp() {
     setBusy(true);
     const ac = new AbortController(); abort.current = ac;
     try {
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -221,6 +222,7 @@ export function ChatApp() {
       <main className="main">
         <header className="top">
           <button className="ib only-sm" onClick={() => setDrawer(true)} aria-label="Conversas"><I n="more" /></button>
+          <button className={'brainb mode ' + (st.deep ? 'deep' : '')} onClick={() => set((s) => ({ ...s, deep: !s.deep }))} data-testid="mode-btn" title={st.deep ? 'Pensar: mais lento, raciocina antes de responder. Clique para o modo rápido.' : 'Rápido: responde direto. Clique para ela pensar antes (mais lento, melhor em problemas difíceis).'}>{st.deep ? '🧠 Pensar' : '⚡ Rápido'}</button>
           <button className="brainb" onClick={() => setModal('skills')} data-testid="skills-btn" title="Skills">Skills</button>
           <button className="brainb" onClick={() => setModal('brain')} data-testid="brain-btn"><span className={'dot ' + status} />{active === 'backup' && backup ? `reserva · ${backup.model}` : st.brain.url ? st.brain.model : backup ? `reserva · ${backup.model}` : 'Conectar cérebro'}</button>
         </header>

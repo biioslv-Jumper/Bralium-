@@ -151,3 +151,4 @@ button.link { background: none; border: 0; color: var(--acc2); cursor: pointer; 
 .tbody { padding: 0 14px 12px; display: grid; gap: 6px; font-size: 14px; color: var(--tx2); }
 .tstep { display: flex; align-items: center; gap: 8px; } .tstep.done > :first-child { color: var(--ok); } .tstep em { color: var(--tx3); font-style: normal; }
 .tthink { white-space: pre-wrap; border-left: 2px solid var(--line); padding: 4px 0 4px 12px; color: var(--tx3); font-size: 13.5px; max-height: 260px; overflow: auto; line-height: 1.55; }
+.brainb.mode.deep { border-color: var(--acc); background: rgba(109, 93, 252, .14); }
