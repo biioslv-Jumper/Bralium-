@@ -28,3 +28,40 @@ test('recusas: sem chave, sem login, não liberado, modelo inválido, limite, mo
   assert.equal(await code(handle(deps({ fetch: up(404, '') }), 'POST', '/v1/chat/completions', chat, 'a.b.c')), 404);
   assert.equal(await code(handle(deps(), 'GET', '/cerebro/qualquer', null, 'a.b.c')), 404);
 });
+
+// ---- cérebro universal: PC primeiro, nuvem se o PC cair ----
+const route = (pc: (init?: RequestInit) => Response | Promise<Response>, cloud = () => new Response('data: {"choices":[{"delta":{"content":"nuvem"}}]}\n\n', { status: 200 })) =>
+  (async (url: string, init?: RequestInit) => { calls.push({ url, init }); return url.startsWith('https://pc.exemplo') ? pc(init) : cloud(); }) as unknown as typeof fetch;
+const pcDeps = (f: typeof fetch, o: Record<string, unknown> = {}) => deps({ pc: { url: 'https://pc.exemplo', token: 'tok-pc' }, fetch: f, pcTimeoutMs: 50, ...o });
+const pcChat = JSON.stringify({ model: 'qwen2.5:7b', stream: true, messages: [{ role: 'user', content: 'oi' }] });
+
+test('PC ligado: responde pelo PC com o token do porteiro', async () => {
+  calls.length = 0;
+  const r = await handle(pcDeps(route(() => new Response('data: {"choices":[{"delta":{"content":"pc"}}]}\n\n', { status: 200 }))), 'POST', '/v1/chat/completions', pcChat, 'a.b.c');
+  assert.equal(r.headers.get('x-rafa-cerebro'), 'pc'); assert.match(await r.text(), /"pc"/);
+  assert.equal(calls[0].url, 'https://pc.exemplo/v1/chat/completions');
+  assert.equal((calls[0].init!.headers as Record<string, string>)['x-rafa-token'], 'tok-pc');
+  assert.equal(calls.length, 1);
+});
+test('PC desligado, lento ou com erro: cai para a nuvem com o modelo da nuvem', async () => {
+  for (const pc of [() => { throw new TypeError('fetch failed'); }, () => new Response('x', { status: 502 }), (i?: RequestInit) => new Promise<Response>((_, rej) => i!.signal!.addEventListener('abort', () => rej(Object.assign(new Error('a'), { name: 'AbortError' }))))]) {
+    calls.length = 0;
+    const r = await handle(pcDeps(route(pc as never), { cloudModel: 'gpt-oss:20b' }), 'POST', '/v1/chat/completions', pcChat, 'a.b.c');
+    assert.equal(r.headers.get('x-rafa-cerebro'), 'nuvem'); assert.match(await r.text(), /nuvem/);
+    assert.equal(JSON.parse(String(calls.at(-1)!.init!.body)).model, 'gpt-oss:20b');
+  }
+});
+test('só PC configurado: sem nuvem, erro claro; sem nada: 503; login continua obrigatório', async () => {
+  assert.equal(await code(handle(pcDeps(route(() => new Response('', { status: 502 })), { key: '' }), 'POST', '/v1/chat/completions', pcChat, 'a.b.c')), 502);
+  assert.equal(await code(handle(deps({ key: '', pc: undefined }), 'POST', '/v1/chat/completions', pcChat, 'a.b.c')), 503);
+  assert.equal(await code(handle(pcDeps(route(() => new Response(''))), 'POST', '/v1/chat/completions', pcChat, null)), 401);
+});
+test('modelos: junta os do PC e da nuvem e diz quem está online', async () => {
+  const f = (async (url: string) => new Response(JSON.stringify({ data: [{ id: url.startsWith('https://pc') ? 'qwen3:8b' : 'gpt-oss:120b' }] }), { status: 200 })) as unknown as typeof fetch;
+  const r = await handle(pcDeps(f), 'GET', '/cerebro/v1/models', null, 'a.b.c');
+  const j = await r.json(); assert.deepEqual(j.data.map((m: { id: string }) => m.id).sort(), ['gpt-oss:120b', 'qwen3:8b']); assert.deepEqual(j.rafa.online, ['pc', 'nuvem']);
+});
+test('pcFrom só aceita https com token', async () => {
+  const { pcFrom } = await import('../../supabase/functions/cerebro/logic.ts');
+  assert.equal(pcFrom('http://x', 't'), undefined); assert.equal(pcFrom('https://x/', ''), undefined); assert.deepEqual(pcFrom('https://x:10000/', 't'), { url: 'https://x:10000', token: 't' });
+});

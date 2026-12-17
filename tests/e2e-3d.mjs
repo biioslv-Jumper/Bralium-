@@ -49,6 +49,7 @@ try {
   await say('oi, tudo bem?');
   await page.waitForFunction(() => /Modo sem cérebro/.test(document.querySelector('[data-testid=messages]')?.textContent || ''));
   ok(true, 'sem cérebro: explica o que dá para fazer, sem travar');
+  ok(/Entre na sua conta/.test(await page.getByTestId('messages').textContent()), 'sem login: avisa que é só entrar para usar o cérebro universal');
   await say('cria um dragão vermelho voando em 3D');
   const v = lastAnswer().getByTestId('viewer3d-canvas');
   await v.waitFor({ timeout: 15000 });
@@ -95,6 +96,16 @@ try {
   await page.waitForFunction(() => /aguardando/.test([...document.querySelectorAll('[data-testid=tool-card]')].pop()?.textContent || ''));
   const job = sb.db.jobs.at(-1);
   ok(job.kind === '3d.personagem' && job.status === 'aguardando_confirmacao' && job.device_id === 'ryzen', `tarefa criada esperando confirmação (${job.kind} → ${job.device_id})`);
+
+  console.log('4. Cérebro universal (sem configurar nada)');
+  sb.db.cerebroOn = true;
+  await page.reload(); await page.waitForTimeout(1500);
+  await page.getByTestId('chat-input').fill('oi, tudo bem?');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /cérebro universal do PC/.test(document.querySelector('[data-testid=messages]')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  ok(/cérebro universal do PC/.test(await page.getByTestId('messages').textContent()), 'logado e sem configurar cérebro: conversa pelo cérebro universal (PC do Rafa)');
+  ok(sb.log.some((l) => l.path === 'cerebro-chat' && l.body.stream === true && l.body.model === 'qwen2.5:7b'), 'o pedido vai para a função cerebro com streaming e o modelo do PC');
+  sb.db.cerebroOn = false;
 
   console.log('3. Painel: conectar o PC');
   const adm = await ctx.newPage();

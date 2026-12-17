@@ -94,8 +94,11 @@ export function ChatApp() {
     if (location.hash.includes('access_token') && cloud?.takeSessionFromHash(location.hash)) history.replaceState(null, '', location.pathname);
   }, [cloud]);
   const backup = st.backup?.url ? st.backup : null;
+  // cérebro UNIVERSAL: quem não configurou nada usa o PC do Rafa (e a nuvem se o PC estiver desligado) pela função "cerebro"
+  const universal: Brain | null = !st.brain.url && !backup && st.url ? { url: `${st.url.replace(/\/+$/, '')}/functions/v1/cerebro`, model: st.brain.model || 'qwen2.5:7b' } : null;
+  const signedIn = !!cloud?.signedIn;
   // reserva na nuvem do Ollama (função "cerebro" do Supabase): usa o login da pessoa como chave
-  const keyed = async (b: Brain): Promise<Brain> => (/\/functions\/v1\/cerebro\/?$/.test(b.url) && cloud?.signedIn ? (await cloud.ensureFresh().catch(() => null), { ...b, key: cloud.session?.access_token }) : b);
+  const keyed = async (b: Brain): Promise<Brain> => (/\/functions\/v1\/cerebro\/?$/.test(b.url) && cloud?.signedIn ? (await cloud.ensureFresh().catch(() => null), { ...b, key: cloud.session?.access_token, apikey: st.key }) : b);
   // Escolhe o cérebro: o PC primeiro; se estiver desligado, a reserva (Oracle). Confere de novo a cada minuto.
   useEffect(() => {
     let alive = true;
@@ -106,13 +109,14 @@ export function ChatApp() {
         if (r.ok) { setActive('main'); setStatus('ok'); learnedOf(st.brain).then((l) => { learned.current = l; }); return; }
       }
       if (backup) { const r = await testBrain(await keyed(backup)); if (!alive) return; if (r.ok) { setActive('backup'); setStatus('ok'); return; } }
+      if (universal && signedIn) { const r = await testBrain(await keyed(universal)); if (!alive) return; if (r.ok) { setActive('main'); setStatus('ok'); return; } }
       if (alive) { setActive(null); setStatus('off'); }
     };
     pick();
     const t = setInterval(pick, 60000);
     return () => { alive = false; clearInterval(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [st.brain.url, st.brain.model, backup?.url, backup?.model]);
+  }, [st.brain.url, st.brain.model, backup?.url, backup?.model, universal?.url, signedIn]);
   useEffect(() => { if (stick.current) list.current?.scrollTo({ top: list.current.scrollHeight }); });
 
   const patchConv = (id: string, fn: (c: Conv) => Conv) => set((s) => ({ ...s, convs: s.convs.map((c) => (c.id === id ? fn(c) : c)).sort((a, b) => b.updated - a.updated) }));
@@ -124,7 +128,7 @@ export function ChatApp() {
     if (!route && !always) return false;
     const msg: Msg = { id: uid(), role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
     const show = (m: Msg) => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, m] }));
-    if (!route) { show({ ...msg, content: OFFLINE_HELP }); return true; }
+    if (!route) { show({ ...msg, content: `${note}${OFFLINE_HELP}` }); return true; }
     const tool = tools.find((x) => x.name === route.tool)!;
     show({ ...msg, tools: [{ name: tool.name, done: false }] });
     try {
@@ -135,12 +139,17 @@ export function ChatApp() {
   }
 
   async function run(convId: string, base: Msg[], nudge = false): Promise<void> {
-    if (!st.brain.url && !backup) { setBusy(true); try { await runOffline(convId, base, '', true); } finally { setBusy(false); } return; }
+    if (!st.brain.url && !backup && !(universal && signedIn)) {
+      setBusy(true);
+      try { await runOffline(convId, base, universal && cloud ? '**Entre na sua conta** (botão "Entrar") para conversar com a IA — ela usa o cérebro do Rafa sem você configurar nada.\n\n' : '', true); } finally { setBusy(false); }
+      return;
+    }
     // ordem de tentativa: quem respondeu por último primeiro; se falhar antes de começar a responder, passa para o outro
     const order: { b: Brain; who: 'main' | 'backup' }[] = [];
     if (active !== 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
     if (backup) order.push({ b: await keyed(backup), who: 'backup' });
     if (active === 'backup' && st.brain.url) order.push({ b: st.brain, who: 'main' });
+    if (!order.length && universal) order.push({ b: await keyed(universal), who: 'main' });
     const aid = uid();
     let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
     const push = () => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] }));

@@ -44,6 +44,17 @@ export async function startMockSupabase(port, allowed) {
         try { return send(200, await handle(agentStore(db), j || {}, req.headers['x-agent-token'] || null)); }
         catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
       }
+      if (u.pathname.startsWith('/functions/v1/cerebro')) {
+        const ok = !!(emailOf(req) && allowed.includes(emailOf(req)));
+        if (!db.cerebroOn) return send(503, { error: { message: 'cérebro universal não configurado' } });
+        if (!ok) return send(401, { error: { message: 'Entre na sua conta' } });
+        if (/\/v1\/models$/.test(u.pathname)) return send(200, { data: [{ id: 'qwen2.5:7b' }], rafa: { online: ['pc'] } });
+        log.push({ method: 'POST', path: 'cerebro-chat', body: JSON.parse(body || '{}') });
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'x-rafa-cerebro', 'x-rafa-cerebro': 'pc' });
+        res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: 'Olá! Respondi pelo cérebro universal do PC do Rafa.' } }] }) + '\n\n');
+        res.write('data: ' + JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n');
+        return res.end();
+      }
       if (u.pathname === '/functions/v1/visao') {
         const { handle, HttpError, configFrom } = await import('../supabase/functions/visao/logic.ts');
         const fakeFetch = async (url, init) => { const b = JSON.parse(init.body); const img = b.messages[0].content[1].image_url.url; log.push({ method: 'POST', path: 'visao-upstream', body: { url, model: b.model } }); return new Response(JSON.stringify({ choices: [{ message: { content: /^data:image\/jpeg;base64,/.test(img) ? `Um quadrado vermelho (nuvem ${b.model}).` : 'sem imagem' } }] }), { status: 200 }); };

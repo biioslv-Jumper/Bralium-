@@ -1,12 +1,15 @@
-// Edge Function "cerebro": reserva do Rafa AI na nuvem do Ollama (segredo: OLLAMA_API_KEY). Endereço para o chat:
+// Edge Function "cerebro": cérebro universal do Rafa AI — 1º o PC (segredos PC_BRAIN_URL + PC_BRAIN_TOKEN), 2º a nuvem do Ollama
+// (OLLAMA_API_KEY; modelo CLOUD_MODEL, padrão gpt-oss:120b). Endereço para o chat:
 //   https://<projeto>.supabase.co/functions/v1/cerebro   (o chat chama /v1/models e /v1/chat/completions por baixo)
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { handle, HttpError, type Deps } from './logic.ts';
+import { handle, HttpError, pcFrom, type Deps } from './logic.ts';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, apikey, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, apikey, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-expose-headers': 'x-rafa-cerebro' };
 const deps: Deps = {
   key: Deno.env.get('OLLAMA_API_KEY'),
+  pc: pcFrom(Deno.env.get('PC_BRAIN_URL'), Deno.env.get('PC_BRAIN_TOKEN')),
+  cloudModel: Deno.env.get('CLOUD_MODEL') || undefined,
   async allowed(jwt) {
     const u = await sb.auth.getUser(jwt);
     const email = u.data.user?.email;
@@ -27,6 +30,6 @@ Deno.serve(async (req) => {
   } catch (e) {
     const status = e instanceof HttpError ? e.status : 500;
     if (!(e instanceof HttpError)) console.error(e);
-    return new Response(JSON.stringify({ error: { message: e instanceof HttpError ? e.message : 'Erro interno no cérebro reserva.' } }), { status, headers: { ...cors, 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({ error: { message: e instanceof HttpError ? e.message : 'Erro interno no cérebro.' } }), { status, headers: { ...cors, 'content-type': 'application/json' } });
   }
 });

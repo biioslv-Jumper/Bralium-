@@ -4,13 +4,14 @@ export interface ChatMsg { role: 'system' | 'user' | 'assistant' | 'tool'; conte
 export interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
 export interface ToolDef { name: string; description: string; parameters: Record<string, unknown>; run: (args: Record<string, unknown>) => Promise<{ text: string; card?: ToolCard }> }
 export interface ToolCard { kind: 'link' | 'job' | 'erro' | 'modelo3d' | 'calc' | 'skill' | 'fontes' | 'memoria'; title: string; links?: { title: string; url: string }[]; detail?: string; href?: string; cta?: string; pedido?: string; tipo?: string; img?: string }
-export interface Brain { url: string; model: string; key?: string }
+export interface Brain { url: string; model: string; key?: string; apikey?: string }
+const auth = (b: Brain): Record<string, string> => ({ ...(b.key ? { authorization: `Bearer ${b.key}` } : {}), ...(b.apikey ? { apikey: b.apikey } : {}) });
 
 const base = (u: string) => u.replace(/\/+$/, '').replace(/\/v1$/, '');
 
 export async function testBrain(b: Brain): Promise<{ ok: boolean; models: string[]; error?: string }> {
   try {
-    const r = await fetch(base(b.url) + '/v1/models', { headers: b.key ? { authorization: `Bearer ${b.key}` } : {} });
+    const r = await fetch(base(b.url) + '/v1/models', { headers: auth(b) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     return { ok: true, models: (j.data || []).map((m: { id: string }) => m.id) };
@@ -22,7 +23,7 @@ export async function testBrain(b: Brain): Promise<{ ok: boolean; models: string
 /** O que o modelo treinado aprendeu (parte "### Aprendido…" do system do Modelfile, via /api/show do Ollama). */
 export async function learnedOf(b: Brain): Promise<string> {
   try {
-    const r = await fetch(base(b.url) + '/api/show', { method: 'POST', headers: { 'content-type': 'application/json', ...(b.key ? { authorization: `Bearer ${b.key}` } : {}) }, body: JSON.stringify({ model: b.model }) });
+    const r = await fetch(base(b.url) + '/api/show', { method: 'POST', headers: { 'content-type': 'application/json', ...auth(b) }, body: JSON.stringify({ model: b.model }) });
     if (!r.ok) return '';
     const sys = String((await r.json()).system || '');
     const i = sys.indexOf('### Aprendido com as suas avaliações');
@@ -52,7 +53,7 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
   for (let round = 0; round < 6; round++) {
     const r = await fetch(base(b.url) + '/v1/chat/completions', {
       method: 'POST', signal,
-      headers: { 'content-type': 'application/json', ...(b.key ? { authorization: `Bearer ${b.key}` } : {}) },
+      headers: { 'content-type': 'application/json', ...auth(b) },
       body: JSON.stringify({
         model: b.model, stream: true, messages: msgs, temperature: 0.6,
         ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) } : {}),
