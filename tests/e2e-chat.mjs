@@ -46,6 +46,7 @@ const brain = http.createServer((req, res) => {
     const tool = (name, args) => { const a = JSON.stringify(args); chunk({ tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name, arguments: a.slice(0, 10) } }] }); chunk({ tool_calls: [{ index: 0, function: { arguments: a.slice(10) } }] }); chunk({}, 'tool_calls'); };
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
+    else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
     else if (/cota/i.test(userText) && last.role === 'user') tool('pesquisar_web', { consulta: 'cota esgotada' });
     else if (/pesquis/i.test(userText)) tool('pesquisar_web', { consulta: 'o que é ollama' });
     else if (/reuni/i.test(userText)) tool('criar_reuniao', { nome: 'Planejamento', limite: 4 });
@@ -141,6 +142,9 @@ try {
 
   ok(/no_think/.test(reqs.at(-1).messages[0].content), 'modo rápido (padrão): pede ao modelo para responder direto');
   await page.getByTestId('mode-btn').click();
+  await page.getByTestId('chat-input').fill('Teste do chinês');
+  await page.keyboard.press('Enter'); await waitIdle();
+  await page.waitForFunction(() => /Resposta certa/.test([...document.querySelectorAll('[data-testid=msg-assistant]')].pop()?.textContent || ''), null, { timeout: 8000 }).catch(() => {}); ok(/Resposta certa em português/.test(await lastAnswer().textContent()) && !/[\u4e00-\u9fff]/.test(await lastAnswer().textContent()), 'se o modelo escorregar para chinês, refaz sozinho em português');
   await page.getByTestId('chat-input').fill('Pense antes de responder');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.think.live', { timeout: 5000 }).then(() => ok(true, 'painel "pensando" aparece enquanto a IA trabalha'), () => ok(false, 'painel "pensando" ao vivo'));

@@ -47,10 +47,16 @@ export function Markdown({ text }: { text: string }) {
     if (h) { const T = (`h${Math.min(6, h[1].length + 2)}`) as 'h3'; out.push(<T key={k++}>{inline(h[2])}</T>); i++; continue; }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
       const ordered = /^\s*\d+[.)]/.test(l);
+      const start = ordered ? Number(l.match(/\d+/)![0]) : 1;
       const items: string[] = [];
-      while (i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, ''));
-      const L = ordered ? 'ol' : 'ul';
-      out.push(React.createElement(L, { key: k++ }, items.map((it, j) => <li key={j}>{inline(it)}</li>)));
+      // itens separados por linha em branco continuam na mesma lista (senão vira "1." em tudo)
+      while (i < lines.length) {
+        if (/^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) { items.push(lines[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, '')); continue; }
+        if (!lines[i].trim() && i + 1 < lines.length && (ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/).test(lines[i + 1])) { i++; continue; }
+        break;
+      }
+      out.push(ordered ? <ol key={k++} start={start > 1 ? start : undefined}>{items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ol>
+        : <ul key={k++}>{items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ul>);
       continue;
     }
     if (/^>\s?/.test(l)) {

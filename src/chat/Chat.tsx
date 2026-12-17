@@ -97,7 +97,7 @@ export function ChatApp() {
     return true;
   }
 
-  async function run(convId: string, base: Msg[]) {
+  async function run(convId: string, base: Msg[], nudge = false): Promise<void> {
     if (!st.brain.url && !backup) { setBusy(true); try { await runOffline(convId, base, '', true); } finally { setBusy(false); } return; }
     // ordem de tentativa: quem respondeu por último primeiro; se falhar antes de começar a responder, passa para o outro
     const order: { b: Brain; who: 'main' | 'backup' }[] = [];
@@ -113,7 +113,7 @@ export function ChatApp() {
     const ac = new AbortController(); abort.current = ac;
     try {
       // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
-      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name }) => ({ role, content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -140,6 +140,14 @@ export function ChatApp() {
       const hidden = added.filter((m) => m.role !== 'assistant' || m.tool_calls);
       const note = cur.content.match(/^_\(PC desligado[^\n]*\n\n/)?.[0] || '';
       const final: Msg = { ...cur, took: Date.now() - cur.at, content: note + visible.map((m) => m.content).filter(Boolean).join('\n\n') };
+      // o modelo "escorregou" para chinês/japonês sem a pessoa pedir: refaz uma vez, pedindo português
+      const lastUser = [...base].reverse().find((m) => m.role === 'user')?.content || '';
+      const cjk = (t: string) => (t.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length;
+      if (!nudge && cjk(final.content) > 20 && cjk(final.content) > final.content.length * 0.08 && !cjk(lastUser)) {
+        patchConv(convId, (c) => ({ ...c, msgs: base }));
+        setBusy(false); abort.current = null;
+        return run(convId, base, true);
+      }
       patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...hidden.map((m) => ({ ...m, id: uid(), at: Date.now(), hidden: true } as Msg & { hidden: boolean })), final] }));
       setStatus('ok');
     } catch (e) {

@@ -53,7 +53,7 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', ...(b.key ? { authorization: `Bearer ${b.key}` } : {}) },
       body: JSON.stringify({
-        model: b.model, stream: true, messages: msgs,
+        model: b.model, stream: true, messages: msgs, temperature: 0.6,
         ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) } : {}),
       }),
     });

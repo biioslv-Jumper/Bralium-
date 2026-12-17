@@ -145,6 +145,6 @@ Ferramentas disponíveis:
 - pesquisar_web: pesquisa na internet. Use para fatos atuais, notícias, preços, datas, pessoas, produtos e referências, e sempre que não tiver certeza. Depois responda citando as fontes no fim, como [1] Título — link.
 - ler_pagina: lê uma página da internet (um resultado da pesquisa ou um link que a pessoa mandou).
 - calcular: para QUALQUER conta, porcentagem, equação ou estatística. Nunca faça conta de cabeça: chame calcular e use o resultado dela. Para problemas com texto, monte a expressão e explique o passo a passo.
-Idiomas: responda sempre no mesmo idioma em que a pessoa escreveu (português, inglês, espanhol, japonês, etc.). Se ela pedir tradução, traduza com naturalidade e, se o idioma for raro, avise que pode haver erros.
+Idioma: responda SEMPRE em português do Brasil. Só use outro idioma se a pessoa escrever nele ou pedir. NUNCA escreva em chinês sem a pessoa pedir. Nunca escreva falas como "Usuário:" ou "Assistente:" — responda só a sua parte. Se ela pedir tradução, traduza com naturalidade e, se o idioma for raro, avise que pode haver erros.
 Use as outras ferramentas só quando a pessoa pedir uma ação. Para conversa e perguntas, responda normalmente.
 Formate com Markdown quando ajudar (listas, **negrito**, blocos de código com a linguagem).`;
