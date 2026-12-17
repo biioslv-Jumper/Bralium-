@@ -12,6 +12,7 @@ import { Markdown } from './markdown';
 import { makeTools, type Mem, SYSTEM } from './tools';
 import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
 import { ACCEPT, type Att, attContext, describeImage, describeImageCloud, readAttachment } from './attach';
+import { describeImageLocal } from './eye';
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -149,7 +150,7 @@ export function ChatApp() {
       const lastU = [...base].reverse().find((m) => m.role === 'user');
       const toSee = (lastU?.atts || []).filter((a) => a.kind === 'imagem' && !a.text && a.image);
       const viaCloud = !!(cloud?.signedIn && st.url);
-      if (toSee.length && (order.length || viaCloud)) {
+      if (toSee.length) {
         const vision = st.vision || 'gemma3:4b';
         // 1º a nuvem (função "visao", não precisa do PC); se não der, o modelo de visão do PC
         const see = async (img: string) => {
@@ -162,6 +163,12 @@ export function ChatApp() {
             try { return await describeImage(order[0].b, vision, img, lastU!.content, ac.signal); }
             catch (e) { if ((e as Error).name === 'AbortError') throw e; errs.push(`no PC: ${(e as Error).message}`); }
           }
+          // 3º o olho embutido no navegador: não depende de login, do PC nem de chave
+          try {
+            return await describeImageLocal(img, (pct, what) => {
+              cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === 'ver_imagem' && !t.done ? { ...t, arg: `${what}${pct != null ? ` ${pct}%` : ''}` } : t)) }; push();
+            }, ac.signal);
+          } catch (e) { if ((e as Error).name === 'AbortError') throw e; errs.push(`no navegador: ${(e as Error).message}`); }
           throw new Error(errs.join(' · '));
         };
         for (const a of toSee) {

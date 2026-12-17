@@ -87,7 +87,7 @@ O Rafa AI não é um chatbot simples: é um ecossistema com 6 partes que já con
    - Usa a mesma `OLLAMA_API_KEY` já cadastrada; a chave nunca vai para o navegador.
    - Só funciona para quem está logado e liberado, e os limites e erros aparecem em português.
    - Na tela do cérebro, o botão **"☁️ Usar a nuvem do Ollama"** configura a reserva; "Testar reserva" lista os modelos.
-4. **Visão na nuvem** (função `visao`, baseada no `visionService.js`): imagens são vistas pela nuvem (padrão: `qwen3-vl:235b` da nuvem do Ollama com a `OLLAMA_API_KEY`; ou qualquer API compatível via `VISION_BASE_URL`/`VISION_API_KEY`/`VISION_MODEL`). Só PNG/JPEG/WEBP/GIF até 5 MB, com tempo limite. Se a nuvem falhar, o chat usa o modelo de visão do PC.
+4. **Visão na nuvem** (função `visao`, baseada no `visionService.js`): imagens são vistas pela nuvem (padrão: `qwen3-vl:235b` da nuvem do Ollama com a `OLLAMA_API_KEY`; ou qualquer API compatível via `VISION_BASE_URL`/`VISION_API_KEY`/`VISION_MODEL`). Só PNG/JPEG/WEBP/GIF até 5 MB, com tempo limite. Se a nuvem falhar, o chat usa o modelo de visão do PC; se esse também faltar, usa o **olho embutido** (`src/chat/eye.ts`): Florence-2 rodando no próprio navegador via Transformers.js (WebGPU na placa de vídeo, ou WASM), sem login, sem PC e sem chave — baixa ~250 MB na 1ª vez e fica guardado.
 5. **Skill `prompts-de-imagem`**: transforma os modelos de prompt enviados numa habilidade da IA, com estrutura, regras anti-clichê, autoavaliação e exemplo (a biblioteca nas raízes).
 
 ## 6. Pendente (próximas rodadas)
@@ -122,4 +122,4 @@ O Rafa AI não é um chatbot simples: é um ecossistema com 6 partes que já con
 | Reserva | servidor Oracle manual | nuvem do Ollama com um clique | responde com o PC desligado |
 | Pesquisa | só cota grátis | Ollama + pesquisa própria sem cota | não fica sem pesquisar |
 | Prompts de imagem | — | skill profissional | prompts melhores para geradores |
-| Ver imagens | precisava do gemma3:4b no PC | nuvem primeiro, PC como reserva | vê imagens com o PC desligado |
+| Ver imagens | precisava do gemma3:4b no PC | nuvem → PC → olho embutido no navegador | sempre consegue ver, até sem login e sem PC |

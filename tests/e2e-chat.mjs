@@ -30,6 +30,7 @@ const localSearch = http.createServer((req, res) => {
 // ---- cérebro simulado (como o Ollama em /v1/chat/completions) ----
 const reqs = [];
 let slow = false;
+let pcVisionOff = false;
 const brain = http.createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*'); res.setHeader('access-control-allow-headers', '*');
   if (req.method === 'OPTIONS') return res.end();
@@ -39,6 +40,7 @@ const brain = http.createServer((req, res) => {
   req.on('end', async () => {
     const j = JSON.parse(body); reqs.push(j);
     if (!j.stream) { // modelo de visão (descreve a imagem)
+      if (pcVisionOff) { res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{"error":"model not found"}'); }
       const img = (j.messages[0].content || []).find?.((c) => c.type === 'image_url');
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ choices: [{ message: { content: img && /^data:image\/jpeg;base64,/.test(img.image_url.url) ? `Um quadrado vermelho (modelo ${j.model}).` : 'sem imagem' } }] }));
@@ -194,8 +196,25 @@ try {
   sb.db.visionOff = false;
   const vis = reqs.find((r) => !r.stream);
   ok(vis && vis.model === 'gemma3:4b', 'sem a nuvem, a imagem vai para o modelo de visão do PC (gemma3:4b)');
-  ok(/Um quadrado vermelho/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
-  ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 2, 'miniatura da imagem aparece na conversa');
+  // sem nuvem e sem modelo no PC → olho embutido no navegador (Transformers.js + Florence-2; aqui simulado)
+  const fakeTf = `const fl = (t) => t; export const RawImage = { fromURL: async (u) => ({ size: [1, 1], u }) };
+    export const AutoTokenizer = { from_pretrained: async (id, o) => { o.progress_callback({ status: 'progress', file: 'tok.json', loaded: 50, total: 100 }); return Object.assign((p) => ({ input_ids: p }), { batch_decode: (ids) => [ids[0]] }); } };
+    export const AutoProcessor = { from_pretrained: async () => Object.assign(async (img) => ({ pixel_values: img.u.slice(0, 22) }), { construct_prompts: (t) => t, post_process_generation: (raw, task) => ({ [task]: raw }) }) };
+    export const Florence2ForConditionalGeneration = { from_pretrained: async (id, o) => { window.__eye = { id, device: o.device }; return { generate: async ({ input_ids, pixel_values }) => [input_ids === '<OCR>' ? 'RAFA' : (pixel_values === 'data:image/jpeg;base64' ? 'A red square on a white background.' : 'nada')] }; } };`;
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3', (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fakeTf }));
+  sb.db.visionOff = true; pcVisionOff = true;
+  const nVis = reqs.length;
+  await page.getByTestId('chat-input').focus();
+  await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([bin], 'print.png', { type: 'image/png' })); document.querySelector('[data-testid=chat-input]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, png);
+  await page.waitForSelector('[data-testid=pending-att] img', { timeout: 8000 });
+  await page.getByTestId('chat-send').click(); await waitIdle();
+  sb.db.visionOff = false; pcVisionOff = false;
+  const eyeMsg = reqs.at(-1).messages.findLast((m) => m.role === 'user').content;
+  ok(reqs.length > nVis && /A red square on a white background/.test(eyeMsg) && /OCR\): RAFA/.test(eyeMsg) && /responda em português/.test(eyeMsg), 'sem nuvem e sem modelo no PC: o olho embutido no navegador descreve a imagem e lê o texto');
+  ok(await page.evaluate(() => window.__eye && window.__eye.id === 'onnx-community/Florence-2-base-ft'), 'olho embutido usa o Florence-2');
+  ok(!(await lastAnswer().locator('.err, [data-kind=erro]').count()) && !/Não consegui ver a imagem/.test(await lastAnswer().textContent()), 'sem cartão de erro quando o olho embutido funciona');
+  ok(reqs.some((r) => r.stream && /Um quadrado vermelho \(modelo gemma3:4b\)/.test(r.messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(r.messages.findLast((m) => m.role === 'user').content)), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
+  ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 3, 'miniatura da imagem aparece na conversa');
   await page.screenshot({ path: path.join(shots, 'chat-imagem.png') });
   console.log('Memória de longo prazo');
   await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');
