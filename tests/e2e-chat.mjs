@@ -54,6 +54,7 @@ const brain = http.createServer((req, res) => {
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
+    else if (/3d fingido/i.test(userText) && last.role === 'user') await sayTokens('Entendido! Vou criar o modelo.\n\nRonaldo\n\nRonaldo\n\nAqui está o modelo 3D gerado:\n\n![Modelo 3D do Dragão vermelho](dragao_vermelho_3d.glb)\n\nVocê pode girar e observar o modelo.');
     else if (/no texto/i.test(userText) && last.role === 'user') await sayTokens('Vamos gerar de novo.\n\nRonaldo\n{"name": "criar_3d", "arguments": {"pedido": "árvore", "tipo": "modelo"}}\n</tool_call>');
     else if (/lembra que/i.test(userText) && last.role === 'user') tool('lembrar', { conteudo: 'A placa de vídeo do PC principal do Rafa é uma RX 7600 de 8 GB', tipo: 'fato' });
     else if (/qual (é )?a minha placa/i.test(userText) && last.role === 'user') await sayTokens(/RX 7600/.test(j.messages[0].content) ? 'Sua placa é a RX 7600.' : 'Não sei.');
@@ -166,6 +167,11 @@ try {
   const fixed = await lastAnswer().textContent();
   ok(!/"name"|tool_call/.test(fixed) && !/"name"|tool_call/.test(await lastAnswer().locator('.md').first().textContent()) && await lastAnswer().locator('[data-testid=viewer3d]').count() === 1, 'chamada de ferramenta escrita no texto é recuperada e executada (sem mostrar o JSON)');
   ok(await lastAnswer().locator('[data-testid=viewer3d-spin]').count() === 1 && await lastAnswer().locator('[data-testid=viewer3d-full]').count() === 1, 'modelo sem animação gira sozinho, com botões Parar giro e Tela cheia');
+  await page.getByTestId('chat-input').fill('Faça um 3d fingido');
+  await page.keyboard.press('Enter'); await waitIdle();
+  await page.locator('[data-testid=viewer3d-info]').last().waitFor({ timeout: 15000 }).catch(() => {});
+  const fake = await lastAnswer().textContent();
+  ok(!/\.glb\)|!\[|Ronaldo/.test(await lastAnswer().locator('.md').first().textContent()) && await lastAnswer().locator('[data-testid=viewer3d]').count() === 1 && /dragão|vermelho|Dragão/i.test(fake), 'link .glb inventado vira o modelo 3D de verdade (e some o "Ronaldo")');
   console.log('Anexos');
   const fx = (n) => path.join(root, 'tests/fixtures', n);
   await page.route('**/vendor/pdfjs/pdf.min.mjs', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const GlobalWorkerOptions = {}; export function getDocument() { return { promise: Promise.resolve({ numPages: 2, getPage: async (i) => ({ getTextContent: async () => ({ items: [{ str: "Contrato página " + i, hasEOL: true }] }) }) }) }; }' }));

@@ -104,6 +104,17 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
       const rec = textToolCalls(text, tools.map((t) => t.name));
       if (rec.calls.length) { text = rec.text; rec.calls.forEach((c, k) => calls.push({ id: `call_txt_${round}_${k}`, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.arguments) } })); on.fixText?.(rec.text); }
     }
+    // defeito do Qwen: o marcador interno <tool_call> às vezes sai escrito como "Ronaldo" numa linha sozinha
+    if (/^[ \t]*Ronaldo[ \t]*$/m.test(text)) { text = text.replace(/^[ \t]*Ronaldo[ \t]*$\n?/gm, '').replace(/\n{3,}/g, '\n\n').trim(); on.fixText?.(text); }
+    // 3D "fingido" (link .glb inventado no texto): troca pelo modelo 3D de verdade
+    if (!calls.length && tools.some((t) => t.name === 'criar_3d')) {
+      const f = fakeModel3d(text);
+      if (f) {
+        text = f.text; on.fixText?.(f.text);
+        const jaGerou = added.some((m) => m.tool_calls?.some((c) => c.function.name === 'criar_3d'));
+        if (!jaGerou) calls.push({ id: `call_3d_${round}`, type: 'function', function: { name: 'criar_3d', arguments: JSON.stringify({ pedido: f.pedido }) } });
+      }
+    }
     const assistant: ChatMsg = { role: 'assistant', content: text, ...(calls.length ? { tool_calls: calls } : {}) };
     msgs.push(assistant); added.push(assistant);
     if (!calls.length) return added;
@@ -124,6 +135,18 @@ export async function converse(b: Brain, history: ChatMsg[], tools: ToolDef[], o
 }
 
 /** Acha chamadas de ferramenta escritas como texto: <tool_call>{...}</tool_call> ou {"name": "...", "arguments": {...}}. */
+/** O modelo às vezes "finge" que gerou um 3D escrevendo ![...](arquivo.glb). Tira o link falso e devolve o pedido para chamar criar_3d de verdade. */
+export function fakeModel3d(text: string): { text: string; pedido: string } | null {
+  const re = /!?\[([^\]]*)\]\(\s*<?([^)\s>]+\.(?:glb|gltf|obj|fbx|stl))>?\s*\)/gi;
+  const hits = [...text.matchAll(re)];
+  if (!hits.length) return null;
+  const [, alt, file] = hits[0];
+  const pedido = (alt.trim() || file.split('/').pop()!.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '))
+    .replace(/^\s*(?:o\s+)?modelo\s*3d\s*(?:d[aeo]s?\s+)?/i, '').replace(/\b3d\b/gi, '').replace(/\s+/g, ' ').trim();
+  const clean = text.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
+  return { text: clean, pedido: pedido || '3D' };
+}
+
 export function textToolCalls(text: string, names: string[]): { text: string; calls: { name: string; arguments: Record<string, unknown> }[] } {
   const calls: { name: string; arguments: Record<string, unknown> }[] = [];
   let out = text;
