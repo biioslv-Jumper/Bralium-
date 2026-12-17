@@ -44,6 +44,12 @@ export async function startMockSupabase(port, allowed) {
         try { return send(200, await handle(agentStore(db), j || {}, req.headers['x-agent-token'] || null)); }
         catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
       }
+      if (u.pathname === '/functions/v1/visao') {
+        const { handle, HttpError, configFrom } = await import('../supabase/functions/visao/logic.ts');
+        const fakeFetch = async (url, init) => { const b = JSON.parse(init.body); const img = b.messages[0].content[1].image_url.url; log.push({ method: 'POST', path: 'visao-upstream', body: { url, model: b.model } }); return new Response(JSON.stringify({ choices: [{ message: { content: /^data:image\/jpeg;base64,/.test(img) ? `Um quadrado vermelho (nuvem ${b.model}).` : 'sem imagem' } }] }), { status: 200 }); };
+        try { return send(200, (await handle({ cfg: db.visionOff ? null : configFrom({ OLLAMA_API_KEY: 'k' }), allowed: async () => !!(emailOf(req) && allowed.includes(emailOf(req))), fetch: fakeFetch }, req.method, body, (req.headers.authorization || '').replace(/^Bearer /, '') || null)).json); }
+        catch (e) { return e instanceof HttpError ? send(e.status, { error: e.message }) : (console.error(e), send(500, { error: 'x' })); }
+      }
       if (u.pathname === '/functions/v1/web') {
         const { handle, HttpError } = await import('../supabase/functions/web/logic.ts');
         const fakeFetch = async (url, init) => {

@@ -183,10 +183,19 @@ try {
   await page.waitForSelector('[data-testid=pending-att] img', { timeout: 8000 });
   ok(true, 'colar imagem (Ctrl+V) na caixa de texto anexa a imagem');
   await page.getByTestId('chat-send').click(); await waitIdle();
+  ok(sb.log.some((l) => l.path === 'visao-upstream' && l.body.url === 'https://ollama.com/v1/chat/completions' && l.body.model === 'qwen3-vl:235b') && !reqs.some((r) => !r.stream), 'logado: a imagem é vista pela NUVEM (função visao, qwen3-vl) sem usar o modelo do PC');
+  ok(/nuvem qwen3-vl:235b/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'a descrição feita na nuvem vai para o cérebro');
+  // nuvem sem configuração → cai para o modelo de visão do PC
+  sb.db.visionOff = true;
+  await page.getByTestId('chat-input').focus();
+  await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([bin], 'print.png', { type: 'image/png' })); document.querySelector('[data-testid=chat-input]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, png);
+  await page.waitForSelector('[data-testid=pending-att] img', { timeout: 8000 });
+  await page.getByTestId('chat-send').click(); await waitIdle();
+  sb.db.visionOff = false;
   const vis = reqs.find((r) => !r.stream);
-  ok(vis && vis.model === 'gemma3:4b', 'imagem vai para o modelo de visão do PC (gemma3:4b)');
+  ok(vis && vis.model === 'gemma3:4b', 'sem a nuvem, a imagem vai para o modelo de visão do PC (gemma3:4b)');
   ok(/Um quadrado vermelho/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content) && /O que tem nesta imagem\?/.test(reqs.at(-1).messages.findLast((m) => m.role === 'user').content), 'a descrição da imagem vai para o cérebro (pergunta padrão quando só manda a imagem)');
-  ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 1, 'miniatura da imagem aparece na conversa');
+  ok(await page.locator('[data-testid=msg-atts] .aimg img').count() === 2, 'miniatura da imagem aparece na conversa');
   await page.screenshot({ path: path.join(shots, 'chat-imagem.png') });
   console.log('Memória de longo prazo');
   await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');

@@ -135,12 +135,24 @@ export function attContext(atts: Att[] = []) {
   }).join('\n\n');
 }
 
+const visionPrompt = (question: string) => `Descreva esta imagem em português do Brasil, com detalhes úteis (objetos, pessoas, cores, estilo, ambiente). Transcreva TODO texto visível. Se for print de tela, diga o que está na tela.${question ? ` A pessoa perguntou: "${question.slice(0, 400)}" — foque no que ajuda a responder.` : ''}`;
+
+/** Visão na NUVEM (função "visao" do Supabase): não precisa do modelo de visão no PC. */
+export async function describeImageCloud(fnUrl: string, token: string, anonKey: string, image: string, question: string, signal?: AbortSignal): Promise<string> {
+  const r = await fetch(fnUrl, { method: 'POST', signal, headers: { 'content-type': 'application/json', apikey: anonKey, authorization: `Bearer ${token}` }, body: JSON.stringify({ imageBase64: image, prompt: visionPrompt(question) }) });
+  const j = await r.json().catch(() => ({} as { error?: string }));
+  if (!r.ok) throw new Error(`visão na nuvem: ${j.error || `erro ${r.status}`}`);
+  const t = String(j.description || '').trim();
+  if (!t) throw new Error('visão na nuvem: resposta vazia');
+  return t.slice(0, 4000);
+}
+
 /** Pede ao modelo de visão do PC (ex.: gemma3:4b, qwen2.5vl:7b) para descrever a imagem em português. */
 export async function describeImage(brain: { url: string; key?: string }, model: string, image: string, question: string, signal?: AbortSignal): Promise<string> {
   const r = await fetch(brain.url.replace(/\/+$/, '').replace(/\/v1$/, '') + '/v1/chat/completions', {
     method: 'POST', signal, headers: { 'content-type': 'application/json', ...(brain.key ? { authorization: `Bearer ${brain.key}` } : {}) },
     body: JSON.stringify({ model, stream: false, temperature: 0.2, messages: [{ role: 'user', content: [
-      { type: 'text', text: `Descreva esta imagem em português do Brasil, com detalhes úteis (objetos, pessoas, cores, estilo, ambiente). Transcreva TODO texto visível. Se for print de tela, diga o que está na tela.${question ? ` A pessoa perguntou: "${question.slice(0, 400)}" — foque no que ajuda a responder.` : ''}` },
+      { type: 'text', text: visionPrompt(question) },
       { type: 'image_url', image_url: { url: image } },
     ] }] }),
   });

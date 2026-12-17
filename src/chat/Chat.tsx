@@ -11,7 +11,7 @@ import { generateInBrowser } from '../three/viewer';
 import { Markdown } from './markdown';
 import { makeTools, type Mem, SYSTEM } from './tools';
 import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
-import { ACCEPT, type Att, attContext, describeImage, readAttachment } from './attach';
+import { ACCEPT, type Att, attContext, describeImage, describeImageCloud, readAttachment } from './attach';
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -148,11 +148,25 @@ export function ChatApp() {
       // imagens: o modelo de visão do PC descreve antes (assim qualquer cérebro "enxerga", e as ferramentas continuam valendo)
       const lastU = [...base].reverse().find((m) => m.role === 'user');
       const toSee = (lastU?.atts || []).filter((a) => a.kind === 'imagem' && !a.text && a.image);
-      if (toSee.length && order.length) {
+      const viaCloud = !!(cloud?.signedIn && st.url);
+      if (toSee.length && (order.length || viaCloud)) {
         const vision = st.vision || 'gemma3:4b';
+        // 1º a nuvem (função "visao", não precisa do PC); se não der, o modelo de visão do PC
+        const see = async (img: string) => {
+          const errs: string[] = [];
+          if (viaCloud) {
+            try { await cloud!.ensureFresh().catch(() => null); return await describeImageCloud(`${st.url.replace(/\/+$/, '')}/functions/v1/visao`, cloud!.session!.access_token, st.key, img, lastU!.content, ac.signal); }
+            catch (e) { if ((e as Error).name === 'AbortError') throw e; errs.push((e as Error).message); }
+          }
+          if (order.length) {
+            try { return await describeImage(order[0].b, vision, img, lastU!.content, ac.signal); }
+            catch (e) { if ((e as Error).name === 'AbortError') throw e; errs.push(`no PC: ${(e as Error).message}`); }
+          }
+          throw new Error(errs.join(' · '));
+        };
         for (const a of toSee) {
           cur = { ...cur, tools: [...(cur.tools || []), { name: 'ver_imagem', done: false, arg: a.name }] }; push();
-          try { a.text = await describeImage(order[0].b, vision, a.image!, lastU!.content, ac.signal); }
+          try { a.text = await see(a.image!); }
           catch (e) { if ((e as Error).name === 'AbortError') throw e; a.error = (e as Error).message; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Não consegui ver a imagem', detail: (e as Error).message }] }; }
           cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === 'ver_imagem' && !t.done ? { ...t, done: true } : t)) }; push();
         }
@@ -490,7 +504,7 @@ function BrainModal({ cloudUrl, keyed, brain, backup, search, vision, onVision, 
         <label>Modelo<input className="in" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value.trim() })} list="models" data-testid="brain-model" /></label>
         {test.pc && <p className="note" data-testid="brain-test">{test.pc}</p>}
         <button className="btn" onClick={() => check('pc', b)} disabled={!b.url} data-testid="brain-test-btn">Testar PC</button>
-        <label>Modelo para ver imagens<input className="in" value={vis} onChange={(e) => setVis(e.target.value.trim())} list="models" placeholder="gemma3:4b" data-testid="vision-model" /></label>
+        <label>Modelo para ver imagens no PC <small className="muted small">(logado, a IA vê pela nuvem primeiro)</small><input className="in" value={vis} onChange={(e) => setVis(e.target.value.trim())} list="models" placeholder="gemma3:4b" data-testid="vision-model" /></label>
         <p className="muted small">Quando você manda uma imagem, este modelo do PC olha e descreve para o cérebro. Instale no PC com <code>ollama pull {vis || 'gemma3:4b'}</code>.</p>
         <h3 className="mh">Pesquisa própria, sem limite (opcional)</h3>
         <p className="muted small">Ponte no seu PC (com ou sem Docker) — guia em <b>pesquisa-local/LEIA-ME.md</b>. Vazio = usa a pesquisa do Ollama.</p>
