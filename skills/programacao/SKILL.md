@@ -12,6 +12,13 @@ description: Use para escrever, explicar ou corrigir código (JavaScript, TypeSc
 - Nunca coloque senhas/chaves no código: use variáveis de ambiente.
 - Não sugira comandos destrutivos (apagar pastas, `rm -rf`, formatar, `DROP`) sem avisar em negrito o que eles fazem.
 
+## Programas com tela (calculadora, site, jogo, ferramenta)
+- Entregue **um único arquivo HTML** num bloco ```html com `<!DOCTYPE html>`, `<title>`, CSS em `<style>` e JavaScript em `<script>` — sem bibliotecas externas sempre que der.
+- O chat mostra o botão **▶ Rodar** embaixo do bloco: a pessoa usa o programa na hora e pode **Baixar** o .html.
+- Faça funcionar de verdade: todos os botões ligados, sem `TODO`, sem dados falsos. Teste mentalmente os casos comuns (ex.: divisão por zero na calculadora).
+- Visual caprichado e responsivo (celular e PC). Para estética mais elaborada, use também a skill `frontend-design`.
+- Script sem tela: bloco ```javascript com `console.log` — também tem ▶ Rodar.
+
 ## Ao corrigir um erro
 1. Leia a mensagem: tipo do erro, arquivo e linha.
 2. Explique a causa em uma frase simples.

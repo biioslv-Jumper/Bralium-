@@ -22,6 +22,6 @@ test('converte links do GitHub para o SKILL.md cru', () => {
 });
 test('skills embutidas válidas e com 3D', () => {
   assert.ok(BUILTIN.length >= 10);
-  for (const s of BUILTIN) { assert.ok(parseSkill(`---\nname: ${s.name}\ndescription: ${s.description}\n---\n${s.body}`)); assert.ok(s.body.length > 300 && s.body.length < 8000, s.name); }
-  for (const n of ['modelagem-3d', 'blender-python', 'personagem-3d-animado', 'assets-para-jogos', 'prompts-3d-por-ia', 'treinar-ia', 'engenharia-de-prompt']) assert.ok(BUILTIN.some((s) => s.name === n), n);
+  for (const s of BUILTIN) { assert.ok(parseSkill(`---\nname: ${s.name}\ndescription: ${s.description}\n---\n${s.body}`)); assert.ok(s.body.length > 300 && s.body.length < 60_000, s.name); }
+  for (const n of ['modelagem-3d', 'blender-python', 'personagem-3d-animado', 'assets-para-jogos', 'prompts-3d-por-ia', 'treinar-ia', 'engenharia-de-prompt', 'frontend-design', 'mcp-builder', 'theme-factory']) assert.ok(BUILTIN.some((s) => s.name === n), n);
 });

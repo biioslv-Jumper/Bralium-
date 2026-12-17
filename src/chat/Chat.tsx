@@ -13,6 +13,7 @@ import { makeTools, type Mem, SYSTEM } from './tools';
 import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
 import { ACCEPT, type Att, attContext, describeImage, describeImageCloud, readAttachment } from './attach';
 import { describeImageLocal } from './eye';
+import { wantsCode } from './intent';
 import { analisarImagemNoNavegador } from './visionBrowser';
 
 declare const __SUPABASE_URL__: string;
@@ -202,6 +203,10 @@ export function ChatApp() {
       }
       // modo rápido: pede para modelos que pensam (qwen3, deepseek-r1…) responderem direto, sem o raciocínio longo
       const history: ChatMsg[] = [{ role: 'system', content: SYSTEM + skillsPrompt() + (learned.current ? '\n\n' + learned.current : '') + mem + (st.deep ? '' : '\n\nModo rápido: responda direto, sem raciocínio longo. /no_think') + (nudge ? '\n\nIMPORTANTE: a resposta anterior saiu em outro idioma por engano. Responda SOMENTE em português do Brasil.' : '') }, ...base.filter((m) => !m.error).map(({ role, content, tool_calls, tool_call_id, name, atts }) => ({ role, content: atts?.length ? `${content}\n\n${attContext(atts)}` : content, ...(tool_calls ? { tool_calls } : {}), ...(tool_call_id ? { tool_call_id, name } : {}) }))];
+      // pedido de PROGRAMA (calculadora, site, jogo…): tira a calculadora de contas desta vez e lembra o modelo de escrever o código
+      const coding = wantsCode(lastU?.content || '');
+      const turnTools = coding ? tools.filter((t) => t.name !== 'calcular') : tools;
+      if (coding) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa quer um PROGRAMA. Escreva o código completo e funcionando (para algo com tela: um único arquivo em bloco ```html com CSS e JavaScript juntos). Não faça contas de exemplo: entregue o programa.' };
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -209,7 +214,7 @@ export function ChatApp() {
         const { b, who } = order[i];
         try {
           if (who === 'backup' && order[0].who === 'main' && i > 0) cur = { ...cur, content: '_(PC desligado — respondeu a reserva na nuvem.)_\n\n' };
-          added = await converse(b, history, tools, {
+          added = await converse(b, history, turnTools, {
         think: (t) => { cur = { ...cur, think: (cur.think || '') + t }; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
         token: (t) => { pending += t; if (!timer) timer = setTimeout(() => { cur = { ...cur, content: cur.content + pending }; pending = ''; timer = null; push(); }, 40); },
         toolStart: (name, args) => { const arg = String(args.consulta || args.url || args.pedido || args.expressao || args.nome || args.detalhes || '').slice(0, 120); cur = { ...cur, content: cur.content + pending, tools: [...(cur.tools || []), { name, done: false, arg }] }; pending = ''; push(); },

@@ -89,6 +89,9 @@ button.link { background: none; border: 0; color: var(--acc2); cursor: pointer; 
 .codeb { border-radius: 14px; overflow: hidden; margin: 0 0 14px; border: 1px solid var(--line); background: #070a12; }
 .codeh { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 12.5px; color: #9aa1b3; background: #121827; }
 .codeh button { border: 0; background: none; color: #c9cedb; cursor: pointer; font-size: 12.5px; }
+.codebtns { display: flex; gap: 14px; } .codeh button[data-testid=code-run] { color: #7ee2a8; font-weight: 600; }
+.runbox { border-bottom: 1px solid var(--line); background: #fff; } .runbox iframe { display: block; width: 100%; height: 460px; border: 0; background: #fff; }
+.runbar { display: flex; gap: 14px; justify-content: flex-end; padding: 6px 14px; background: #121827; } .runbar button { border: 0; background: none; color: #c9cedb; cursor: pointer; font-size: 12.5px; }
 .codeb pre { margin: 0; padding: 14px; overflow-x: auto; color: #e6e9f2; font-size: 14px; line-height: 1.55; font-family: ui-monospace, 'Cascadia Code', monospace; }
 .toolchip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--tx2); background: var(--bg3); border: 1px solid var(--line); border-radius: 16px; padding: 5px 12px; margin: 0 6px 10px 0; } .toolchip.done { color: var(--ok); }
 .chat .card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 8px 0 12px; background: var(--bg2); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

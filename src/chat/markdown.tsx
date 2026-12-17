@@ -1,5 +1,6 @@
 // Markdown seguro (gera elementos React, nunca HTML cru): títulos, listas, citações, código, negrito, itálico, links.
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { downloadName, runnable, toPage } from './run';
 
 function inline(s: string, key = 0): React.ReactNode[] {
   const out: React.ReactNode[] = [];
@@ -19,11 +20,29 @@ function inline(s: string, key = 0): React.ReactNode[] {
   return out;
 }
 
-function Code({ lang, code }: { lang: string; code: string }) {
+function Code({ lang, code, closed }: { lang: string; code: string; closed?: boolean }) {
   const [ok, setOk] = useState(false);
+  const [run, setRun] = useState(false);
+  const [n, setN] = useState(0);
+  const r = closed ? runnable(lang, code) : null;
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (!run || !r) return;
+    const page = toPage(r, code);
+    const onMsg = (e: MessageEvent) => { if (e.source === frame.current?.contentWindow && e.data?.type === 'rafa-runner-ready') frame.current!.contentWindow!.postMessage({ type: 'rafa-run', code: page }, '*'); };
+    addEventListener('message', onMsg);
+    return () => removeEventListener('message', onMsg);
+  }, [run, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toPage(r!, code)], { type: 'text/html' })); a.download = downloadName(r!); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   return (
     <div className="codeb">
-      <div className="codeh"><span>{lang || 'código'}</span><button onClick={() => navigator.clipboard.writeText(code).then(() => { setOk(true); setTimeout(() => setOk(false), 1500); })}>{ok ? 'Copiado!' : 'Copiar'}</button></div>
+      <div className="codeh"><span>{lang || 'código'}</span><span className="codebtns">
+        {r && <button onClick={() => { setRun(true); setN((x) => x + 1); }} data-testid="code-run">{run ? '↻ Rodar de novo' : '▶ Rodar'}</button>}
+        {r && <button onClick={download} data-testid="code-download">Baixar</button>}
+        <button onClick={() => navigator.clipboard.writeText(code).then(() => { setOk(true); setTimeout(() => setOk(false), 1500); })}>{ok ? 'Copiado!' : 'Copiar'}</button>
+      </span></div>
+      {run && r && <div className="runbox"><iframe key={n} ref={frame} src="/runner.html" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock" allow="fullscreen" title={r.title} data-testid="code-frame" />
+        <div className="runbar"><button onClick={() => frame.current?.requestFullscreen?.()}>Tela cheia</button><button onClick={() => setRun(false)}>Fechar</button></div></div>}
       <pre><code>{code}</code></pre>
     </div>
   );
@@ -39,8 +58,8 @@ export function Markdown({ text }: { text: string }) {
     if (fence) {
       const buf: string[] = []; i++;
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
-      i++; // fecha (ou fim do texto, durante o streaming)
-      out.push(<Code key={k++} lang={fence[1]} code={buf.join('\n')} />);
+      const closed = i < lines.length; i++; // fecha (ou fim do texto, durante o streaming)
+      out.push(<Code key={k++} lang={fence[1]} code={buf.join('\n')} closed={closed} />);
       continue;
     }
     const h = l.match(/^(#{1,4})\s+(.*)/);

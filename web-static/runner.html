@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<!-- Executor de programas do Rafa AI. Roda SEMPRE num iframe com sandbox (sem allow-same-origin):
+     origem isolada, sem acesso ao login, à memória nem aos dados do chat. -->
+<meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Programa</title>
+<style>body{font-family:system-ui,sans-serif;color:#888;display:grid;place-items:center;height:100vh;margin:0}</style>
+</head>
+<body>
+<p>Carregando o programa…</p>
+<script>
+  addEventListener('message', function once(e) {
+    if (!e.data || e.data.type !== 'rafa-run' || typeof e.data.code !== 'string') return;
+    removeEventListener('message', once);
+    document.open(); document.write(e.data.code); document.close();
+  });
+  parent.postMessage({ type: 'rafa-runner-ready' }, '*');
+</script>
+</body>
+</html>

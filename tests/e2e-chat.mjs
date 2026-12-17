@@ -54,6 +54,7 @@ const brain = http.createServer((req, res) => {
     if (last.role === 'tool') await sayTokens(`Feito! ${last.content.slice(0, 60)}`);
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
+    else if (/calculadora/i.test(userText) && last.role === 'user') await sayTokens(j.tools.some((t) => t.function.name === 'calcular') ? 'Usei a calculadora: 2+2 = 4.' : 'Aqui está a calculadora:\n\n```html\n<!DOCTYPE html><html><head><title>Calculadora</title></head><body><input id="v" value="0"><button id="b7" onclick="p(7)">7</button><button id="mais" onclick="p(\'+\')">+</button><button id="b5" onclick="p(5)">5</button><button id="ig" onclick="v.value=eval(v.value)">=</button><script>function p(x){v.value=v.value===\'0\'?String(x):v.value+x}</script></body></html>\n```\n\nClique em Rodar para usar.', 2);
     else if (/3d fingido/i.test(userText) && last.role === 'user') await sayTokens('Entendido! Vou criar o modelo.\n\nRonaldo\n\nRonaldo\n\nAqui está o modelo 3D gerado:\n\n![Modelo 3D do Dragão vermelho](dragao_vermelho_3d.glb)\n\nVocê pode girar e observar o modelo.');
     else if (/no texto/i.test(userText) && last.role === 'user') await sayTokens('Vamos gerar de novo.\n\nRonaldo\n{"name": "criar_3d", "arguments": {"pedido": "árvore", "tipo": "modelo"}}\n</tool_call>');
     else if (/lembra que/i.test(userText) && last.role === 'user') tool('lembrar', { conteudo: 'A placa de vídeo do PC principal do Rafa é uma RX 7600 de 8 GB', tipo: 'fato' });
@@ -167,6 +168,19 @@ try {
   const fixed = await lastAnswer().textContent();
   ok(!/"name"|tool_call/.test(fixed) && !/"name"|tool_call/.test(await lastAnswer().locator('.md').first().textContent()) && await lastAnswer().locator('[data-testid=viewer3d]').count() === 1, 'chamada de ferramenta escrita no texto é recuperada e executada (sem mostrar o JSON)');
   ok(await lastAnswer().locator('[data-testid=viewer3d-spin]').count() === 1 && await lastAnswer().locator('[data-testid=viewer3d-full]').count() === 1, 'modelo sem animação gira sozinho, com botões Parar giro e Tela cheia');
+  console.log('Programar');
+  await page.getByTestId('chat-input').fill('faça uma calculadora');
+  await page.keyboard.press('Enter'); await waitIdle();
+  ok(!reqs.at(-1).tools.some((t) => t.function.name === 'calcular') && /PROGRAMA/.test(reqs.at(-1).messages[0].content), 'pedido de calculadora: tira a ferramenta de contas e pede o programa');
+  await lastAnswer().getByTestId('code-run').click();
+  const calcFrame = page.frameLocator('[data-testid=code-frame]').last();
+  await calcFrame.locator('#b7').click(); await calcFrame.locator('#mais').click(); await calcFrame.locator('#b5').click(); await calcFrame.locator('#ig').click();
+  ok(await calcFrame.locator('#v').inputValue() === '12', '▶ Rodar: o programa funciona dentro do chat (7+5=12)');
+  ok(await page.locator('[data-testid=code-frame]').last().getAttribute('sandbox') === 'allow-scripts allow-modals allow-forms allow-pointer-lock', 'programa roda isolado (sandbox sem acesso ao login/memória)');
+  ok(await calcFrame.locator('body').evaluate(() => { try { return localStorage.length >= 0 ? 'acessou' : 'x'; } catch { return 'bloqueado'; } }) === 'bloqueado', 'o programa não consegue ler o armazenamento do chat');
+  const [dl] = await Promise.all([page.waitForEvent('download'), lastAnswer().getByTestId('code-download').click()]);
+  ok(dl.suggestedFilename() === 'calculadora.html', 'Baixar salva o programa como .html');
+  await page.screenshot({ path: path.join(shots, 'chat-programa.png') });
   await page.getByTestId('chat-input').fill('Faça um 3d fingido');
   await page.keyboard.press('Enter'); await waitIdle();
   await page.locator('[data-testid=viewer3d-info]').last().waitFor({ timeout: 15000 }).catch(() => {});
