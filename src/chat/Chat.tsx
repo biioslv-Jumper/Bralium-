@@ -13,6 +13,7 @@ import { makeTools, type Mem, SYSTEM } from './tools';
 import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
 import { ACCEPT, type Att, attContext, describeImage, describeImageCloud, readAttachment } from './attach';
 import { describeImageLocal } from './eye';
+import { analisarImagemNoNavegador } from './visionBrowser';
 
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_KEY__: string;
@@ -171,10 +172,17 @@ export function ChatApp() {
           } catch (e) { if ((e as Error).name === 'AbortError') throw e; errs.push(`no navegador: ${(e as Error).message}`); }
           throw new Error(errs.join(' · '));
         };
+        // análise instantânea por Canvas (cores exatas, silhueta, contornos): sempre roda e vai junto
+        const canvasInfo = async (img: string) => { try { return (await analisarImagemNoNavegador(img)).resumoTexto; } catch { return ''; } };
         for (const a of toSee) {
           cur = { ...cur, tools: [...(cur.tools || []), { name: 'ver_imagem', done: false, arg: a.name }] }; push();
-          try { a.text = await see(a.image!); }
-          catch (e) { if ((e as Error).name === 'AbortError') throw e; a.error = (e as Error).message; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Não consegui ver a imagem', detail: (e as Error).message }] }; }
+          const quick = await canvasInfo(a.image!);
+          try { const d = await see(a.image!); a.text = quick ? `${d}\n\n${quick}` : d; }
+          catch (e) {
+            if ((e as Error).name === 'AbortError') throw e;
+            if (quick) a.text = `(Só a análise local de cores e formas: nenhum modelo de visão disponível agora — diga isso se precisar de detalhes do conteúdo.)\n${quick}`;
+            else { a.error = (e as Error).message; cur = { ...cur, cards: [...(cur.cards || []), { kind: 'erro', title: 'Não consegui ver a imagem', detail: (e as Error).message }] }; }
+          }
           cur = { ...cur, tools: (cur.tools || []).map((t) => (t.name === 'ver_imagem' && !t.done ? { ...t, done: true } : t)) }; push();
         }
         patchConv(convId, (c) => ({ ...c, msgs: c.msgs.map((m) => (m.id === lastU!.id ? { ...m, atts: [...(m.atts || [])] } : m)) }));

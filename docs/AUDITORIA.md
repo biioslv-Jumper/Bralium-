@@ -122,4 +122,4 @@ O Rafa AI não é um chatbot simples: é um ecossistema com 6 partes que já con
 | Reserva | servidor Oracle manual | nuvem do Ollama com um clique | responde com o PC desligado |
 | Pesquisa | só cota grátis | Ollama + pesquisa própria sem cota | não fica sem pesquisar |
 | Prompts de imagem | — | skill profissional | prompts melhores para geradores |
-| Ver imagens | precisava do gemma3:4b no PC | nuvem → PC → olho embutido no navegador | sempre consegue ver, até sem login e sem PC |
+| Ver imagens | precisava do gemma3:4b no PC | nuvem → PC → olho embutido no navegador | sempre consegue ver, até sem login e sem PC (+ análise instantânea por Canvas: cores hex, silhueta, contornos) |
