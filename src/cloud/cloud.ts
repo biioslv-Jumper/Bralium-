@@ -19,6 +19,7 @@ export class Cloud {
       let msg = t;
       try { const j = JSON.parse(t); msg = j.msg || j.message || j.error_description || j.error || t; } catch { /* texto puro */ }
       if (r.status === 401 && auth) { this.setSession(null); }
+      if ((r.status === 403 || r.status === 401) && /row-level security|42501|permission denied/i.test(String(msg))) throw new Error('Seu e-mail ainda não está liberado no banco (lista allowed_emails do Supabase) ou falta a atualização do banco. Peça para aplicar a atualização do Supabase.');
       throw new Error(`Supabase ${r.status}: ${String(msg).slice(0, 200)}`);
     }
     return r;
