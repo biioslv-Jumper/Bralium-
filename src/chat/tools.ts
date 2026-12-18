@@ -151,7 +151,7 @@ export function makeTools(cloud: () => Cloud | null, searchUrl: () => string = (
         const nome = str(a.nome, 40) || 'modelo';
         const img = await smallCopy(src);
         const r = await imageTo3d(img, { espessura, nome });
-        return { text: `Modelo 3D gerado a partir da imagem (${r.tris} triângulos, fundo ${r.fundo}, espessura ${espessura}). Ele aparece no chat girando; dá para baixar o .glb. Diga à pessoa que pode pedir mais ou menos volume.`, card: { kind: 'modelo3d', title: `3D da imagem: ${nome}`, detail: `espessura ${espessura}`, img, pedido: String(espessura) } };
+        return { text: `Modelo 3D gerado a partir da imagem (${r.tris} triângulos, fundo ${r.fundo}, espessura ${espessura}). Ele aparece no chat girando; dá para baixar o .glb e pedir mais ou menos volume.`, card: { kind: 'modelo3d', title: `3D da imagem: ${nome}`, detail: `espessura ${espessura}`, img, pedido: String(espessura) } };
       },
     },
     {

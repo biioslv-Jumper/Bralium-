@@ -6,18 +6,21 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 
 export interface OfflineRoute { tool: string; args: Record<string, unknown> }
 
-export function routeOffline(text: string): OfflineRoute | null {
-  if (looksLikeMath(text)) return { tool: 'calcular', args: { expressao: text } };
+export function routeOffline(text: string, hasImage = false): OfflineRoute | null {
   const t = norm(text);
   const has = (re: RegExp) => re.test(t);
-  const want = has(/\b(cri[ae]|cria|faz|faca|fazer|gera|gere|gerar|monta|monte|quero|preciso|abre|abra|marca|marque|me (da|de|faz)|desenha|modela)/) || t.split(/\s+/).length <= 6;
-  if (!want) return null;
+  const is3d = has(/\b(3d|3 d|modelo|modelos|personagem|cenario|boneco|objeto|glb|tridimensional|escultura|miniatura|low ?poly|roblox|blender)\b/);
+  // imagem anexada + 3D: transforma a própria imagem em modelo (não precisa de cérebro)
+  if (hasImage && (is3d || has(/\b(referencia|transforma|converte|vira|virar)\b/))) return { tool: 'imagem_para_3d', args: { nome: (text.match(/(?:de|do|da|dess[ea]|dest[ea])\s+([\wÀ-ÿ]{3,20})/i)?.[1] || 'modelo').toLowerCase() } };
+  if (!is3d && looksLikeMath(text)) return { tool: 'calcular', args: { expressao: text } };
+  const question = /^\s*(o que|oque|como|por ?que|porque|qual|quais|quando|onde|da pra|consegue|sera)\b/.test(t) && /\?\s*$/.test(text);
+  const want = has(/\b(cri[ae]|cria|crie|faz|faca|fazer|gera|gere|gerar|monta|monte|quero|queria|preciso|abre|abra|marca|marque|me (da|de|faz|manda)|manda|desenha|desenhe|modela|modele|desenvolv\w*|constro\w*|construa|produz\w*|elabor\w*|transforma|converte|bota|coloca|mostra|mostre|pode|poderia|tenta|tente)/) || t.split(/\s+/).length <= 6;
+  if (!want && !(is3d && !question)) return null;
   if (has(/\b(reuniao|reunioes|chamada|call|meet|videochamada|sala de video)\b/)) {
     const m = text.match(/(?:reuni[aã]o|chamada|call|sala)\s+(?:de|do|da|sobre|para|chamada|com)?\s*["“]?([^"”\n]{2,60})/i);
     return { tool: 'criar_reuniao', args: { nome: (m?.[1] || 'Reunião').trim().replace(/[.!?]+$/, '') } };
   }
-  const is3d = has(/\b(3d|modelo|personagem|cenario|boneco|objeto|glb)\b/);
-  if (is3d) {
+  if (is3d && !question) {
     const tipo = has(/\b(cenario|paisagem|cidade|floresta|praia|deserto|montanha|espaco)\b/) ? 'cenario' : has(/\b(personagem|boneco|dragao|robo|gato|cachorro|passaro|peixe|pessoa)\b/) ? 'personagem' : 'modelo';
     if (has(/\b(no pc|nos pcs|no computador|no ryzen|no xeon|renderiza|video do|em video|mp4)\b/)) {
       const pc = (t.match(/\b(ryzen|xeon|i3|amigo)\b/) || [])[1] || '';

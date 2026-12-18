@@ -123,8 +123,10 @@ export function ChatApp() {
 
   /** Sem cérebro: executa comandos diretos com as ferramentas. Devolve true se tratou a mensagem. */
   async function runOffline(convId: string, base: Msg[], note: string, always: boolean) {
-    const text = [...base].reverse().find((m) => m.role === 'user')?.content || '';
-    const route = routeOffline(text);
+    const lastUser = [...base].reverse().find((m) => m.role === 'user');
+    const text = lastUser?.content || '';
+    imgRef.current = [...base].reverse().flatMap((m) => (m.atts || []).filter((a) => a.kind === 'imagem' && a.image).map((a) => a.image!))[0] || null;
+    const route = routeOffline(text, !!(imgRef.current && lastUser?.atts?.some((a) => a.kind === 'imagem')));
     if (!route && !always) return false;
     const msg: Msg = { id: uid(), role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
     const show = (m: Msg) => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, m] }));
