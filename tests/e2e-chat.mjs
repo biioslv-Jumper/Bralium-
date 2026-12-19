@@ -55,6 +55,8 @@ const brain = http.createServer((req, res) => {
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
     else if (/calculadora/i.test(userText) && last.role === 'user') await sayTokens(j.tools.some((t) => t.function.name === 'calcular') ? 'Usei a calculadora: 2+2 = 4.' : 'Aqui está a calculadora:\n\n```html\n<!DOCTYPE html><html><head><title>Calculadora</title></head><body><input id="v" value="0"><button id="b7" onclick="p(7)">7</button><button id="mais" onclick="p(\'+\')">+</button><button id="b5" onclick="p(5)">5</button><button id="ig" onclick="v.value=eval(v.value)">=</button><script>function p(x){v.value=v.value===\'0\'?String(x):v.value+x}</script></body></html>\n```\n\nClique em Rodar para usar.', 2);
+    else if (/chamado "Doceria da Ana"/i.test(userText) && last.role === 'user') { await sayTokens('```html\n<!DOCTYPE html><html><head><title>Doceria da Ana</title></head><body><h1 id="t">Doceria da Ana</h1></body></html>\n```\n', 2); tool('publicar_site', { site: 'Doceria da Ana' }); }
+    else if (/Escreva um post no blog do site "Barbearia do Zé" sobre: produtos/i.test(userText) && last.role === 'user') tool('escrever_post', { site: 'Barbearia do Zé', titulo: 'Os melhores produtos para barba', conteudo: 'Óleo, balm e pente de madeira são o básico.' });
     else if (/barbearia/i.test(userText) && last.role === 'user') { await sayTokens('Aqui está o site:\n\n```html\n<!DOCTYPE html><html><head><title>Barbearia do Zé</title></head><body><h1 id="t">Barbearia do Zé</h1><p>Cortes a partir de R$ 30</p><a id="ir-blog" href="blog">Blog</a><script>document.getElementById("t").dataset.js="ok"</script></body></html>\n```\n\n', 2); tool('publicar_site', { site: 'Barbearia do Zé', descricao: 'Cortes e barba' }); }
     else if (/post sobre barba/i.test(userText) && last.role === 'user') tool('escrever_post', { site: 'barbearia do ze', titulo: 'Como cuidar da barba', conteudo: '## Dicas\n\nLave a barba **todo dia** e use óleo.\n\n- pente\n- tesoura', categoria: 'Barba' });
     else if (/3d dela/i.test(userText) && last.role === 'user') tool('imagem_para_3d', { nome: 'quadrado', espessura: 0.5 });
@@ -294,6 +296,29 @@ try {
   ok(/Site não encontrado/.test(await siteFrame.locator('h1').textContent()), 'site despublicado some para o público');
   sb.db.sites[0].published = true;
   await visit.close();
+  // painel "Meus sites" na interface
+  await page.getByTestId('sites-btn').click();
+  await page.getByTestId('site-row').first().waitFor({ timeout: 8000 });
+  ok(/Barbearia do Zé/.test(await page.getByTestId('sites-list').textContent()) && /1 página\(s\) · 1 post\(s\)/.test(await page.getByTestId('sites-list').textContent()), 'painel Meus sites lista o site com páginas e posts');
+  await page.getByTestId('site-row').first().locator('.sitename').click();
+  await page.getByTestId('site-new-post').click();
+  await page.getByTestId('site-ask-input').fill('produtos para barba');
+  await page.getByTestId('site-ask-send').click(); await waitIdle();
+  ok(sb.db.site_posts.some((p) => p.slug === 'os-melhores-produtos-para-barba'), 'botão Novo post pede para a IA e o post é publicado');
+  await page.getByTestId('sites-btn').click();
+  await page.getByTestId('site-name').fill('Doceria da Ana');
+  await page.getByTestId('site-kind').selectOption('loja');
+  await page.getByTestId('site-about').fill('bolos e doces caseiros');
+  await page.getByTestId('site-create').click(); await waitIdle();
+  ok(sb.db.sites.some((x) => x.slug === 'doceria-da-ana') && /WhatsApp/.test(reqs.filter((r) => r.stream).at(-2)?.messages.findLast((m) => m.role === 'user').content || ''), 'formulário Criar com a IA cria o site novo (loja com pedido pelo WhatsApp)');
+  await page.getByTestId('sites-btn').click();
+  await page.getByTestId('site-row').first().waitFor({ timeout: 8000 });
+  const ana = page.getByTestId('site-row').filter({ hasText: 'Doceria da Ana' });
+  await ana.locator('.sitename').click(); await ana.getByTestId('site-toggle').click();
+  await page.waitForTimeout(500);
+  ok(sb.db.sites.find((x) => x.slug === 'doceria-da-ana').published === false && /fora do ar/.test(await ana.textContent()), 'Tirar do ar pelo painel');
+  await page.screenshot({ path: path.join(shots, 'chat-meus-sites.png') });
+  await page.keyboard.press('Escape'); await page.locator('.mback').click({ position: { x: 5, y: 5 } }).catch(() => {});
   console.log('Memória de longo prazo');
   await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');
   await page.keyboard.press('Enter'); await waitIdle();

@@ -184,3 +184,17 @@ button.link { background: none; border: 0; color: var(--acc2); cursor: pointer; 
 .micb.on { background: var(--bad); border-color: var(--bad); color: #fff; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(248, 113, 113, .2); } }
 .foot.listening { color: var(--acc2); font-weight: 600; }
+
+/* Meus sites (WordPress da IA) */
+.siterow { padding: 10px 12px; border-radius: 12px; background: var(--bg3); display: grid; gap: 4px; }
+.sitehead { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.sitename { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; padding: 0; }
+.sitelink { word-break: break-all; }
+.sitebody { display: grid; gap: 6px; margin-top: 6px; }
+.sitebody .memrow { background: var(--bg4); }
+.pill { font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: var(--bg4); color: var(--muted, #9aa3b8); margin-left: 6px; }
+.pill.ok { background: rgba(126, 226, 168, .15); color: #7ee2a8; }
+.row2.wrap { flex-wrap: wrap; }
+.sitenew { display: grid; gap: 8px; }
+.modal[data-testid=sites-modal] { max-height: 92vh; overflow-y: auto; }
+.modal[data-testid=sites-modal] .memlist { max-height: none; overflow: visible; }

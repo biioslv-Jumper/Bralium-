@@ -62,7 +62,7 @@ export function ChatApp() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [modal, setModal] = useState<null | 'brain' | 'login' | 'skills' | 'memory'>(null);
+  const [modal, setModal] = useState<null | 'brain' | 'login' | 'skills' | 'memory' | 'sites'>(null);
   const [status, setStatus] = useState<'?' | 'ok' | 'off'>('?');
   const [active, setActive] = useState<'main' | 'backup' | null>(null); // quem está respondendo: PC ou reserva
   const [editing, setEditing] = useState<string | null>(null);
@@ -339,6 +339,7 @@ export function ChatApp() {
           ))}
         </div>
         <div className="sidef">
+          <button className="sidelink" onClick={() => { setModal(cloud?.signedIn ? 'sites' : 'login'); setDrawer(false); }} data-testid="sites-btn">🌐 Meus sites (WordPress)</button>
           <button className="sidelink" onClick={() => { setModal(cloud?.signedIn ? 'memory' : 'login'); setDrawer(false); }} data-testid="memory-btn">🧠 Memória da IA</button>
           <a className="sidelink" href="/meet">Meet Flare</a><a className="sidelink" href="/">Rafa Studio</a><a className="sidelink" href="/admin.html">Painel</a>
           {cloud?.signedIn ? <button className="sidelink" onClick={() => cloud.signOut()} data-testid="chat-logout">Sair ({cloud.session?.email})</button>
@@ -412,6 +413,7 @@ export function ChatApp() {
       {modal === 'brain' && <BrainModal cloudUrl={st.url ? `${st.url.replace(/\/+$/, '')}/functions/v1/cerebro` : ''} keyed={keyed} brain={st.brain} backup={st.backup || { url: '', model: 'qwen2.5:3b' }} search={st.search || ''} vision={st.vision || 'gemma3:4b'} onVision={(v) => set((s) => ({ ...s, vision: v }))} onClose={() => setModal(null)} onSave={(b, r, q) => { set((s) => ({ ...s, brain: b, backup: r, search: q })); setModal(null); }} />}
       {modal === 'skills' && <SkillsModal onClose={() => setModal(null)} />}
       {modal === 'memory' && cloud && <MemoryModal cloud={cloud} onClose={() => setModal(null)} />}
+      {modal === 'sites' && cloud && <SitesModal cloud={cloud} onClose={() => setModal(null)} onAsk={(t) => { setModal(null); send(t); }} />}
       {modal === 'login' && cloud && <LoginModal cloud={cloud} onClose={() => setModal(null)} />}
     </div>
   );
@@ -643,6 +645,93 @@ function MemoryModal({ cloud, onClose }: { cloud: Cloud; onClose: () => void }) 
           <select className="in" style={{ width: 150 }} value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Tipo">{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <input className="in" style={{ flex: 1 }} value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Ensinar algo à IA (ex.: meu PC tem uma RX 7600)" data-testid="memory-add" />
           <button className="btn small primary" disabled={!add.trim()}>Guardar</button>
+        </form>
+        <div className="row2"><button className="btn" onClick={onClose}>Fechar</button></div>
+      </div>
+    </div>
+  );
+}
+
+type SiteInfo = { id: string; slug: string; title: string; description: string | null; published: boolean; pages: { path: string; title: string | null }[]; posts: { slug: string; title: string; status: string; publish_at: string }[] };
+const SITE_KINDS: Record<string, string> = { site: 'Site de empresa/negócio', blog: 'Blog', portfolio: 'Portfólio', pessoal: 'Página pessoal', evento: 'Evento / convite', loja: 'Loja (vitrine)' };
+
+/** "WordPress" da IA: lista, cria e cuida dos sites. Criar e mudar é sempre pedindo para a IA (os botões escrevem o pedido). */
+function SitesModal({ cloud, onClose, onAsk }: { cloud: Cloud; onClose: () => void; onAsk: (text: string) => void }) {
+  const [list, setList] = useState<SiteInfo[] | null>(null);
+  const [err, setErr] = useState('');
+  const [nome, setNome] = useState(''); const [tipo, setTipo] = useState('site'); const [sobre, setSobre] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const [pedido, setPedido] = useState<{ site: string; kind: 'post' | 'pagina' | 'mudar' } | null>(null);
+  const [texto, setTexto] = useState('');
+  const link = (slug: string, rest = '') => `${location.origin}/s/${slug}${rest ? '/' + rest : ''}`;
+  const me = (cloud.session?.email || '').toLowerCase();
+  const load = async () => {
+    try {
+      const sites = await cloud.select<SiteInfo>('sites', `owner=eq.${encodeURIComponent(me)}&select=id,slug,title,description,published&order=updated_at.desc`);
+      for (const s of sites) {
+        s.pages = await cloud.select('site_pages', `site_id=eq.${s.id}&select=path,title&order=path.asc`);
+        s.posts = await cloud.select('site_posts', `site_id=eq.${s.id}&select=slug,title,status,publish_at&order=publish_at.desc`);
+      }
+      setList(sites); setErr('');
+    } catch (e) {
+      setList([]);
+      const m = (e as Error).message;
+      setErr(/404|PGRST20|42P01|does not exist/.test(m) ? 'O construtor de sites ainda não foi instalado no banco: rode o arquivo atualizacao-rafa-ai.sql no SQL Editor do Supabase.' : m);
+    }
+  };
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const act = (p: Promise<unknown>) => p.then(load).catch((e) => setErr((e as Error).message));
+  const criar = () => onAsk(`Crie um ${SITE_KINDS[tipo].toLowerCase()} chamado "${nome.trim()}". ${sobre.trim() ? `Sobre: ${sobre.trim()}. ` : ''}Faça uma página inicial completa, bonita e responsiva (celular e PC) num bloco html e publique com publicar_site usando o nome "${nome.trim()}".${tipo === 'blog' ? ' Depois escreva o primeiro post com escrever_post.' : ''}${tipo === 'loja' ? ' Mostre os produtos com preço e um botão de pedir pelo WhatsApp (sem pagamento online por enquanto).' : ''}`);
+  const enviarPedido = () => {
+    if (!pedido || !texto.trim()) return;
+    const s = list?.find((x) => x.slug === pedido.site);
+    const nomeSite = s?.title || pedido.site;
+    onAsk(pedido.kind === 'post' ? `Escreva um post no blog do site "${nomeSite}" sobre: ${texto.trim()}. Use escrever_post.`
+      : pedido.kind === 'pagina' ? `Crie uma nova página no site "${nomeSite}": ${texto.trim()}. Escreva o HTML completo no mesmo estilo do site e publique com publicar_site (site "${nomeSite}", escolha um nome curto para a página) e adicione o link no menu se fizer sentido.`
+      : `Mude o site "${nomeSite}": ${texto.trim()}. Escreva a página inteira de novo já com a mudança num bloco html e publique com publicar_site no mesmo site e página.`);
+  };
+  return (
+    <div className="mback" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal wide" role="dialog" aria-label="Meus sites" data-testid="sites-modal">
+        <h2>🌐 Meus sites</h2>
+        <p className="muted small">Como um WordPress: você pede e a IA cria, publica e atualiza. Cada site tem um link próprio que qualquer pessoa pode abrir.</p>
+        {err && <p className="err" data-testid="sites-err">{err}</p>}
+        <div className="memlist" data-testid="sites-list">
+          {list === null ? <p className="muted">Carregando…</p> : !list.length && !err ? <p className="muted">Você ainda não tem sites. Crie o primeiro aqui embaixo.</p> : list.map((s) => (
+            <div key={s.id} className="siterow" data-testid="site-row">
+              <div className="sitehead">
+                <button className="sitename" onClick={() => setOpen(open === s.id ? null : s.id)}>{open === s.id ? '▾' : '▸'} <b>{s.title}</b> {s.published ? <span className="pill ok">no ar</span> : <span className="pill">fora do ar</span>}</button>
+                <a className="btn small" href={link(s.slug)} target="_blank" rel="noreferrer" data-testid="site-open">Abrir</a>
+              </div>
+              <div className="muted small sitelink">{link(s.slug)} · {s.pages.length} página(s) · {s.posts.length} post(s)</div>
+              {open === s.id && <div className="sitebody">
+                <div className="row2 wrap" style={{ justifyContent: 'flex-start' }}>
+                  <button className="btn small primary" onClick={() => { setPedido({ site: s.slug, kind: 'post' }); setTexto(''); }} data-testid="site-new-post">✍️ Novo post</button>
+                  <button className="btn small" onClick={() => { setPedido({ site: s.slug, kind: 'pagina' }); setTexto(''); }} data-testid="site-new-page">📄 Nova página</button>
+                  <button className="btn small" onClick={() => { setPedido({ site: s.slug, kind: 'mudar' }); setTexto(''); }} data-testid="site-change">✏️ Pedir mudança</button>
+                  <button className="btn small" onClick={() => navigator.clipboard?.writeText(link(s.slug))}>Copiar link</button>
+                  <button className="btn small" onClick={() => act(cloud.update('sites', `id=eq.${s.id}`, { published: !s.published, updated_at: new Date().toISOString() }))} data-testid="site-toggle">{s.published ? 'Tirar do ar' : 'Colocar no ar'}</button>
+                </div>
+                {pedido?.site === s.slug && <form className="row2" style={{ justifyContent: 'stretch' }} onSubmit={(e) => { e.preventDefault(); enviarPedido(); }}>
+                  <input className="in" style={{ flex: 1 }} autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={pedido.kind === 'post' ? 'Sobre o que é o post?' : pedido.kind === 'pagina' ? 'Que página? (ex.: contato com mapa e WhatsApp)' : 'O que mudar? (ex.: cores azul e branco, mais fotos)'} data-testid="site-ask-input" />
+                  <button className="btn small primary" disabled={!texto.trim()} data-testid="site-ask-send">Pedir à IA</button>
+                </form>}
+                <p className="small"><b>Páginas</b></p>
+                {s.pages.length ? s.pages.map((p) => <div key={p.path} className="memrow"><span className="memt"><a href={link(s.slug, p.path)} target="_blank" rel="noreferrer">{p.path ? '/' + p.path : 'Início'}</a>{p.title ? <small className="muted"> · {p.title}</small> : null}</span>
+                  <button className="ib small" aria-label="Apagar página" title="Apagar página" onClick={() => confirm(`Apagar a página "${p.path || 'inicial'}"?`) && act(cloud.remove('site_pages', `site_id=eq.${s.id}&path=eq.${p.path}`))}><I n="close" s={14} /></button></div>) : <p className="muted small">Nenhuma página ainda (a inicial mostra os posts).</p>}
+                <p className="small"><b>Posts do blog</b> · <a href={link(s.slug, 'blog')} target="_blank" rel="noreferrer">ver blog</a></p>
+                {s.posts.length ? s.posts.map((p) => <div key={p.slug} className="memrow" data-testid="site-post"><span className="memk">{p.status === 'rascunho' ? 'rascunho' : new Date(p.publish_at) > new Date() ? 'agendado' : 'no ar'}</span><span className="memt"><a href={link(s.slug, 'blog/' + p.slug)} target="_blank" rel="noreferrer">{p.title}</a><small className="muted"> · {new Date(p.publish_at).toLocaleString('pt-BR')}</small></span>
+                  <button className="ib small" aria-label="Apagar post" title="Apagar post" onClick={() => confirm(`Apagar o post "${p.title}"?`) && act(cloud.remove('site_posts', `site_id=eq.${s.id}&slug=eq.${p.slug}`))}><I n="close" s={14} /></button></div>) : <p className="muted small">Nenhum post ainda.</p>}
+              </div>}
+            </div>
+          ))}
+        </div>
+        <h3 style={{ margin: '14px 0 6px' }}>Criar site novo</h3>
+        <form className="sitenew" onSubmit={(e) => { e.preventDefault(); if (nome.trim().length >= 3) criar(); }}>
+          <input className="in" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome (ex.: Barbearia do Zé)" data-testid="site-name" />
+          <select className="in" value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo de site" data-testid="site-kind">{Object.entries(SITE_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <textarea className="in" rows={2} value={sobre} onChange={(e) => setSobre(e.target.value)} placeholder="Conte do que é (serviços, cores, contato, estilo…)" data-testid="site-about" />
+          <button className="btn primary" disabled={nome.trim().length < 3} data-testid="site-create">✨ Criar com a IA</button>
         </form>
         <div className="row2"><button className="btn" onClick={onClose}>Fechar</button></div>
       </div>
