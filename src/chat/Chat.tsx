@@ -14,6 +14,7 @@ import { canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
 import { ACCEPT, type Att, attContext, describeImage, describeImageCloud, readAttachment } from './attach';
 import { describeImageLocal } from './eye';
 import { wantsCode } from './intent';
+import { lastHtmlBlock, makeSiteTools } from './sitetools';
 import { analisarImagemNoNavegador } from './visionBrowser';
 
 declare const __SUPABASE_URL__: string;
@@ -52,7 +53,12 @@ export function ChatApp() {
   const cloudRef = useRef(cloud); cloudRef.current = cloud;
   const searchRef = useRef(st.search || ''); searchRef.current = st.search || '';
   const imgRef = useRef<string | null>(null);
-  const tools = useMemo(() => makeTools(() => cloudRef.current, () => searchRef.current, () => imgRef.current), []);
+  const curRef = useRef<Msg | null>(null);
+  const baseRef = useRef<Msg[]>([]);
+  const tools = useMemo(() => [
+    ...makeTools(() => cloudRef.current, () => searchRef.current, () => imgRef.current),
+    ...makeSiteTools(() => cloudRef.current, () => lastHtmlBlock([...baseRef.current.map((m) => m.content), curRef.current?.content || ''].join('\n\n'))),
+  ], []);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -154,7 +160,8 @@ export function ChatApp() {
     if (!order.length && universal) order.push({ b: await keyed(universal), who: 'main' });
     const aid = uid();
     let cur: Msg = { id: aid, role: 'assistant', content: '', at: Date.now(), cards: [], tools: [] };
-    const push = () => patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] }));
+    baseRef.current = base;
+    const push = () => { curRef.current = cur; patchConv(convId, (c) => ({ ...c, updated: Date.now(), msgs: [...base, ...done, cur] })); };
     const done: Msg[] = [];
     stick.current = true;
     setBusy(true);
@@ -221,7 +228,7 @@ export function ChatApp() {
       const coding = wantsCode(lastU?.content || '');
       const turnTools = coding ? tools.filter((t) => t.name !== 'calcular') : tools;
       if (imgRef.current && lastU?.atts?.some((a) => a.kind === 'imagem') && /\b3d\b|modelo|tridimension|refer[eê]ncia|escultur/i.test(lastU.content)) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa anexou uma imagem e quer um 3D dela: chame imagem_para_3d (não criar_3d).' };
-      if (coding) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa quer um PROGRAMA. Escreva o código completo e funcionando (para algo com tela: um único arquivo em bloco ```html com CSS e JavaScript juntos). Não faça contas de exemplo: entregue o programa.' };
+      if (coding) history[0] = { ...history[0], content: history[0].content + '\n\nA pessoa quer um PROGRAMA. Escreva o código completo e funcionando (para algo com tela: um único arquivo em bloco ```html com CSS e JavaScript juntos). Não faça contas de exemplo: entregue o programa. Se for um SITE, página ou loja para colocar no ar, depois do bloco html chame publicar_site.' };
       let pending = '';
       let timer: ReturnType<typeof setTimeout> | null = null;
       let added: ChatMsg[] = [];
@@ -485,6 +492,7 @@ function CardView({ c }: { c: ToolCard }) {
   return (
     <div className={'card ' + c.kind} data-testid="tool-card">
       <b>{c.title}</b>{c.detail && <p>{c.detail}</p>}
+      {!!c.links?.length && <ul className="srcs">{c.links.map((l, i) => <li key={i}><a href={l.url} target="_blank" rel="noreferrer noopener">{l.title}</a></li>)}</ul>}
       {c.href && <a className="btn primary small" href={c.href} target="_blank" rel="noreferrer">{c.cta || 'Abrir'}</a>}
     </div>
   );

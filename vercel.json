@@ -53,6 +53,10 @@
     {
       "source": "/chat",
       "destination": "/chat.html"
+    },
+    {
+      "source": "/s/:path*",
+      "destination": "/site.html"
     }
   ]
 }

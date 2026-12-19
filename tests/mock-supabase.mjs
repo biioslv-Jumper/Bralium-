@@ -8,7 +8,7 @@ import path from 'path';
 export async function startMockSupabase(port, allowed) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mocksb-'));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj /CN=127.0.0.1 2>/dev/null`);
-  const db = { memories: [], mcp_keys: [], device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
+  const db = { sites: [], site_pages: [], site_posts: [], memories: [], mcp_keys: [], device_pairings: [], device_tokens: [], files: {}, meet_rooms: [], devices: [], learning_events: [], learned_rules: [], rule_history: [], training_runs: [], changes: [], suggestions: [], jobs: [], allowed_emails: allowed.map((email) => ({ email })) };
   const log = [];
   let seq = 1;
   const tok = (email) => 'h.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.s';
@@ -86,6 +86,41 @@ export async function startMockSupabase(port, allowed) {
         const ws = String(j?.q || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
         const hits = db.memories.filter((r) => r.owner === email && ws.some((w) => r.content.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2)))));
         return send(200, hits.slice(0, j?.n || 6));
+      }
+      // construtor de sites: regras iguais às da migração 007 (público vê o publicado; qualquer conta mexe só no que é dela)
+      const st = u.pathname.match(/^\/rest\/v1\/(sites|site_pages|site_posts)$/);
+      if (st) {
+        const t = st[1], me = (emailOf(req) || '').toLowerCase();
+        const site = (id) => db.sites.find((x) => x.id === id);
+        const mine = (r) => !!me && (t === 'sites' ? r.owner === me : site(r.site_id)?.owner === me);
+        const visible = (r) => mine(r) || (t === 'sites' ? r.published : t === 'site_pages' ? !!site(r.site_id)?.published : (r.status === 'publicado' && r.publish_at <= new Date().toISOString() && !!site(r.site_id)?.published));
+        const filt = (r) => [...u.searchParams].every(([k, v]) => {
+          if (['select', 'order', 'limit', 'on_conflict'].includes(k)) return true;
+          const [op, ...rest] = v.split('.'); const val = decodeURIComponent(rest.join('.'));
+          if (op === 'eq') return String(r[k]).toLowerCase() === val.toLowerCase();
+          if (op === 'lte') return String(r[k]) <= val;
+          return true;
+        });
+        if (req.method === 'GET') {
+          let rows = db[t].filter((r) => visible(r) && filt(r));
+          const order = u.searchParams.get('order'); if (order) { const [col, dir] = order.split('.'); rows.sort((a, b) => String(a[col] ?? '').localeCompare(String(b[col] ?? '')) * (dir === 'desc' ? -1 : 1)); }
+          return send(200, rows.slice(0, Number(u.searchParams.get('limit') || 1e9)));
+        }
+        if (!me) return send(401, { message: 'JWT required' });
+        if (req.method === 'POST') {
+          const out = []; const keys2 = (u.searchParams.get('on_conflict') || '').split(',').filter(Boolean);
+          for (const r0 of [].concat(j)) {
+            const r = { ...r0 };
+            if (t === 'sites') { if (db.sites.some((x) => x.slug === r.slug)) return send(409, { message: 'duplicate key value violates unique constraint "sites_slug_key"' }); Object.assign(r, { id: 'site' + seq++, owner: me, published: true, created_at: new Date().toISOString() }); }
+            else if (!mine(r)) return send(403, { message: 'new row violates row-level security policy for table "' + t + '"' });
+            if (t === 'site_posts') { r.status = r.status || 'publicado'; r.publish_at = r.publish_at || new Date().toISOString(); }
+            const prev = keys2.length && db[t].find((x) => keys2.every((k) => x[k] === r[k]));
+            if (prev) Object.assign(prev, r); else { r.id = r.id || 'r' + seq++; db[t].push(r); out.push(r); }
+          }
+          return /return=representation/.test(req.headers.prefer || '') ? send(201, out) : send(201);
+        }
+        if (req.method === 'PATCH') { db[t].filter((r) => mine(r) && filt(r)).forEach((r) => Object.assign(r, j)); return send(204); }
+        if (req.method === 'DELETE') { db[t] = db[t].filter((r) => !(mine(r) && filt(r))); return send(204); }
       }
       const m = u.pathname.match(/^\/rest\/v1\/(\w+)$/);
       if (!m || !db[m[1]]) return send(404, { message: 'not found' });

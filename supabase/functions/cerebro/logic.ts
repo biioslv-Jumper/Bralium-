@@ -10,6 +10,11 @@ export interface Deps {
   cloudModel?: string;                  // modelo da nuvem quando o PC não responde (padrão gpt-oss:120b)
   pcTimeoutMs?: number;                 // quanto esperar o PC começar a responder (padrão 25 s: o modelo pode estar carregando)
   allowed(jwt: string): Promise<boolean>;
+  /** Quem é (para o limite diário). Sem isso, só entra quem está liberado. */
+  who?(jwt: string): Promise<{ email: string; liberado: boolean } | null>;
+  /** Conta 1 uso de hoje e devolve quantos ainda restam (-1 = acabou). */
+  useQuota?(email: string, limit: number): Promise<number>;
+  freeLimit?: number;                   // mensagens por dia para quem não está liberado (padrão 30)
   fetch: typeof fetch;
 }
 const UP = 'https://ollama.com/v1';
@@ -25,11 +30,16 @@ async function withTimeout(f: typeof fetch, url: string, init: RequestInit, ms: 
   try { return await f(url, { ...init, signal: ac.signal }); } finally { clearTimeout(t); }
 }
 
-const sse = (r: Response, who: 'pc' | 'nuvem') => new Response(r.body, { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'text/event-stream', 'cache-control': 'no-cache', 'x-rafa-cerebro': who } });
+const sse = (r: Response, who: 'pc' | 'nuvem', restam: number | null = null) => new Response(r.body, { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'text/event-stream', 'cache-control': 'no-cache', 'x-rafa-cerebro': who, ...(restam != null ? { 'x-rafa-restam': String(restam) } : {}) } });
 
 export async function handle(d: Deps, method: string, path: string, body: string | null, bearer: string | null): Promise<Response> {
   if (!d.key && !d.pc) throw new HttpError(503, 'O cérebro universal ainda não foi configurado: falta PC_BRAIN_URL/PC_BRAIN_TOKEN (PC) ou OLLAMA_API_KEY (nuvem) nos segredos do Supabase.');
-  if (!bearer || !(await d.allowed(bearer))) throw new HttpError(401, 'Entre na sua conta (botão "Entrar") com um e-mail liberado para usar a IA.');
+  if (!bearer) throw new HttpError(401, 'Entre na sua conta (botão "Entrar") para usar a IA.');
+  let quem: { email: string; liberado: boolean } | null;
+  if (d.who) quem = await d.who(bearer);
+  else quem = (await d.allowed(bearer)) ? { email: '', liberado: true } : null;
+  if (!quem || (!quem.liberado && !d.useQuota)) throw new HttpError(401, 'Entre na sua conta (botão "Entrar") com um e-mail liberado para usar a IA.');
+  let restam: number | null = null;
   const cloudAuth = { authorization: `Bearer ${d.key}` };
   const pcAuth = d.pc ? { 'x-rafa-token': d.pc.token } : {};
   const pcMs = d.pcTimeoutMs ?? 25000;
@@ -52,12 +62,17 @@ export async function handle(d: Deps, method: string, path: string, body: string
     if (typeof j.model !== 'string' || !/^[\w.:/-]{1,80}$/.test(j.model)) throw new HttpError(400, 'Modelo inválido.');
     if (!Array.isArray(j.messages) || !j.messages.length || j.messages.length > 200) throw new HttpError(400, 'Conversa inválida.');
     if ((body || '').length > 900_000) throw new HttpError(413, 'Conversa grande demais.');
+    if (!quem.liberado) {
+      const limit = d.freeLimit ?? 30;
+      restam = await d.useQuota!(quem.email, limit);
+      if (restam < 0) throw new HttpError(429, `Você usou as ${limit} mensagens grátis de hoje. Volte amanhã — ou peça ao dono da IA para liberar o seu e-mail.`);
+    }
     let pcErr = '';
     // 1º o PC
     if (d.pc) {
       try {
         const r = await withTimeout(d.fetch, `${d.pc.url}/v1/chat/completions`, { method: 'POST', headers: { ...pcAuth, 'content-type': 'application/json' }, body: JSON.stringify(j) }, pcMs);
-        if (r.ok && r.body) return sse(r, 'pc');
+        if (r.ok && r.body) return sse(r, 'pc', restam);
         pcErr = r.status === 404 ? `o PC não tem o modelo "${j.model}"` : `o PC respondeu ${r.status}`;
       } catch (e) { pcErr = (e as Error).name === 'AbortError' ? 'o PC demorou demais' : 'o PC está desligado ou fora do ar'; }
     }
@@ -69,7 +84,7 @@ export async function handle(d: Deps, method: string, path: string, body: string
     if (r.status === 404) throw new HttpError(404, `O modelo "${cj.model}" não existe na nuvem do Ollama.`);
     if (r.status === 429) throw new HttpError(429, `Limite de uso da nuvem do Ollama atingido por agora${pcErr ? ` (e ${pcErr})` : ''}. Tente mais tarde ou ligue o PC.`);
     if (!r.ok || !r.body) throw new HttpError(502, `A nuvem do Ollama respondeu ${r.status}.`);
-    return sse(r, 'nuvem');
+    return sse(r, 'nuvem', restam);
   }
   throw new HttpError(404, 'Caminho desconhecido.');
 }

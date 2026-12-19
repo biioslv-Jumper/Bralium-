@@ -14,7 +14,7 @@ const dist = path.join(root, 'dist-web');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 const web = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const f = path.join(dist, u === '/' ? 'index.html' : u === '/chat' ? 'chat.html' : u);
+  const f = path.join(dist, u === '/' ? 'index.html' : u === '/chat' ? 'chat.html' : u.startsWith('/s/') ? 'site.html' : u);
   if (!f.startsWith(dist) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 }).listen(5323, '127.0.0.1');
@@ -55,6 +55,8 @@ const brain = http.createServer((req, res) => {
     else if (/pense/i.test(userText) && last.role === 'user') { for (const w of 'Primeiro entendo o pedido. Depois monto a resposta.'.split(' ')) { chunk({ reasoning: w + ' ' }); await new Promise((r) => setTimeout(r, 60)); } await sayTokens('<think>passo interno</think>Pronto, pensei bem.'); }
     else if (/chin[eê]s/i.test(userText) && last.role === 'user') await sayTokens(/somente em português/i.test(j.messages[0].content) ? 'Resposta certa em português.' : '好的，我们来具体化这个过程。这里是一个简单的步骤流程：数据收集、数据预处理、选择模型、训练和评估模型的效果。');
     else if (/calculadora/i.test(userText) && last.role === 'user') await sayTokens(j.tools.some((t) => t.function.name === 'calcular') ? 'Usei a calculadora: 2+2 = 4.' : 'Aqui está a calculadora:\n\n```html\n<!DOCTYPE html><html><head><title>Calculadora</title></head><body><input id="v" value="0"><button id="b7" onclick="p(7)">7</button><button id="mais" onclick="p(\'+\')">+</button><button id="b5" onclick="p(5)">5</button><button id="ig" onclick="v.value=eval(v.value)">=</button><script>function p(x){v.value=v.value===\'0\'?String(x):v.value+x}</script></body></html>\n```\n\nClique em Rodar para usar.', 2);
+    else if (/barbearia/i.test(userText) && last.role === 'user') { await sayTokens('Aqui está o site:\n\n```html\n<!DOCTYPE html><html><head><title>Barbearia do Zé</title></head><body><h1 id="t">Barbearia do Zé</h1><p>Cortes a partir de R$ 30</p><a id="ir-blog" href="blog">Blog</a><script>document.getElementById("t").dataset.js="ok"</script></body></html>\n```\n\n', 2); tool('publicar_site', { site: 'Barbearia do Zé', descricao: 'Cortes e barba' }); }
+    else if (/post sobre barba/i.test(userText) && last.role === 'user') tool('escrever_post', { site: 'barbearia do ze', titulo: 'Como cuidar da barba', conteudo: '## Dicas\n\nLave a barba **todo dia** e use óleo.\n\n- pente\n- tesoura', categoria: 'Barba' });
     else if (/3d dela/i.test(userText) && last.role === 'user') tool('imagem_para_3d', { nome: 'quadrado', espessura: 0.5 });
     else if (/3d fingido/i.test(userText) && last.role === 'user') await sayTokens('Entendido! Vou criar o modelo.\n\nRonaldo\n\nRonaldo\n\nAqui está o modelo 3D gerado:\n\n![Modelo 3D do Dragão vermelho](dragao_vermelho_3d.glb)\n\nVocê pode girar e observar o modelo.');
     else if (/no texto/i.test(userText) && last.role === 'user') await sayTokens('Vamos gerar de novo.\n\nRonaldo\n{"name": "criar_3d", "arguments": {"pedido": "árvore", "tipo": "modelo"}}\n</tool_call>');
@@ -114,7 +116,7 @@ try {
   ok(await ans.locator('.codeb pre').textContent() === 'print("olá")' && /python/.test(await ans.locator('.codeh').textContent()), 'bloco de código com linguagem');
   await ans.locator('.codeh button').click();
   ok(await page.evaluate(() => navigator.clipboard.readText()) === 'print("olá")', 'copiar código');
-  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 12 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 12 ferramentas');
+  ok(reqs[0].stream === true && reqs[0].messages[0].role === 'system' && /### Aprendido com as suas avaliações\nPreferências da pessoa:\n- Respostas curtas/.test(reqs[0].messages[0].content) && reqs[0].tools.length === 16 && ['criar_3d', 'calcular', 'usar_skill'].every((n) => reqs[0].tools.some((t) => t.function.name === n)), 'envia streaming, instruções (+ o que o modelo treinado aprendeu) e as 16 ferramentas');
   ok(/Me explica como treinar/.test(await page.getByTestId('conv-list').textContent()), 'conversa aparece na barra lateral com título');
 
   console.log('3. Parar, refazer e editar');
@@ -259,6 +261,39 @@ try {
   const info3d = await lastAnswer().locator('[data-testid=viewer3d-info]').textContent();
   ok(/3D da imagem: quadrado/.test(await lastAnswer().textContent()) && /triângulos/.test(info3d) && Number(info3d.replace(/\D+/g, ' ').trim().split(' ').join('')) > 0, 'imagem_para_3d: modelo 3D feito da própria imagem aparece no chat');
   await page.screenshot({ path: path.join(shots, 'chat-imagem-3d.png') });
+  console.log('Sites (WordPress da IA)');
+  await page.getByTestId('chat-input').fill('cria um site para minha barbearia');
+  await page.keyboard.press('Enter'); await waitIdle();
+  ok(sb.db.sites.length === 1 && sb.db.sites[0].slug === 'barbearia-do-ze' && sb.db.sites[0].owner === 'rafa@teste.com', 'publicar_site cria o site com o nome certo e o dono');
+  ok(/<h1 id="t">Barbearia do Zé<\/h1>/.test(sb.db.site_pages[0]?.html || '') && sb.db.site_pages[0].path === '', 'a página inicial publicada é o HTML que a IA escreveu');
+  ok(/\/s\/barbearia-do-ze/.test(await lastAnswer().textContent()), 'o link do site aparece no chat');
+  await page.getByTestId('chat-input').fill('escreve um post sobre barba no blog');
+  await page.keyboard.press('Enter'); await waitIdle();
+  ok(sb.db.site_posts.length === 1 && sb.db.site_posts[0].slug === 'como-cuidar-da-barba' && sb.db.site_posts[0].category === 'Barba', 'escrever_post publica no blog do site');
+  // visitante SEM conta abre o site publicado
+  const visit = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+  await visit.goto(`http://127.0.0.1:5323/s/barbearia-do-ze?sb=${encodeURIComponent(sb.url)}&k=pk_test`);
+  const siteFrame = visit.frameLocator('#site');
+  await siteFrame.locator('#t').waitFor({ timeout: 10000 });
+  ok(await siteFrame.locator('#t').textContent() === 'Barbearia do Zé' && await siteFrame.locator('#t').getAttribute('data-js') === 'ok', 'visitante vê o site publicado (com o JavaScript da página funcionando)');
+  ok(await visit.title() === 'Barbearia do Zé', 'título da aba é o nome do site');
+  ok(await siteFrame.locator('body').evaluate(() => { try { return typeof localStorage; } catch { return 'bloqueado'; } }) === 'bloqueado', 'o site roda isolado (não lê o login de quem visita)');
+  await visit.goto(`http://127.0.0.1:5323/s/barbearia-do-ze/blog?sb=${encodeURIComponent(sb.url)}&k=pk_test`);
+  await siteFrame.locator('article h2').first().waitFor({ timeout: 10000 });
+  ok(/Como cuidar da barba/.test(await siteFrame.locator('article h2').first().textContent()), 'lista do blog mostra o post');
+  await visit.goto(`http://127.0.0.1:5323/s/barbearia-do-ze/blog/como-cuidar-da-barba?sb=${encodeURIComponent(sb.url)}&k=pk_test`);
+  await siteFrame.locator('article strong').waitFor({ timeout: 10000 });
+  ok(await siteFrame.locator('article strong').textContent() === 'todo dia' && await siteFrame.locator('article li').count() === 2, 'post com Markdown formatado');
+  await visit.screenshot({ path: path.join(shots, 'site-post.png') });
+  await visit.goto(`http://127.0.0.1:5323/s/nao-existe?sb=${encodeURIComponent(sb.url)}&k=pk_test`);
+  await siteFrame.locator('h1').waitFor({ timeout: 10000 });
+  ok(/Site não encontrado/.test(await siteFrame.locator('h1').textContent()), 'endereço errado mostra "Site não encontrado"');
+  sb.db.sites[0].published = false;
+  await visit.goto(`http://127.0.0.1:5323/s/barbearia-do-ze?sb=${encodeURIComponent(sb.url)}&k=pk_test`);
+  await siteFrame.locator('h1').waitFor({ timeout: 10000 });
+  ok(/Site não encontrado/.test(await siteFrame.locator('h1').textContent()), 'site despublicado some para o público');
+  sb.db.sites[0].published = true;
+  await visit.close();
   console.log('Memória de longo prazo');
   await page.getByTestId('chat-input').fill('Lembra que meu PC tem uma RX 7600');
   await page.keyboard.press('Enter'); await waitIdle();

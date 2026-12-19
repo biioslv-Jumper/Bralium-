@@ -56,6 +56,14 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
 });
 copyFileSync(join(root, 'src/chat/chat.html'), join(out, 'chat.html'));
+// Sites publicados pela IA: /s/<nome>/...
+await build({
+  entryPoints: [join(root, 'src/site/main.ts')], bundle: true, outfile: join(out, 'site.js'), format: 'iife',
+  minify: true, target: ['chrome110', 'safari16', 'firefox115'], logLevel: 'warning',
+  define: { __SUPABASE_URL__: JSON.stringify(process.env.RAFA_SUPABASE_URL || ''), __SUPABASE_KEY__: JSON.stringify(process.env.RAFA_SUPABASE_KEY || '') },
+});
+copyFileSync(join(root, 'src/site/site.html'), join(out, 'site.html'));
+
 copyFileSync(join(root, 'src/chat/chat.css'), join(out, 'chat.css'));
 copyFileSync(join(root, 'src/meet/meet.css'), join(out, 'meet.css'));
 if (!readdirSync(out).includes('icon.svg')) copyFileSync(join(root, 'web-static/icon.svg'), join(out, 'icon.svg'));

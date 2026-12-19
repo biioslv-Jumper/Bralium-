@@ -5,5 +5,6 @@ const COISA = /\b(calculadora|app|aplicativo|site|p[aá]gina|landing|jogo|game|p
 export function wantsCode(text: string): boolean {
   const t = text.slice(0, 600);
   if (/\b(quanto [eé]|calcule|calcular|resolva|resultado de)\b/i.test(t) && !/\b(calculadora|app|site|programa|c[oó]digo|jogo)\b/i.test(t)) return false;
+  if (/\b(post|posts|artigo|artigos|postagem)\b/i.test(t) && !/\b(html|c[oó]digo|p[aá]gina inicial)\b/i.test(t)) return false; // escrever post de blog não é programa
   return VERBO.test(t) && COISA.test(t);
 }
